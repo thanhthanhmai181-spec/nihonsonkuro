@@ -18,6 +18,7 @@ import {
   CheckSquare
 } from "lucide-react";
 import { playSound } from "../utils/audio";
+import { appToast } from "./AppFeedback";
 
 interface TranslationPracticeProps {
   onGoBack: () => void;
@@ -977,7 +978,7 @@ export default function TranslationPractice({ onGoBack }: TranslationPracticePro
       utterance.rate = 0.85;
       window.speechSynthesis.speak(utterance);
     } else {
-      alert("Trình duyệt không hỗ trợ đọc giọng nói.");
+      appToast("Trình duyệt không hỗ trợ đọc giọng nói.", "warning");
     }
   };
 

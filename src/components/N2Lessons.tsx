@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, Suspense, lazy } from "react";
 import { playSound } from "../utils/audio";
-import { ArrowLeft, ExternalLink, Sparkles, BookOpen, Layers, Award } from "lucide-react";
-import VocabN2Lessons from "./VocabN2Lessons";
-import GrammarN2Lessons from "./GrammarN2Lessons";
-import KanjiN2Lessons from "./KanjiN2Lessons";
+import { ArrowLeft, BookOpen } from "lucide-react";
+import { TabChunkFallback, appToast } from "./AppFeedback";
+
+const VocabN2Lessons = lazy(() => import("./VocabN2Lessons"));
+const GrammarN2Lessons = lazy(() => import("./GrammarN2Lessons"));
+const KanjiN2Lessons = lazy(() => import("./KanjiN2Lessons"));
 
 interface N2LessonsProps {
   onGoBack: () => void;
@@ -59,40 +61,46 @@ export default function N2Lessons({ onGoBack, onNavigate }: N2LessonsProps) {
     } else if (book.id === 3) {
       setStudyKanji(true);
     } else {
-      alert("Phần này đang được Thầy Sơn biên soạn và sẽ sớm ra mắt!");
+      appToast("Phần này đang được Thầy Sơn biên soạn và sẽ sớm ra mắt!", "info");
     }
   };
 
   if (studyVocab) {
     return (
-      <VocabN2Lessons 
-        onGoBack={() => {
-          playSound.click();
-          setStudyVocab(false);
-        }} 
-      />
+      <Suspense fallback={<TabChunkFallback label="Đang tải Từ vựng N2..." />}>
+        <VocabN2Lessons 
+          onGoBack={() => {
+            playSound.click();
+            setStudyVocab(false);
+          }} 
+        />
+      </Suspense>
     );
   }
 
   if (studyGrammar) {
     return (
-      <GrammarN2Lessons 
-        onGoBack={() => {
-          playSound.click();
-          setStudyGrammar(false);
-        }} 
-      />
+      <Suspense fallback={<TabChunkFallback label="Đang tải Ngữ pháp N2..." />}>
+        <GrammarN2Lessons 
+          onGoBack={() => {
+            playSound.click();
+            setStudyGrammar(false);
+          }} 
+        />
+      </Suspense>
     );
   }
 
   if (studyKanji) {
     return (
-      <KanjiN2Lessons 
-        onGoBack={() => {
-          playSound.click();
-          setStudyKanji(false);
-        }} 
-      />
+      <Suspense fallback={<TabChunkFallback label="Đang tải Hán tự N2..." />}>
+        <KanjiN2Lessons 
+          onGoBack={() => {
+            playSound.click();
+            setStudyKanji(false);
+          }} 
+        />
+      </Suspense>
     );
   }
 

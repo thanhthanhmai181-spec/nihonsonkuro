@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { playSound } from "../utils/audio";
 import { RAW_VERBS_LIST, RawVerb } from "../data/verbN4Data";
+import { appToast } from "./AppFeedback";
 import { 
   ArrowLeft, 
   Search, 
@@ -706,7 +707,7 @@ export default function VerbConjugationN4Lessons({ onGoBack }: VerbConjugationN4
 
   const handleStartPractice = () => {
     if (practiceGroups.length === 0 || practiceForms.length === 0) {
-      alert("Vui lòng chọn ít nhất 1 nhóm động từ và 1 thể chia!");
+      appToast("Vui lòng chọn ít nhất 1 nhóm động từ và 1 thể chia!", "warning");
       return;
     }
     handlePlaySound("click");

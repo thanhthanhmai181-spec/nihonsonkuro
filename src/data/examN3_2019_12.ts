@@ -166,7 +166,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     },
     {
       id: 'g23',
-      question: 'みんな前で初めてスピーチをしたときは、緊張して胸が( )しました。',
+      question: 'みんなの前で初めてスピーチをしたときは、緊張して胸が( )しました。',
       options: ['こんこん', 'だぶだぶ', 'どきどき', 'ちかちか'],
       correct: 2,
       explanation: 'どきどき: Tim đập thình thịch (do hồi hộp).'
@@ -388,7 +388,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
       instruction: '問題2 つぎの文の★に入る最もよいものを、1・2・3・4から一つえらびなさい。',
       question: '昨日父に、来週友達と旅行に行く ＿＿ ＿＿ ★ ＿＿ 頼んだが、断られてしまった。',
       options: ['と', '車を', 'ので', '使わせてほしい'],
-      correct: 0,
+      correct: 3,
       explanation: 'Thứ tự đúng: 旅行に行く ので(3) 車を(2) 使わせてほしい(4) と(1) 頼んだが. Vị trí ★ là số 4 (使わせてほしい).'
     },
     {
@@ -402,7 +402,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
       id: 'b16',
       question: '食事の ＿＿ ＿＿ ★ ＿＿ 汚してしまった。',
       options: ['ときに', 'ばかりの', '白いTシャツを', '買った'],
-      correct: 2,
+      correct: 1,
       explanation: 'Thứ tự đúng: 食事の ときに(1) 買った(4) ばかりの(2) 白いTシャツを(3) 汚してしまった. Vị trí ★ là số 2 (ばかりの).'
     },
     {
@@ -416,7 +416,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
       id: 'b18',
       question: 'A「ねえ、明日のパーティー行く? 会場のレストランが駅から遠くてちょっと不便だから、行こうか迷ってるんだけど。」<br>B「私、車で ＿＿ ＿＿ ★ ＿＿ あげるよ。」',
       options: ['もし', '乗せていって', '行くんだったら', '行くつもりだから'],
-      correct: 1,
+      correct: 2,
       explanation: 'Thứ tự đúng: 車で 行くつもりだから(4) もし(1) 行くんだったら(3) 乗せていって(2) あげるよ. Vị trí ★ là số 3 (行くんだったら).'
     },
 
@@ -488,7 +488,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     },
     {
       id: 'd27',
-      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">最近、喫茶店で一人で勉強している人をよく見る。話し声がして落ち着かないのに、なぜこんな所で勉強するのだろうと思っていた。<br>でも、先日読んだ本に「集中したいときは、雨 of 音や話し声など少し音があるほうがいい」。静かすぎると小さな音でも気になるからだ。だが、同じ話し声でも、興味がある内容が聞こえると、つい聞いてしまうから注意が必要だ。」と書かれていた。私も電車の中のほうが、静かな部屋より集中して本が読めることに気づき、なるほどと思った。</div>',
+      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">最近、喫茶店で一人で勉強している人をよく見る。話し声がして落ち着かないのに、なぜこんな所で勉強するのだろうと思っていた。<br>でも、先日読んだ本に「集中したいときは、雨の音や話し声など少し音があるほうがいい。静かすぎると小さな音でも気になるからだ。だが、同じ話し声でも、興味がある内容が聞こえると、つい聞いてしまうから注意が必要だ。」と書かれていた。私も電車の中のほうが、静かな部屋より集中して本が読めることに気づき、なるほどと思った。</div>',
       question: '文章によると、集中しやすいのは例えばどんな所か。',
       options: ['雨の音や話し声が聞こえる、うるさい部屋', '雨の音も話し声も何も聞こえない、静かな図書館', '興味のない内容について話している声が少し聞こえる喫茶店', '面白そうな内容について話している声が少し聞こえる電車の中'],
       correct: 2,
@@ -499,7 +499,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     {
       id: 'd28',
       instruction: '問題5 つぎの(1)と(2)の文章を読んで、質問に答えなさい。',
-      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">昨日、会社のみんなで昼ご飯を食べに行きました。料理を待っている間、課長がずっとテーブルの上で指を動かしていました。私が「指の体操ですか。」と尋ねると、「実は、ピアノを習い始めたんだよ。うまく指が動かなくてね。暇があると、つい練習してしまうんだ。」と楽しそうに話してくれました。<br>課長は、最近、朝から晩まで仕事のことはかり考えている自分に気づき、これではよくないと考えて、何か新しいことをやってみたいと思ったそうです。そんなときに、近所で「大人のためのピアノ教室」を見つけ、子供のころ習いたかったことを思い出して、行ってみたのだそうです。課長はうれしそうに「新しいことを始めるのは大変だったけれど、毎日楽しいし、前より仕事もうまくいくようになった気がするんだよ。」と言っていました。<br>課長の話を聞いて、私も何かやりたくなりました。実は、子供のころからバレエを習いたいと思っていたので、私も()つもりです。</div>',
+      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">昨日、会社のみんなで昼ご飯を食べに行きました。料理を待っている間、課長がずっとテーブルの上で指を動かしていました。私が「指の体操ですか。」と尋ねると、「実は、ピアノを習い始めたんだよ。うまく指が動かなくてね。暇があると、つい練習してしまうんだ。」と楽しそうに話してくれました。<br>課長は、最近、朝から晩まで仕事のことばかり考えている自分に気づき、これではよくないと考えて、何か新しいことをやってみたいと思ったそうです。そんなときに、近所で「大人のためのピアノ教室」を見つけ、子供のころ習いたかったことを思い出して、行ってみたのだそうです。課長はうれしそうに「新しいことを始めるのは大変だったけれど、毎日楽しいし、前より仕事もうまくいくようになった気がするんだよ。」と言っていました。<br>課長の話を聞いて、私も何かやりたくなりました。実は、子供のころからバレエを習いたいと思っていたので、私も()つもりです。</div>',
       question: '「ずっとテーブルの上で指を動かしていました」とあるが、なぜか。',
       options: ['料理を注文するために、店の人を呼びたかったから', 'ずっと前に注文した料理が、なかなか来なくて怒っていたから', '指がよく動くようになってから、ピアノを習い始めようと思っていたから', 'ピアノがうまくなるように、指を動かす練習をしたかったから'],
       correct: 3,
@@ -507,7 +507,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     },
     {
       id: 'd29',
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (1) để trả lời.</div>',
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (1) để trả lời.</div>',
       question: '課長は、なぜ最近、新しいことをやってみたいと思ったのか。',
       options: ['以前よりも、仕事が少し暇になってきたから', '仕事のことばかり考えているのは、よくないと思ったから', '新しいことを始めると、もっと仕事がうまくいくようになると思ったから', '自分の子供と一緒に、何かを始めたくなったから'],
       correct: 1,
@@ -515,7 +515,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     },
     {
       id: 'd30',
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (1) để trả lời.</div>',
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (1) để trả lời.</div>',
       question: '( )に入れるのに最もよいものはどれか。',
       options: ['バレエ教室を探す', 'ピアノ教室を探す', '仕事を早く終わらせる', '何かやりたいことを見つける'],
       correct: 0,
@@ -531,7 +531,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     },
     {
       id: 'd32',
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (2) để trả lời.</div>',
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (2) để trả lời.</div>',
       question: '①「ちょっと意外だった」とあるが、何が意外だったのか。',
       options: ['日本語の「五角」と「合格」の発音が似ていること', '日本にも、発音が似ていて意味が違う言葉を使った遊びがあること', '日本の銀行が、言葉遊びを使って面白いサービスをしていること', '日本の銀行のサービスが、自分の国の銀行のサービスと似ていること'],
       correct: 2,
@@ -539,7 +539,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     },
     {
       id: 'd33',
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (2) để trả lời.</div>',
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (2) để trả lời.</div>',
       question: '②「このような応援」について、「私」はどう考えているか。',
       options: ['実際に効果があるので、応援してもらった人は喜ぶだろう。', '実際の効果があってもなくても、応援してもらった人は喜ぶだろう。', '実際の効果はわからないので、もっと効果がある応援のほうがいいだろう。', '実際の効果はないので、応援している人がうれしいだけだろう。'],
       correct: 1,
@@ -550,7 +550,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     {
       id: 'd34',
       instruction: '問題6 つぎの文章を読んで、質問に答えなさい。',
-      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">先日、雑誌で「持たない生活」をしている人を紹介する記事を読んだ。物をできるだけ減らして、自分にとって本当に必要で気に入っている物だけに囲まれて生活するようにしたら、毎日がとても気持ちよく送れるようになった、という話だった。私の家は物が多く、床や机の上に物があふれている。それがずっと当たり前だと思ってきた。でも、こんな生活があったのだ。私は早速、①実行することにした。<br><br>最初にしたのは、私の部屋にある自分の洋服や本、かばんなどを減らすことだ。本当に必要で気に入っている物だけを残して、人にあげたりリサイクルの店に持っていったりした。すると、部屋g_is_not_needed_here が広くなっただけでなく、片付けにも時間がかからなくなり、気持ちよく生活できるようになった。<br><br>そうしている間に、私は家にある家族の物も気になりだした。リビングの床には雑誌がたくさん重ねてあったが、古い物は誰も読んでいない。掃除機が2台あったが、1台は全く使われていない。それらが気になって、両親に聞かずに捨ててしまったのだ。すると、②父も母も怒ってしまった。雑誌は時間があるときにまた読むし、掃除機はまだ使えるのだから、もったいないと言う。みんなお金を出して買った物だから大切だ。それに、自分たちはどんどん捨ててしまう生活より、古い物でも捨てないで大切に使う生活のほうがいい、と言うのだ。<br><br>一緒に住んでいても、考え方は違う。今回、私はちょっとやりすぎてしまったようだ。これからは、「持たない生活」は自分の部屋だけで実行しようと思っている。</div>',
+      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">先日、雑誌で「持たない生活」をしている人を紹介する記事を読んだ。物をできるだけ減らして、自分にとって本当に必要で気に入っている物だけに囲まれて生活するようにしたら、毎日がとても気持ちよく送れるようになった、という話だった。私の家は物が多く、床や机の上に物があふれている。それがずっと当たり前だと思ってきた。でも、こんな生活があったのだ。私は早速、①実行することにした。<br><br>最初にしたのは、私の部屋にある自分の洋服や本、かばんなどを減らすことだ。本当に必要で気に入っている物だけを残して、人にあげたりリサイクルの店に持っていったりした。すると、部屋が広くなっただけでなく、片付けにも時間がかからなくなり、気持ちよく生活できるようになった。<br><br>そうしている間に、私は家にある家族の物も気になりだした。リビングの床には雑誌がたくさん重ねてあったが、古い物は誰も読んでいない。掃除機が2台あったが、1台は全く使われていない。それらが気になって、両親に聞かずに捨ててしまったのだ。すると、②父も母も怒ってしまった。雑誌は時間があるときにまた読むし、掃除機はまだ使えるのだから、もったいないと言う。みんなお金を出して買った物だから大切だ。それに、自分たちはどんどん捨ててしまう生活より、古い物でも捨てないで大切に使う生活のほうがいい、と言うのだ。<br><br>一緒に住んでいても、考え方は違う。今回、私はちょっとやりすぎてしまったようだ。これからは、「持たない生活」は自分の部屋だけで実行しようと思っている。</div>',
       question: '「持たない生活」はどのような生活か。',
       options: ['雑誌に載っているような物だけに囲まれている生活', '欲しい物があっても我慢して買わないようにする生活', '必要で気に入っている物でもできるだけ減らす生活', '必要で気に入っている物だけを持つようにする生活'],
       correct: 3,
@@ -558,7 +558,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     },
     {
       id: 'd35',
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Lối sống không sở hữu" để trả lời.</div>',
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Lối sống không sở hữu" để trả lời.</div>',
       question: '①「実行することにした」とあるが、何から始めたのか。',
       options: ['家中をきれいに掃除すること', '自分の部屋にある自分の物を減らすこと', 'リビングの床や机の上の物を片付けること', '今までより広い部屋を自分の部屋にすること'],
       correct: 1,
@@ -566,15 +566,15 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     },
     {
       id: 'd36',
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Lối sống không sở hữu" để trả lời.</div>',
-      question: '②「父も母も怒ってしまった」とあるg、なぜか。',
-      options: ['両親が大切だと思っている物を「私」が黙って捨てtから', '両親がよく使っている物を「私」が黙って捨てたから', '両親が持っている高そうな物を「私」が黙って捨てたから', '両親が買ったばかりの物を「私」が黙って捨てたから'],
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Lối sống không sở hữu" để trả lời.</div>',
+      question: '②「父も母も怒ってしまった」とあるが、なぜか。',
+      options: ['両親が大切だと思っている物を「私」が黙って捨てたから', '両親がよく使っている物を「私」が黙って捨てたから', '両親が持っている高そうな物を「私」が黙って捨てたから', '両親が買ったばかりの物を「私」が黙って捨てたから'],
       correct: 0,
       explanation: 'Bố mẹ tức giận vì tác giả đã vứt đồ đi mà không hỏi ý kiến, trong khi bố mẹ cho rằng đó là những món đồ mua bằng tiền nên rất quan trọng, giữ lại tái sử dụng được (みんなお金を出して買った物だから大切だ...と言うのだ).'
     },
     {
       id: 'd37',
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Lối sống không sở hữu" để trả lời.</div>',
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Lối sống không sở hữu" để trả lời.</div>',
       question: '「私」は今、どう考えているか。',
       options: ['「持たない生活」は素晴らしいので、両親にもぜひ始めてもらおう。', '両親の考えのほうが良いと思う点が多いので、「持たない生活」はやめよう。', '両親は「私」と考え方が違うので、自分の場所だけで「持たない生活」を続けていこう。', 'しばらくは「持たない生活」を自分の場所だけで続けて、両親の考え方が変わるのを待とう。'],
       correct: 2,
@@ -593,7 +593,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     },
     {
       id: 'd39',
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại tờ rơi hướng dẫn ở câu trước để trả lời.</div>',
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại tờ rơi hướng dẫn ở câu trước để trả lời.</div>',
       question: 'シンさんは、「3-A. 留学生課による進学相談」で、上原先生に相談したいと思っている。シンさんはどのように申し込みをしなければならないか。',
       options: ['7月3日までに留学生課にメールを送る。', '7月3日までに上原先生にメールを送る。', '当日、受付で、上原先生への相談を希望することを伝える。', '当日、101教室で、上原先生への相談を希望することを伝える。'],
       correct: 0,
@@ -669,14 +669,14 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
       question: '1番. 女の学生が船で旅行することにしたのは、どうしてですか。',
       options: ['ひこうきがにがてだから', 'バイクを持っていけるから', '食事が食べほうだいだから', 'いろいろな人と知り合えるから'],
       correct: 1,
-      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">男の学生と女の学生が話しています。女の学生が船で旅行することにしたのは、どうしてですか。<br>男:山本さん、夏休みはどっか行くの?<br>女:うん、船で3日かけて北海道に行くんだ。<br>男: 面白そうだけど、船って移動の時間が無駄だって思っちゃうな。飛行機ならもっと早く着けるのに。<br>女:でも、バイクを運べないでしょ?<br>男:あ、もしかして向こうで乗るの?<br>女:うん、それが目的で船にしたんだけど。その船の旅、食事が食べ放題んだって。それに、ダンスをしたりコンサートが見られたりするって、後でいろいろ聞いてびっくり。<br>男:へえ。それじゃあ、他のお客さんとも知り合えて、楽しい旅になりそうだね。<br>女:うん。<br>女の学生が船で旅行することにしたのは、どうしてですか。</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p>Lý do chính khiến cô bạn chọn đi tàu thủy (dù rất chậm) là vì máy bay không chở được xe máy, cô ấy muốn <b>mang theo xe máy (バイクを持っていけるから)</b> để sang Hokkaido chạy xe. Mấy tiện ích khác chỉ là mới biết sau đó. => Đáp án 2.</p></div>'
+      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">男の学生と女の学生が話しています。女の学生が船で旅行することにしたのは、どうしてですか。<br>男:山本さん、夏休みはどっか行くの?<br>女:うん、船で3日かけて北海道に行くんだ。<br>男: 面白そうだけど、船って移動の時間が無駄だって思っちゃうな。飛行機ならもっと早く着けるのに。<br>女:でも、バイクを運べないでしょ?<br>男:あ、もしかして向こうで乗るの?<br>女:うん、それが目的で船にしたんだけど。その船の旅、食事が食べ放題なんだって。それに、ダンスをしたりコンサートが見られたりするって、後でいろいろ聞いてびっくり。<br>男:へえ。それじゃあ、他のお客さんとも知り合えて、楽しい旅になりそうだね。<br>女:うん。<br>女の学生が船で旅行することにしたのは、どうしてですか。</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p>Lý do chính khiến cô bạn chọn đi tàu thủy (dù rất chậm) là vì máy bay không chở được xe máy, cô ấy muốn <b>mang theo xe máy (バイクを持っていけるから)</b> để sang Hokkaido chạy xe. Mấy tiện ích khác chỉ là mới biết sau đó. => Đáp án 2.</p></div>'
     },
     {
       id: 'c8',
       question: '2番. 男の留学生は、どうやって勉強して、聞き取りが上手になりましたか。',
       options: ['ラジオの音楽ばんぐみを聞く', 'テレビドラマを見る', '同じ歌を何度も聞いておぼえる', '日本人の友だちと会話する'],
       correct: 0,
-      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">日本語のクラスで、女の留学生と男の留学生が話しています。男の留学生は、どうやって勉強して、聞き取りg上手になりましたか。<br>女:最近、聞き取りのテストでいつもいい成績取ってるね。どんな方法で勉強してるの?<br>男:以前、先生がラジオやテレビを利用するのがいいって言ってただろ。毎日1時間集中して聞くことで、かなり違ってくるって。...一度テレビでドラマを見てみたんだけど、目からの情報があるとそれに頼っちゃってダメで。だから、ラジオにしたんだ。毎日やってる音楽の番組なんだけど、毎回違う歌手がお客さんとして来てて、曲とか趣味なんかについて面白い話が聞けるんだ。<br>男の留学生は、どうやって勉強して、聞き取りが上手になりましたか。</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p>Do xem tivi dễ bị phụ thuộc vào hình ảnh, nam sinh chuyển sang <b>nghe chương trình âm nhạc trên radio (ラジオの音楽ばんぐみを聞く)</b> để luyện kỹ năng nghe đoạn hội thoại của ca sĩ khách mời. => Đáp án 1.</p></div>'
+      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">日本語のクラスで、女の留学生と男の留学生が話しています。男の留学生は、どうやって勉強して、聞き取りが上手になりましたか。<br>女:最近、聞き取りのテストでいつもいい成績取ってるね。どんな方法で勉強してるの?<br>男:以前、先生がラジオやテレビを利用するのがいいって言ってただろ。毎日1時間集中して聞くことで、かなり違ってくるって。...一度テレビでドラマを見てみたんだけど、目からの情報があるとそれに頼っちゃってダメで。だから、ラジオにしたんだ。毎日やってる音楽の番組なんだけど、毎回違う歌手がお客さんとして来てて、曲とか趣味なんかについて面白い話が聞けるんだ。<br>男の留学生は、どうやって勉強して、聞き取りが上手になりましたか。</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p>Do xem tivi dễ bị phụ thuộc vào hình ảnh, nam sinh chuyển sang <b>nghe chương trình âm nhạc trên radio (ラジオの音楽ばんぐみを聞く)</b> để luyện kỹ năng nghe đoạn hội thoại của ca sĩ khách mời. => Đáp án 1.</p></div>'
     },
     {
       id: 'c9',
@@ -721,7 +721,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
       question: '2番. この選手が言いたいことは何ですか。',
       options: ['1', '2', '3', '4'],
       correct: 3,
-      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">ゴルフの大会で、アナウンサーが優勝した選手にインタビューしています。<br>アナウンサー: 優勝おめでとうございます。<br>選手: ありがとうございます。今年は怪我のせいで、思うように練習ができず、何度も諦めそうになったんですが、ファンの皆さん、家族、仲間、飾て怪我を見てくださっている先生方が応援してくれて、頑張ることができました。自分1人では、優勝することはできなかったと思います。本当、感謝の気持ちでいっぱいです。<br>この選手が言いたいことは何ですか。</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p><b>Đáp án 4 (周りの人たちに助けられた)</b><br>Nhờ sự cổ vũ và hỗ trợ từ gia đình, bạn bè, fan, bác sĩ... nên VĐV mới chiến thắng được. Vận động viên nhấn mạnh bản thân anh ta <b>được nhận sự giúp đỡ từ những người xung quanh</b>.</p></div>'
+      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">ゴルフの大会で、アナウンサーが優勝した選手にインタビューしています。<br>アナウンサー: 優勝おめでとうございます。<br>選手: ありがとうございます。今年は怪我のせいで、思うように練習ができず、何度も諦めそうになったんですが、ファンの皆さん、家族、仲間、そして怪我を見てくださっている先生方が応援してくれて、頑張ることができました。自分1人では、優勝することはできなかったと思います。本当、感謝の気持ちでいっぱいです。<br>この選手が言いたいことは何ですか。</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p><b>Đáp án 4 (周りの人たちに助けられた)</b><br>Nhờ sự cổ vũ và hỗ trợ từ gia đình, bạn bè, fan, bác sĩ... nên VĐV mới chiến thắng được. Vận động viên nhấn mạnh bản thân anh ta <b>được nhận sự giúp đỡ từ những người xung quanh</b>.</p></div>'
     },
     {
       id: 'c15',
@@ -772,7 +772,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
       instruction: '問題5 では、問題用紙に何も印刷されていません。まず文を聞いてください。それから、その返事を聞いて、1から3の中から、最も良いものを1つ選んでください。',
       question: '1番. コーヒーのお代わり、いかがですか。',
       options: ['1', '2', '3'],
-      correct: 1,
+      correct: 0,
       explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">1. じゃあ、もう1杯。<br>2. コーヒーのままで大丈夫です。<br>3. 香りですか。いい香りです。</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p><b>Đáp án 1 (じゃあ、もう1杯。)</b><br>Được mời: Có uống thêm tách cà phê nữa không ạ? (お代わり). Đáp lại tự nhiên: Vâng, vậy cho tôi 1 tách nữa.</p></div>'
     },
     {
@@ -826,7 +826,7 @@ export const EXAM_DATA_N3_2019_12: N3ExamData = {
     },
     {
       id: 'c28',
-      question: '9番. あれ? 会議 mobiler もらった資料、間違えて捨てちゃったみたい。',
+      question: '9番. あれ? 会議でもらった資料、間違えて捨てちゃったみたい。',
       options: ['1', '2', '3'],
       correct: 2,
       explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-4 text-sm text-gray-700"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">1. え、資料間違えてた?<br>2. 待って、まだ捨てないで。<br>3. 本当? 一緒に探そうか。</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p><b>Đáp án 3 (本当? 一緒に探そうか。)</b><br>Hoảng hốt: Chết, tài liệu họp hôm nay tớ lỡ tay vứt mất tiêu rồi thì phải. Đáp lại chủ động: Hả, thật á? Để tớ đi tìm cùng với cậu nhé.</p></div>'

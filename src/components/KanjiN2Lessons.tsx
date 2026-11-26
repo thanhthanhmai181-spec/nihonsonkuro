@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { playSound } from "../utils/audio";
+import { appConfirm, appToast } from "./AppFeedback";
 import { 
   ArrowLeft, 
   Book, 
@@ -841,7 +842,7 @@ export default function KanjiN2Lessons({ onGoBack }: KanjiN2LessonsProps) {
                               return (
                                 <div 
                                   key={kIdx}
-                                  className="bg-white dark:bg-[#18182B] rounded-xl border border-slate-200/90 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col"
+                                  className="cv-auto bg-white dark:bg-[#18182B] rounded-xl border border-slate-200/90 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col"
                                 >
                                   {/* Kanji Top Header */}
                                   <div 
@@ -1473,12 +1474,18 @@ export default function KanjiN2Lessons({ onGoBack }: KanjiN2LessonsProps) {
                 </h3>
                 {userProgress.quizHistory.length > 0 && (
                   <button
-                    onClick={() => {
-                      if (confirm("Bạn có chắc chắn muốn xóa toàn bộ lịch sử làm bài?")) {
+                    onClick={async () => {
+                      const confirmed = await appConfirm("Em có chắc chắn muốn xóa toàn bộ lịch sử làm bài?", {
+                        title: "Xóa lịch sử làm bài",
+                        confirmText: "Xóa lịch sử",
+                        destructive: true,
+                      });
+                      if (confirmed) {
                         saveProgress({
                           ...userProgress,
                           quizHistory: []
                         });
+                        appToast("Đã xóa lịch sử làm bài tập.", "info");
                       }
                     }}
                     className="text-xs text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 cursor-pointer transition-colors"

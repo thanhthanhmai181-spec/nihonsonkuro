@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { playSound } from "../utils/audio";
+import { appConfirm, appToast } from "./AppFeedback";
 import { 
   getGrammarN4Data, 
   parseText, 
@@ -391,11 +392,17 @@ export default function GrammarN4Lessons({ onGoBack }: GrammarN4LessonsProps) {
               onToggleMastered={(id) => {
                 toggleMasteredId(id);
               }}
-              onResetAll={() => {
-                if (window.confirm("Bạn có chắc chắn muốn đưa toàn bộ thẻ về trạng thái chưa thuộc?")) {
+              onResetAll={async () => {
+                const confirmed = await appConfirm("Em có chắc chắn muốn đưa toàn bộ thẻ về trạng thái chưa thuộc?", {
+                  title: "Đặt lại thẻ Flashcard",
+                  confirmText: "Đặt lại",
+                  destructive: true,
+                });
+                if (confirmed) {
                   playSound.click();
                   localStorage.setItem("sk_n4_mastered_ids", JSON.stringify([]));
                   setMasteredIds(new Set());
+                  appToast("Đã đưa toàn bộ thẻ về trạng thái chưa thuộc.", "info");
                 }
               }}
             />

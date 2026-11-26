@@ -164,6 +164,23 @@ export function parseKanjiRuby(japanese: string, furigana?: string): RubySegment
   return result;
 }
 
+const RUBY_CACHE_LIMIT = 400;
+const rubyParseCache = new Map<string, RubySegment[]>();
+
+function parseKanjiRubyCached(japanese: string, furigana?: string): RubySegment[] {
+  const key = `${japanese}\u0000${furigana || ""}`;
+  const cached = rubyParseCache.get(key);
+  if (cached) return cached;
+
+  const parsed = parseKanjiRuby(japanese, furigana);
+  if (rubyParseCache.size >= RUBY_CACHE_LIMIT) {
+    const firstKey = rubyParseCache.keys().next().value;
+    if (firstKey !== undefined) rubyParseCache.delete(firstKey);
+  }
+  rubyParseCache.set(key, parsed);
+  return parsed;
+}
+
 interface KanjiRubyProps {
   japanese: string;
   furigana?: string;
@@ -172,18 +189,21 @@ interface KanjiRubyProps {
   rtClassName?: string;
 }
 
-export const KanjiRuby: React.FC<KanjiRubyProps> = ({
+export const KanjiRuby: React.FC<KanjiRubyProps> = React.memo(({
   japanese,
   furigana,
   showFurigana = true,
   className = "",
   rtClassName = "text-amber-300"
 }) => {
-  if (!showFurigana || !japanese) {
+  const segments = React.useMemo(() => {
+    if (!showFurigana || !japanese) return null;
+    return parseKanjiRubyCached(japanese, furigana);
+  }, [japanese, furigana, showFurigana]);
+
+  if (!showFurigana || !japanese || !segments) {
     return <span className={className}>{japanese}</span>;
   }
-
-  const segments = parseKanjiRuby(japanese, furigana);
 
   return (
     <span className={`kanji-ruby-container ${className}`}>
@@ -200,4 +220,4 @@ export const KanjiRuby: React.FC<KanjiRubyProps> = ({
       })}
     </span>
   );
-};
+});

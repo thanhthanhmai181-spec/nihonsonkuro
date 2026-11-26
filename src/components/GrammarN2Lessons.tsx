@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { playSound } from "../utils/audio";
+import { appToast } from "./AppFeedback";
 import { 
   GRAMMAR_N2_TOPICS, 
   SAMPLE_GRAMMAR_N2_DATA, 
@@ -1199,7 +1200,7 @@ export default function GrammarN2Lessons({ onGoBack }: GrammarN2LessonsProps) {
                     playSound.click();
                     const currentAnswered = activeQuizQuestions.filter(q => userAnswers[q.id] !== undefined).length;
                     if (currentAnswered === 0) {
-                      alert("Vui lòng chọn ít nhất 1 đáp án trước khi nộp bài!");
+                      appToast("Vui lòng chọn ít nhất 1 đáp án trước khi nộp bài!", "warning");
                       return;
                     }
                     
@@ -1400,7 +1401,7 @@ export default function GrammarN2Lessons({ onGoBack }: GrammarN2LessonsProps) {
                 <div
                   key={item.id}
                   id={`quiz-item-${item.id}`}
-                  className={`bg-white dark:bg-zinc-850 rounded-3xl border-2 transition-all p-6 sm:p-7 space-y-5 shadow-sm ${
+                  className={`cv-auto bg-white dark:bg-zinc-850 rounded-3xl border-2 transition-all p-6 sm:p-7 space-y-5 shadow-sm ${
                     isChecked
                       ? isCorrect
                         ? "border-emerald-400 dark:border-emerald-700"
@@ -1536,7 +1537,7 @@ export default function GrammarN2Lessons({ onGoBack }: GrammarN2LessonsProps) {
                   playSound.click();
                   const answeredCount = activeQuizQuestions.filter(q => userAnswers[q.id] !== undefined).length;
                   if (answeredCount === 0) {
-                    alert("Vui lòng chọn ít nhất 1 đáp án trước khi nộp bài!");
+                    appToast("Vui lòng chọn ít nhất 1 đáp án trước khi nộp bài!", "warning");
                     return;
                   }
                   

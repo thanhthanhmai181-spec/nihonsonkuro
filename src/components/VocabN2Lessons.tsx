@@ -1595,7 +1595,7 @@ Trả về duy nhất định dạng JSON thuần túy (không dùng markdown co
               return (
                 <div
                   key={word.id}
-                  className="p-5 rounded-3xl border bg-white shadow-sm hover:shadow-md transition-all space-y-3 flex flex-col justify-between"
+                  className="cv-auto p-5 rounded-3xl border bg-white shadow-sm hover:shadow-md transition-all space-y-3 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">

@@ -13,7 +13,7 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
     },
     { 
       id: 'g2', 
-      question: 'あと30秒で<b>完成</b>します。', 
+      question: 'あと30<b>秒</b>で完成します。', 
       options: ['じょう', 'しょう', 'びょう', 'ひょう'], 
       correct: 2, 
       explanation: '秒 (びょう): Giây (thời gian).' 
@@ -42,7 +42,7 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
     { 
       id: 'g6', 
       question: '庭に<b>生えた</b>草にきれいな花が咲いていた。', 
-      options: ['はえた', 'せいえた', 'しようえた', 'うえた'], 
+      options: ['はえた', 'せいえた', 'しょうえた', 'うえた'], 
       correct: 0, 
       explanation: '生える (はえる): Mọc (cỏ, răng, tóc...).' 
     },
@@ -118,7 +118,7 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
     { 
       id: 'g16', 
       question: '試合を見ていた人にテニスボールが( )。', 
-      options: ['なくった', 'うつった', 'あたった', 'うった'], 
+      options: ['なぐった', 'うつった', 'あたった', 'うった'], 
       correct: 2, 
       explanation: '当たる (あたる): Trúng, va trúng.' 
     },
@@ -229,7 +229,7 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
       id: 'g31', 
       instruction: '問題5 つぎのことばの使い方として最もよいものを、1・2・3・4から一つえらびなさい。', 
       question: '発展', 
-      options: ['毎朝ジョギングを続けたら、健康が発展するだろう。', 'テレビで紹介されてから、この店 là số lượng khách phát triển.', '林さん hồi cấp 2 thành tích học bổng phát triển đột biến.', 'この町は歴史的な建物が多く、観光地として発展してきた。'], 
+      options: ['毎朝ジョギングを続けたら、健康が発展するだろう。', 'テレビで紹介されてから、この店は客の数が発展した。', '林さんは中学生のとき、成績が急に発展したそうだ。', 'この町は歴史的な建物が多く、観光地として発展してきた。'], 
       correct: 3, 
       explanation: '発展 (はってん): Phát triển (thường dùng cho quốc gia, thành phố, kinh tế, du lịch).' 
     },
@@ -295,7 +295,7 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
     },
     { 
       id: 'b5', 
-      question: '去年姉に子供が生まれた。2、3か月に1回ぐらい会っているgì đó, hội ngộ (たびに) thấy cháu lại lớn lên, kinh ngạc quá.', 
+      question: '去年姉に子供が生まれた。2、3か月に1回ぐらい会っているが、会う（　　）大きくなっていて驚く。', 
       options: ['たびに', 'うちに', '間に', '前に'], 
       correct: 0, 
       explanation: 'Vる + たびに: Mỗi lần V thì lại...' 
@@ -456,7 +456,7 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
     },
     { 
       id: 'd26', 
-      passage: '<div class=\"bg-gray-950/40 border border-white/5 p-4 rounded text-gray-200 leading-relaxed mb-4\">先日、私は白い服をインクで汚してしまった。近所のクリーニング店に持っていったら、この汚れは落とせないと断られてしまった。そこで、インターネットで探すと、家からは遠いが、引き受けてくれそうな店が見つかった。服は郵送しなければならないgì đó, nhưng trao đổi điện thoại thấy bảo sạch được nên gởi. Trả về sạch bóng nhưng giá chát, nên chỉ dùng tiệm này khi bất khả kháng thôi.</div>', 
+      passage: '<div class=\"bg-gray-950/40 border border-white/5 p-4 rounded text-gray-200 leading-relaxed mb-4\">先日、私は白い服をインクで汚してしまった。近所のクリーニング店に持っていったら、この汚れは落とせないと断られてしまった。そこで、インターネットで探すと、家からは遠いが、引き受けてくれそうな店が見つかった。服は郵送しなければならないし、料金も近所の店より高いが、電話で相談したら、きれいに落とせると言われたので、お願いすることにした。数日後、戻ってきた服は本当にきれいになっていて、うれしかった。少し高かったが、今回のように仕方ないときは、またこの店にお願いしようと思う。</div>', 
       question: '今回のように仕方ないときとあるが、どのようなときか。', 
       options: ['近所の店に行く時間がないとき', '近所の店に断られたとき', '白い服を汚したとき', 'あまりお金がないとき'], 
       correct: 1, 
@@ -469,7 +469,7 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
       instruction: '問題5 つぎの(1)と(2)の文章を読んで、質問に答えなさい。', 
       passage: '<div class=\"bg-gray-950/40 border border-white/5 p-4 rounded text-gray-200 leading-relaxed mb-4\">スポーツクラブは運動するために行くところだ。しかし、私の母にとっては、それ以上の場所であった。<br><br>85歳になる母は、今、スポーツクラブに通っている。実は、母は半年前に転んで腕を骨折し、それ以来すっかり元気をなくしてしまっていた。食欲が落ち、体重も減った。骨折は3週間で治ったが、腕を動かす訓練のための病院へはあまり行きたがらなかった。<br><br>ところが、そんな母がある日、友達に誘われて近くのスポーツクラブに通い始めた。すると、たった1か月で全く違う人のように元気になったのだ。...元気な若い人たちと同じ場所で運動したり、同じくらいの年の仲間と一緒に頑張ったりすることは、スポーツクラブだからできたのである。そして、それが母の生きる力を引き出してくれたのだろう。スポーツクラブは運動するだけの場所ではない。それ以上の価値があるのだ。私は、今、母の通うスポーツクラブに心から感謝している。</div>', 
       question: '母が元気をなくした原因は何か。', 
-      options: ['食欲が落ちtả', '体重が giảm dầm', '腕を骨折したから', 'けがが治らないから'], 
+      options: ['食欲が落ちたから', '体重が減ったから', '腕を骨折したから', 'けがが治らないから'], 
       correct: 2, 
       explanation: 'Người mẹ đánh mất sự hoạt bát là kể từ sau khi bị ngã gãy tay nửa năm trước.' 
     },
@@ -554,7 +554,7 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
       id: 'd37', 
       instruction: '問題7 図書館のお知らせを読んで、質問に答えなさい。', 
       passage: '<div class=\"border border-white/10 p-4 rounded bg-slate-950/60 text-gray-200 text-sm mb-4\"><h3 class=\"text-lg font-bold text-center text-blue-400 mb-4 border-b border-white/10 pb-2\">あおい市市立図書館のご利用案内</h3><table class=\"w-full border border-white/10 mt-2 mb-4 text-xs text-center\"><tr><th class=\"border border-white/10 bg-white/5 p-1\">図書館名</th><th class=\"border border-white/10 bg-white/5 p-1\">開館時間</th><th class=\"border border-white/10 bg-white/5 p-1\">休館日</th></tr><tr><td class=\"border border-white/10 p-1\">深川町図書館</td><td class=\"border border-white/10 p-1\">9時~18時</td><td class=\"border border-white/10 p-1\">毎週月曜</td></tr><tr><td class=\"border border-white/10 p-1\">南田町図書館</td><td class=\"border border-white/10 p-1\">9時~20時</td><td class=\"border border-white/10 p-1\">毎週火曜</td></tr><tr><td class=\"border border-white/10 p-1\">大山町図書館</td><td class=\"border border-white/10 p-1\">9時~20時</td><td class=\"border border-white/10 p-1\">毎週月曜</td></tr></table><p class=\"font-bold\">【返す】</p><ul class=\"list-disc ml-5 space-y-1 mb-4 text-xs\"><li>開館中:窓口にお返しください。</li><li>閉館中: 入り口にあるブックポストに入れてください。</li></ul><h4 class=\"font-bold mt-3 text-blue-400\">4月の読書会のお知らせ</h4><div class=\"bg-white/5 p-2 mb-2 rounded border border-white/5\"><p><b>◆大山町図書館◆</b> 日時: 4月12日(土) 10:00~11:00<br>テーマ: 「大人も楽しめる絵本」<br>※親子での参加も可能です。</p></div><div class=\"bg-white/5 p-2 rounded border border-white/5\"><p><b>◆南田町図書館◆</b> 日時: 4月19日(土) 14:00~15:00<br>テーマ: 『手ぶくろ』<br>※大学生から参加できます。</p></div><p class=\"mt-2 text-xs text-gray-400\">参加希望日の3日前までに、それぞれの図書館の窓口か、お電話で申し込んでください。</p></div>', 
-      question: 'コウさんは火曜日の19時ごろ、深川町図書館に本を返しに行おうと思っている。コウさんはどうしなければならないか。', 
+      question: 'コウさんは火曜日の19時ごろ、深川町図書館に本を返しに行こうと思っている。コウさんはどうしなければならないか。', 
       options: ['窓口に返す。', 'ブックポストに返す。', '窓口かブックポストに返す。', '返せないので、違う日に行く。'], 
       correct: 1, 
       explanation: 'Thư viện Fukagawa đóng cửa lúc 18h. Thứ 3 lúc 19h là ngoài giờ hành chính (閉館中) -> Phải nhét vào hòm thư (ブックポスト).' 
@@ -580,18 +580,18 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
       images: ['1DX8mbYS-8sx6_grim0hi8tk2skouancU', '1du2YOAO8CeLA-oS7_KO9vT4X-1nBaJW1', '1FPAUBrHOmt-1PEctOcfwieCQi2S7KoZu', '114arel10uu1Qmhi7sxDu2-OJquwwiPPt'], 
       options: ['Ảnh 1', 'Ảnh 2', 'Ảnh 3', 'Ảnh 4'], 
       correct: 2, 
-      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">花屋で、男の人と店員がある花について話しています。男の人はこの花に水をやる時、どのように水をやりますか。<br>男:この花を買いたいんですけど、世話するの、楽ですか。<br>店員:ええ。水をやるだけでいいんですよ。水は土が乾いた時に、根っcosplayにだけやるようにしてください。葉っぱにかからないように。<br>男: 上からかけちゃいけないんですか。<br>店員:湿気でカビが生えたり、腐ったりすることがあるので。<br>男: そうなんですか。気をつけます。<br>店員:水をやった後、下のお皿に水が溜まっていたら、水は捨ててくださいね。<br>男: わかりました。<br>男の人はこの花に水をやる時、どのように水をやりますか。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300">Nhân viên dặn: Tưới vào phần gốc rễ (根っこの方にだけ), không được tưới lên lá (葉っぱにかからないように) và nếu nước đọng ở đĩa lót dưới đáy thì phải đổ đi. Hình vẽ tưới nước vào gốc rễ là đúng. => Đáp án 3 (Ảnh 3).</p></div>' 
+      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">花屋で、男の人と店員がある花について話しています。男の人はこの花に水をやる時、どのように水をやりますか。<br>男:この花を買いたいんですけど、世話するの、楽ですか。<br>店員:ええ。水をやるだけでいいんですよ。水は土が乾いた時に、根っこの方にだけやるようにしてください。葉っぱにかからないように。<br>男: 上からかけちゃいけないんですか。<br>店員:湿気でカビが生えたり、腐ったりすることがあるので。<br>男: そうなんですか。気をつけます。<br>店員:水をやった後、下のお皿に水が溜まっていたら、水は捨ててくださいね。<br>男: わかりました。<br>男の人はこの花に水をやる時、どのように水をやりますか。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300">Nhân viên dặn: Tưới vào phần gốc rễ (根っこの方にだけ), không được tưới lên lá (葉っぱにかからないように) và nếu nước đọng ở đĩa lót dưới đáy thì phải đổ đi. Hình vẽ tưới nước vào gốc rễ là đúng. => Đáp án 3 (Ảnh 3).</p></div>' 
     },
     { 
       id: 'c2', 
       question: '2番. 女の人は何番線の電車に乗りますか。', 
       options: ['1番線', '2番線', '3番線', '4番線'], 
       correct: 1, 
-      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">駅のプラットホームで、女の人と駅員が話しています。女の人は何番線の電車に乗りますか。<br>女:すみません。南海岸行きの電車はこのホームの3番線で待てばいいんですか。それとも、向かい側の4番線に止まってる電車ですか。<br>駅員: どちらも南海岸とは反対方向ですね。どちらまで行かれます?<br>女:山川駅まで。<br>駅員:じゃあ、2番線の各駅停車ですね。同じホームに1番線もあるんですが、そちらは急行電車で、山川駅には止まりませんから、気をつけてください。<br>女:ええと。<br>駅員:ですね。この3番線と4番線のホームを前方へ進むと、階段があります。それを上がると、南海岸行きのホームに出ますから。<br>女: ありがとうございました。<br>駅員:4番線の電車がもうすぐ出ますので、ホームを歩く時気をつけてくださいね。<br>女の人は何番線の電車に乗りますか。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300">Người phụ nữ muốn đến ga Yamakawa. Nhân viên bảo đi tàu dừng từng chặng ở <b>tuyến số 2 (2番線の各駅停車)</b>, cẩn thiện đừng lên tuyến số 1 vì tàu tốc hành sẽ không dừng ở ga Yamakawa. => Đáp án 2.</p></div>' 
+      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">駅のプラットホームで、女の人と駅員が話しています。女の人は何番線の電車に乗りますか。<br>女:すみません。南海岸行きの電車はこのホームの3番線で待てばいいんですか。それとも、向かい側の4番線に止まってる電車ですか。<br>駅員: どちらも南海岸とは反対方向ですね。どちらまで行かれます?<br>女:山川駅まで。<br>駅員:じゃあ、2番線の各駅停車ですね。同じホームに1番線もあるんですが、そちらは急行電車で、山川駅には止まりませんから、気をつけてください。<br>女:ええと。<br>駅員:ですね。この3番線と4番線のホームを前方へ進むと、階段があります。それを上がると、南海岸行きのホームに出ますから。<br>女: ありがとうございました。<br>駅員:4番線の電車がもうすぐ出ますので、ホームを歩く時気をつけてくださいね。<br>女の人は何番線の電車に乗りますか。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300">Người phụ nữ muốn đến ga Yamakawa. Nhân viên bảo đi tàu dừng từng chặng ở <b>tuyến số 2 (2番線の各駅停車)</b>, cẩn thận đừng lên tuyến số 1 vì tàu tốc hành sẽ không dừng ở ga Yamakawa. => Đáp án 2.</p></div>' 
     },
     { 
       id: 'c3', 
-      question: '3番. 女の学生はレポート của mình sửa chỗ nào?', 
+      question: '3番. 女の学生はレポートのどこを直しますか。', 
       image: '1CnDQj-fJGpZKOQL2uIEJJe0iPzqSxC71', 
       options: ['アウ', 'アエ', 'イウ', 'イエ'], 
       correct: 1, 
@@ -608,9 +608,9 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
     { 
       id: 'c5', 
       question: '5番. 男の学生は最初に何をしなければなりませんか。', 
-      options: ['mọi người lịch hẹn', 'gửi mail lấy ý kiến', 'báo ngày giờ họp', 'mở cuộc họp lấy ý kiến'], 
+      options: ['みんなの都合を聞く', 'メールで意見を聞く', '会議の日時を連絡する', '会議を開いて意見を聞く'], 
       correct: 0, 
-      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">同じクラブの女の学生と男 of the students are talking. What does the male student do first?<br>女:松本くん、私明日から旅行に行くんで、ちょっとお願いしたいことがあるんだけど。<br>男: どんなこと?<br>女:新入生のパーティーについて、どんな風にやるか、みんなに意見を聞いて案を作ってほしいんだけど。今週中に。<br>男:ええと、メールで意見を聞いて案を作ればいいよね。<br>女:うーん。できたら、会議をしてほしいんだけど。メールだと意見言わない人いるから。<br>男:春休みだから、みんなが集まるのはちょっと難しいんじゃないかな。<br>女:うーん、そうかな。みんなの都合がつかなかったら、メールでも構わないけど、まずみんなに連絡して集まれるかどうか確認してよ。<br>男:うん、わかったよ。<br>男の学生は最初に何をしなければなりませんか。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300">Bạn nữ muốn tổ chức họp. Nếu không tiện thì qua mail cũng được, NHƯNG trước tiên hãy liên lạc hỏi xem mọi người có tập trung được không (まずみんなに連絡して集まれるかどうか確認してよ). => Tức là đi hỏi lịch/lịch trình của mọi người. Đáp án 1.</p></div>' 
+      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">同じクラブの女の学生と男の学生が話しています。男の学生は最初に何をしなければなりませんか。<br>女:松本くん、私明日から旅行に行くんで、ちょっとお願いしたいことがあるんだけど。<br>男: どんなこと?<br>女:新入生のパーティーについて、どんな風にやるか、みんなに意見を聞いて案を作ってほしいんだけど。今週中に。<br>男:ええと、メールで意見を聞いて案を作ればいいよね。<br>女:うーん。できたら、会議をしてほしいんだけど。メールだと意見言わない人いるから。<br>男:春休みだから、みんなが集まるのはちょっと難しいんじゃないかな。<br>女:うーん、そうかな。みんなの都合がつかなかったら、メールでも構わないけど、まずみんなに連絡して集まれるかどうか確認してよ。<br>男:うん、わかったよ。<br>男の学生は最初に何をしなければなりませんか。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300">Bạn nữ muốn tổ chức họp. Nếu không tiện thì qua mail cũng được, NHƯNG trước tiên hãy liên lạc hỏi xem mọi người có tập trung được không (まずみんなに連絡して集まれるかどうか確認してよ). => Tức là đi hỏi lịch/lịch trình của mọi người. Đáp án 1.</p></div>' 
     },
     { 
       id: 'c6', 
@@ -649,12 +649,12 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
       question: '4番. 女の学生は、いつ先生のところへ研究の相談に行きますか。', 
       options: ['今週の土曜日の3時', '今週の水曜日の4時半', '来週の土曜日の3時', '来週の水曜日の4時半'], 
       correct: 2, 
-      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">大学で、先生と女の学生が話しています。女の学生は、いつ先生のところへ研究の相談に行きますか。<br>先生:加藤さん、今週の土曜3時に、加藤さんの研究について相談を受けることになってましたが。<br>学生:はい。<br>先生:実は、急に会議が入ってしまって。他の日でもいいですか。今週水曜日の午後とか。<br>学生:水曜は毎週午後授業がありまして、先生のところへ伺うのが4時半くらいになってしまいますgì đó, như vậy có tiện không?<br>先生:それだと私は5時すぎから授業があるので、30分しか話せないけど、構いませんか。<br>学生:あの、できればもう少し時間をいただきたいんですが。<br>先生:じゃあ、少し相談に乗るのが遅くなってしまうけど、今週の約束を1週間延ばしましょう。時間も同じで。それならゆっくり時間が取れますから。<br>学生:はい、よろしくお願いします。<br>女の学生は、いつ先生のところへ研究の相談に行きますか。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300">Giáo viên bận thứ 7 tuần này. Nếu sang Thứ 4 thì chỉ gặp được 30 phút. Nữ sinh muốn dài hơn nên chốt lùi lịch ban đầu (thứ 7 lúc 3h) lại 1 tuần: <b>Thứ 7 tuần sau lúc 3h</b>. => Đáp án 3.</p></div>' 
+      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">大学で、先生と女の学生が話しています。女の学生は、いつ先生のところへ研究の相談に行きますか。<br>先生:加藤さん、今週の土曜3時に、加藤さんの研究について相談を受けることになってましたが。<br>学生:はい。<br>先生:実は、急に会議が入ってしまって。他の日でもいいですか。今週水曜日の午後とか。<br>学生:水曜は毎週午後授業がありまして、先生のところへ伺うのが4時半くらいになってしまいますが、よろしいでしょうか。<br>先生:それだと私は5時すぎから授業があるので、30分しか話せないけど、構いませんか。<br>学生:あの、できればもう少し時間をいただきたいんですが。<br>先生:じゃあ、少し相談に乗るのが遅くなってしまうけど、今週の約束を1週間延ばしましょう。時間も同じで。それならゆっくり時間が取れますから。<br>学生:はい、よろしくお願いします。<br>女の学生は、いつ先生のところへ研究の相談に行きますか。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300">Giáo viên bận thứ 7 tuần này. Nếu sang Thứ 4 thì chỉ gặp được 30 phút. Nữ sinh muốn dài hơn nên chốt lùi lịch ban đầu (thứ 7 lúc 3h) lại 1 tuần: <b>Thứ 7 tuần sau lúc 3h</b>. => Đáp án 3.</p></div>' 
     },
     { 
       id: 'c11', 
       question: '5番. 女の人は、家で野菜を作り始めて良かったことは何だと言っていますか。', 
-      options: ['早起きできるようになったこと', '近所に知り合いが増えたこと', '店で野菜を買わなくなったこと', '家族gần gũi rau củ hơn'], 
+      options: ['早起きできるようになったこと', '近所に知り合いが増えたこと', '店で野菜を買わなくなったこと', '家族が野菜を好きになったこと'], 
       correct: 1, 
       explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">ラジオで、女の人が自分の趣味について話しています。女の人は、家で野菜を作り始めて良かったことは何だと言っていますか。<br>女:私、最近家の庭で野菜を作り始めたんです。前から早起きなんですけど、今は朝起きたらまず野菜に水をやって1日が始まります。近所でも野菜を作ってる人が意外に多くて、それまでは話したことがなかった人たちと親しくなることができました。共通の趣味ができたおかげですね。中には、家でたくさん作っていて、店で野菜は買わないっていう人もいるんですよ。野菜ができたら、野菜が苦手な孫にも食べさせたいです。新鮮な野菜なら、野菜が好きになってくれるかもと期待してます。<br>女の人は、家で野菜を作り始めて良かったことは何だと言っていますか。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300">Điều tốt nhất là nhờ sở thích chung mà <b>thân thiết được với hàng xóm láng giềng</b> (những người trước đây chưa từng nói chuyện). => Đáp án 2.</p></div>' 
     },
@@ -673,7 +673,7 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
       question: '1番', 
       options: ['1', '2', '3', '4'], 
       correct: 3, 
-      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">男の人と女の人が、映画について話しています。<br>男:田中さん、昨日見に行った映画はどうだった?<br>女:一緒に行った友達は、感動して涙が止mらないって言ってたけど、私はそれほどじゃなかったんだ。<br>男:僕の友達も、あの映画を見るならハンカチが必要だったって言ってたけど?<br>女:たぶん、人の話をたくさん聞いて、期待が大きくなりすぎたんだと思う。<br>男:そっか。そういうこともあるよね。<br>女:何も聞かないで見に行きたかったな。<br>女の人は、映画はどうだったと言っていますか。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300"><b>Đáp án 4 (思っていたほど感動しなかった)</b><br>Người nữ xem phim nhưng không thấy cảm động rơi nước mắt như bạn bè, vì nghe review quá nhiều nên kỳ vọng bị đẩy lên cao.</p></div>' 
+      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">男の人と女の人が、映画について話しています。<br>男:田中さん、昨日見に行った映画はどうだった?<br>女:一緒に行った友達は、感動して涙が止まらないって言ってたけど、私はそれほどじゃなかったんだ。<br>男:僕の友達も、あの映画を見るならハンカチが必要だったって言ってたけど?<br>女:たぶん、人の話をたくさん聞いて、期待が大きくなりすぎたんだと思う。<br>男:そっか。そういうこともあるよね。<br>女:何も聞かないで見に行きたかったな。<br>女の人は、映画はどうだったと言っていますか。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300"><b>Đáp án 4 (思っていたほど感動しなかった)</b><br>Người nữ xem phim nhưng không thấy cảm động rơi nước mắt như bạn bè, vì nghe review quá nhiều nên kỳ vọng bị đẩy lên cao.</p></div>' 
     },
     { 
       id: 'c14', 
@@ -710,11 +710,11 @@ export const EXAM_DATA_N3_2021_12: N3ExamData = {
     },
     { 
       id: 'c18', 
-      question: '3番. ここで写真を撮ってはけません。友達に注意します。何と言いますか。', 
+      question: '3番. ここで写真を撮ってはいけません。友達に注意します。何と言いますか。', 
       image: '1CGjH4qoHZZAEgxBfTo5kgaPten56f28P', 
       options: ['1', '2', '3'], 
       correct: 0, 
-      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">ここで写真を撮ってはけません。友達に注意します。何と言いますか。<br>1. 撮るなって書いてあるよ。<br>2. 撮りなさいって言ってるよ。<br>3. 撮らなきゃいけないんだって。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300"><b>Đáp án 1 (撮るなって書いてあるよ。)</b><br>Tình huống: Cảnh báo bạn không được chụp ảnh vì có biển báo. 撮るな (Cấm chụp) => Biển ghi là cấm chụp kìa.</p></div>' 
+      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">ここで写真を撮ってはいけません。友達に注意します。何と言いますか。<br>1. 撮るなって書いてあるよ。<br>2. 撮りなさいって言ってるよ。<br>3. 撮らなきゃいけないんだって。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300"><b>Đáp án 1 (撮るなって書いてあるよ。)</b><br>Tình huống: Cảnh báo bạn không được chụp ảnh vì có biển báo. 撮るな (Cấm chụp) => Biển ghi là cấm chụp kìa.</p></div>' 
     },
     { 
       id: 'c19', 

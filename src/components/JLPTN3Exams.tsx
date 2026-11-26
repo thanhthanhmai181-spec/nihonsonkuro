@@ -528,7 +528,7 @@ export default function JLPTN3Exams({ onGoBack }: JLPTN3ExamsProps) {
             <footer className="text-center mt-6 text-gray-500 text-xs sm:text-sm space-y-2">
               <div className="flex items-center justify-center gap-1">
                 <Info className="w-4 h-4 text-[#ffb7c5]" />
-                <span>Nhập vào bất kỳ thẻ đề thi nào — cửa sổ làm bài sẽ mở ra ngay lập tức.</span>
+                <span>Nhấp vào bất kỳ thẻ đề thi nào — cửa sổ làm bài sẽ mở ra ngay lập tức.</span>
               </div>
               <div className="flex items-center justify-center gap-1">
                 <span>Chúc bạn ôn luyện hiệu quả! がんばってください！</span>

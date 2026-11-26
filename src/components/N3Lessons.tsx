@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, Suspense, lazy } from "react";
 import { playSound } from "../utils/audio";
-import { ArrowLeft, ExternalLink } from "lucide-react";
-import VocabN3Lessons from "./VocabN3Lessons";
-import GrammarN3Lessons from "./GrammarN3Lessons";
-import KanjiN3Lessons from "./KanjiN3Lessons";
-import TranslationN3Lessons from "./TranslationN3Lessons";
+import { ArrowLeft } from "lucide-react";
+import { TabChunkFallback } from "./AppFeedback";
+
+const VocabN3Lessons = lazy(() => import("./VocabN3Lessons"));
+const GrammarN3Lessons = lazy(() => import("./GrammarN3Lessons"));
+const KanjiN3Lessons = lazy(() => import("./KanjiN3Lessons"));
+const TranslationN3Lessons = lazy(() => import("./TranslationN3Lessons"));
 
 interface N3LessonsProps {
   onGoBack: () => void;
@@ -79,45 +81,53 @@ export default function N3Lessons({ onGoBack, onNavigate }: N3LessonsProps) {
 
   if (studyVocab) {
     return (
-      <VocabN3Lessons 
-        onGoBack={() => {
-          playSound.click();
-          setStudyVocab(false);
-        }} 
-      />
+      <Suspense fallback={<TabChunkFallback label="Đang tải Từ vựng N3..." />}>
+        <VocabN3Lessons 
+          onGoBack={() => {
+            playSound.click();
+            setStudyVocab(false);
+          }} 
+        />
+      </Suspense>
     );
   }
 
   if (studyGrammar) {
     return (
-      <GrammarN3Lessons 
-        onGoBack={() => {
-          playSound.click();
-          setStudyGrammar(false);
-        }} 
-      />
+      <Suspense fallback={<TabChunkFallback label="Đang tải Ngữ pháp N3..." />}>
+        <GrammarN3Lessons 
+          onGoBack={() => {
+            playSound.click();
+            setStudyGrammar(false);
+          }} 
+        />
+      </Suspense>
     );
   }
 
   if (studyKanji) {
     return (
-      <KanjiN3Lessons 
-        onGoBack={() => {
-          playSound.click();
-          setStudyKanji(false);
-        }} 
-      />
+      <Suspense fallback={<TabChunkFallback label="Đang tải Hán tự N3..." />}>
+        <KanjiN3Lessons 
+          onGoBack={() => {
+            playSound.click();
+            setStudyKanji(false);
+          }} 
+        />
+      </Suspense>
     );
   }
 
   if (studyTranslation) {
     return (
-      <TranslationN3Lessons 
-        onGoBack={() => {
-          playSound.click();
-          setStudyTranslation(false);
-        }} 
-      />
+      <Suspense fallback={<TabChunkFallback label="Đang tải Luyện dịch N3..." />}>
+        <TranslationN3Lessons 
+          onGoBack={() => {
+            playSound.click();
+            setStudyTranslation(false);
+          }} 
+        />
+      </Suspense>
     );
   }
 

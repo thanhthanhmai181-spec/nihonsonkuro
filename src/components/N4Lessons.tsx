@@ -125,7 +125,7 @@ export default function N4Lessons({ onGoBack, onNavigate }: N4LessonsProps) {
             Cửa Ải Rèn Đúc
           </h1>
           <p className="text-base sm:text-lg text-gray-700 italic border-l-4 border-[#8B0000] pl-4 sm:pl-5 leading-relaxed bg-gray-50/50 py-2">
-            "Ngươi vượt qua được N5 và nghĩ mình đã giỏi? Thật ngây thơ! N4 mới là hố sâu thực sự. Ở đây, ta sẽ tôi luyện ngươi bằng những ngữ pháp phức tạp và hàng tá Hán tự khó nhằn. Kẻ yếu đuối hãy quay đầu ngay bây giờ!"
+            "Ngươi vượt qua được N5 và nghĩ mình đã giỏi? Đừng vội tự mãn! N4 mới là thử thách thực sự. Ở đây, ta sẽ tôi luyện ngươi bằng những ngữ pháp phức tạp và hàng tá Hán tự khó nhằn. Kẻ lười biếng hãy chuẩn bị tinh thần chiến đấu ngay bây giờ!"
           </p>
         </div>
 

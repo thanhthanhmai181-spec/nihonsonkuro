@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { playSound } from "../utils/audio";
 import { RAW_N5_VOCAB } from "../data/vocabN5";
+import { N5_VOCAB_PHRASES, VocabPhrase } from "../data/vocabN5Phrases";
+import { appToast } from "./AppFeedback";
 import { 
   ArrowLeft, 
   Volume2, 
@@ -29,6 +31,7 @@ interface VocabWord {
   meaning: string;
   category: string;
   lesson: number;
+  phrases: VocabPhrase[];
 }
 
 interface SRSItem {
@@ -42,17 +45,19 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
   // Map raw vocab data to robust structure
   const vocabData: VocabWord[] = useMemo(() => {
     return RAW_N5_VOCAB.map((item, idx) => {
+      const id = idx + 1;
       const hira = item[0] || "";
       const kan = item[1] || hira;
       const mean = item[2] || "";
       const cat = item[3] || "N5 Vocabulary";
       return {
-        id: idx + 1,
+        id,
         hiragana: hira,
         kanji: kan,
         meaning: mean,
         category: cat,
-        lesson: (item[4] as number) || Math.min(25, Math.floor(idx / 40) + 1)
+        lesson: (item[4] as number) || Math.min(25, Math.floor(idx / 40) + 1),
+        phrases: N5_VOCAB_PHRASES[id] || []
       };
     });
   }, []);
@@ -87,12 +92,15 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
 
   const [activeTab, setActiveTab] = useState<"dashboard" | "wordlist" | "flashcard" | "quiz" | "lessons">("dashboard");
   const [srsState, setSrsState] = useState<Record<number, SRSItem>>({});
+  const srsStateRef = useRef<Record<number, SRSItem>>({});
+  const lastInternalSaveAtRef = useRef<number>(0);
   const [selectedLesson, setSelectedLesson] = useState<number>(1);
   
   // Wordlist filters
   const [listFilterLesson, setListFilterLesson] = useState<string>("all");
-  const [listFilterStatus, setListFilterStatus] = useState<"all" | "learned" | "unlearned">("all");
+  const [listFilterStatus, setListFilterStatus] = useState<"all" | "learned" | "mastered" | "due" | "unlearned">("all");
   const [listSearchQuery, setListSearchQuery] = useState<string>("all_words"); // default flag or empty
+  const [wordlistVisibleLimit, setWordlistVisibleLimit] = useState<number>(150);
 
   // Active Session states
   const [sessionQueue, setSessionQueue] = useState<VocabWord[]>([]);
@@ -120,20 +128,38 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
     let initialSRS: Record<number, SRSItem> = {};
     const today = todayStr();
 
+    const normalizeSRSItem = (raw: any, fallbackToday: string): SRSItem => {
+      if (Array.isArray(raw)) {
+        const interval = Number(raw[0]);
+        const nextReview = typeof raw[1] === "string" && raw[1] ? raw[1] : fallbackToday;
+        const efactor = Number(raw[2]);
+        const repCount = Number(raw[3]);
+        return {
+          interval: Number.isFinite(interval) ? interval : 0,
+          nextReview,
+          efactor: Number.isFinite(efactor) && efactor > 0 ? efactor : 2.5,
+          repCount: Number.isFinite(repCount) ? repCount : 0,
+        };
+      }
+      const interval = Number(raw?.interval);
+      const efactor = Number(raw?.efactor);
+      const repCount = Number(raw?.repCount);
+      return {
+        interval: Number.isFinite(interval) ? interval : 0,
+        nextReview: typeof raw?.nextReview === "string" && raw.nextReview ? raw.nextReview : fallbackToday,
+        efactor: Number.isFinite(efactor) && efactor > 0 ? efactor : 2.5,
+        repCount: Number.isFinite(repCount) ? repCount : 0,
+      };
+    };
+
     if (savedSRS) {
       try {
         const parsed = JSON.parse(savedSRS);
         for (const id in parsed) {
           const item = parsed[id];
-          if (Array.isArray(item)) {
-            initialSRS[Number(id)] = {
-              interval: item[0],
-              nextReview: item[1],
-              efactor: item[2],
-              repCount: item[3]
-            };
-          } else if (item) {
-            initialSRS[Number(id)] = item;
+          const numId = Number(id);
+          if (!Number.isNaN(numId) && item) {
+            initialSRS[numId] = normalizeSRSItem(item, today);
           }
         }
       } catch (e) {
@@ -141,7 +167,7 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
       }
     }
 
-    // Also parse learnedWordIds from hoc_cung_thay_son_progress
+    // Backfill from hoc_cung_thay_son_progress only for IDs not yet recorded in n5_srs_v8
     try {
       const savedProg = localStorage.getItem("hoc_cung_thay_son_progress");
       if (savedProg) {
@@ -151,7 +177,7 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
             const matchN5 = String(idStr).match(/^(?:n5_|v_n5_|v_)?(\d+)$/i);
             if (matchN5) {
               const numId = parseInt(matchN5[1], 10);
-              if (numId >= 1 && numId <= vocabData.length && (!initialSRS[numId] || initialSRS[numId].repCount === 0)) {
+              if (numId >= 1 && numId <= vocabData.length && !initialSRS[numId]) {
                 initialSRS[numId] = {
                   interval: 1,
                   nextReview: today,
@@ -177,6 +203,7 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
       }
     });
 
+    srsStateRef.current = initialSRS;
     setSrsState(initialSRS);
 
     if (savedSettings) {
@@ -189,32 +216,30 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
     }
 
     const handleStorageChange = (e: any) => {
+      if (e.detail?.source === "vocab-n5-internal") return;
+      if (Date.now() - lastInternalSaveAtRef.current < 150) return;
+
       const key = e.detail?.key || e.key;
       if (!key || key === 'n5_srs_v8' || key === 'hoc_cung_thay_son_progress') {
-        const savedSRS = localStorage.getItem('n5_srs_v8');
-        if (savedSRS) {
-          try {
-            const parsed = JSON.parse(savedSRS);
+        try {
+          const currentSavedSRS = localStorage.getItem('n5_srs_v8');
+          if (currentSavedSRS) {
+            const parsed = JSON.parse(currentSavedSRS);
+            const fallbackToday = todayStr();
             setSrsState((prev) => {
               const next = { ...prev };
               for (const id in parsed) {
                 const item = parsed[id];
                 const numId = Number(id);
-                if (Array.isArray(item)) {
-                  next[numId] = {
-                    interval: item[0],
-                    nextReview: item[1],
-                    efactor: item[2],
-                    repCount: item[3]
-                  };
-                } else if (item) {
-                  next[numId] = item;
+                if (!Number.isNaN(numId) && item) {
+                  next[numId] = normalizeSRSItem(item, fallbackToday);
                 }
               }
+              srsStateRef.current = next;
               return next;
             });
-          } catch (e) {}
-        }
+          }
+        } catch (err) {}
       }
     };
 
@@ -227,29 +252,36 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
   }, [vocabData]);
 
   // Save state safely merged with current localStorage & sync with hoc_cung_thay_son_progress
-  const saveSRSState = (updatedSRS: Record<number, SRSItem>) => {
-    let latestSaved: Record<string, any> = {};
-    const savedSRS = localStorage.getItem('n5_srs_v8');
-    if (savedSRS) {
-      try { latestSaved = JSON.parse(savedSRS); } catch (e) {}
+  const persistSRSState = (updatedSRS: Record<number, SRSItem>) => {
+    lastInternalSaveAtRef.current = Date.now();
+
+    try {
+      let latestSaved: Record<string, any> = {};
+      const savedSRS = localStorage.getItem('n5_srs_v8');
+      if (savedSRS) {
+        try { latestSaved = JSON.parse(savedSRS); } catch (e) {}
+      }
+
+      const dataToSave: Record<number, [number, string, number, number]> = { ...latestSaved };
+      for (const id in updatedSRS) {
+        const s = updatedSRS[id];
+        const numId = Number(id);
+        dataToSave[numId] = [s.interval, s.nextReview, s.efactor, s.repCount];
+      }
+
+      localStorage.setItem('n5_srs_v8', JSON.stringify(dataToSave));
+    } catch (e) {
+      console.warn("Could not persist n5_srs_v8 to localStorage:", e);
     }
 
-    const dataToSave: Record<number, [number, string, number, number]> = { ...latestSaved };
-    for (const id in updatedSRS) {
-      const s = updatedSRS[id];
-      const numId = Number(id);
-      dataToSave[numId] = [s.interval, s.nextReview, s.efactor, s.repCount];
-    }
-
-    localStorage.setItem('n5_srs_v8', JSON.stringify(dataToSave));
-    setSrsState(updatedSRS);
-
-    // Sync to hoc_cung_thay_son_progress learnedWordIds
+    // Sync to hoc_cung_thay_son_progress learnedWordIds using fast O(1) Set lookups
     try {
       const rawProg = localStorage.getItem('hoc_cung_thay_son_progress');
       if (rawProg) {
         const prog = JSON.parse(rawProg);
-        let learnedArr: string[] = Array.isArray(prog.learnedWordIds) ? prog.learnedWordIds : [];
+        const learnedSet = new Set<string>(
+          Array.isArray(prog.learnedWordIds) ? prog.learnedWordIds.map((x: any) => String(x)) : []
+        );
         let changed = false;
 
         for (const id in updatedSRS) {
@@ -259,58 +291,69 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
           const tag2 = `${numId}`;
 
           if (s.repCount > 0) {
-            if (!learnedArr.includes(tag1)) { learnedArr.push(tag1); changed = true; }
-            if (!learnedArr.includes(tag2)) { learnedArr.push(tag2); changed = true; }
+            if (!learnedSet.has(tag1)) { learnedSet.add(tag1); changed = true; }
+            if (!learnedSet.has(tag2)) { learnedSet.add(tag2); changed = true; }
           } else {
-            if (learnedArr.includes(tag1) || learnedArr.includes(tag2)) {
-              learnedArr = learnedArr.filter(x => x !== tag1 && x !== tag2);
-              changed = true;
-            }
+            if (learnedSet.delete(tag1)) changed = true;
+            if (learnedSet.delete(tag2)) changed = true;
           }
         }
 
         if (changed) {
-          prog.learnedWordIds = learnedArr;
+          prog.learnedWordIds = Array.from(learnedSet);
           localStorage.setItem('hoc_cung_thay_son_progress', JSON.stringify(prog));
         }
       }
-    } catch (e) {}
-
-    window.dispatchEvent(new CustomEvent("local-storage-changed", { detail: { key: 'n5_srs_v8' } }));
-  };
-
-  // Toggle single word learned/memorized state directly
-  const handleToggleWordLearned = (wordId: number) => {
-    playSound.click();
-    const updated = { ...srsState };
-    const s = updated[wordId] || { interval: 0, nextReview: todayStr(), efactor: 2.5, repCount: 0 };
-
-    if (s.repCount > 0) {
-      s.repCount = 0;
-      s.interval = 0;
-    } else {
-      s.repCount = 1;
-      s.interval = 1;
-      playSound.achievement();
+    } catch (e) {
+      console.warn("Could not sync hoc_cung_thay_son_progress:", e);
     }
 
-    updated[wordId] = s;
-    saveSRSState(updated);
+    try {
+      window.dispatchEvent(new CustomEvent("local-storage-changed", {
+        detail: { key: 'n5_srs_v8', source: "vocab-n5-internal" }
+      }));
+    } catch (e) {}
+  };
+
+  // Toggle single word learned/memorized state directly without mutating existing state objects
+  const handleToggleWordLearned = (wordId: number) => {
+    const prevMap = srsStateRef.current;
+    const prevItem = prevMap[wordId] || { interval: 0, nextReview: todayStr(), efactor: 2.5, repCount: 0 };
+    const wasLearned = (Number(prevItem.repCount) || 0) > 0;
+
+    const nextItem: SRSItem = wasLearned
+      ? { ...prevItem, repCount: 0, interval: 0 }
+      : { ...prevItem, repCount: 1, interval: 1 };
+
+    const updated = { ...prevMap, [wordId]: nextItem };
+    srsStateRef.current = updated;
+    setSrsState(updated);
+    persistSRSState(updated);
+
+    if (wasLearned) {
+      playSound.click();
+    } else {
+      playSound.achievement();
+    }
   };
 
   const handleSetDefaultLesson = (lessonId: number) => {
     setSelectedLesson(lessonId);
-    localStorage.setItem('n5_settings_v8', JSON.stringify({ defaultLesson: lessonId }));
+    try {
+      localStorage.setItem('n5_settings_v8', JSON.stringify({ defaultLesson: lessonId }));
+    } catch (e) {}
   };
 
   // TTS Voice Speak
   const speak = (text: string) => {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "ja-JP";
-    utterance.rate = 0.85;
-    window.speechSynthesis.speak(utterance);
+    try {
+      if (typeof window === "undefined" || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ja-JP";
+      utterance.rate = 0.85;
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {}
   };
 
   // Stats computed properties
@@ -352,35 +395,68 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
     return statsMap;
   }, [srsState, vocabData, lessons]);
 
-  // SRS Update Algorithm
+  // SRS Update Algorithm (immutable clone + finite bounds so Safari/iPad never throws)
   const handleSRSResponse = (wordId: number, remembered: boolean) => {
-    const updated = { ...srsState };
-    const s = updated[wordId] || { interval: 0, nextReview: todayStr(), efactor: 2.5, repCount: 0 };
+    const prevMap = srsStateRef.current;
+    const prevItem = prevMap[wordId] || { interval: 0, nextReview: todayStr(), efactor: 2.5, repCount: 0 };
+    const safeRep = Number.isFinite(Number(prevItem.repCount)) ? Number(prevItem.repCount) : 0;
+    const safeInterval = Number.isFinite(Number(prevItem.interval)) ? Number(prevItem.interval) : 0;
+    const safeEfactor = Number.isFinite(Number(prevItem.efactor)) && Number(prevItem.efactor) > 0 ? Number(prevItem.efactor) : 2.5;
+
+    let nextInterval = 0;
+    let nextRepCount = 0;
+    let nextEfactor = safeEfactor;
+
+    if (remembered) {
+      if (safeRep === 0) {
+        nextInterval = 1;
+      } else if (safeRep === 1) {
+        nextInterval = 3;
+      } else {
+        nextInterval = Math.max(1, Math.round(Math.max(1, safeInterval) * safeEfactor));
+      }
+      nextEfactor = Math.min(2.5, safeEfactor + 0.1);
+      nextRepCount = safeRep + 1;
+    } else {
+      nextInterval = 0;
+      nextRepCount = 0;
+      nextEfactor = Math.max(1.3, safeEfactor - 0.2);
+    }
+
+    let nextReviewStr = todayStr();
+    try {
+      const next = new Date();
+      next.setDate(next.getDate() + nextInterval);
+      if (!Number.isNaN(next.getTime())) {
+        nextReviewStr = next.toISOString().slice(0, 10);
+      }
+    } catch (e) {}
+
+    const nextItem: SRSItem = {
+      interval: nextInterval,
+      nextReview: nextReviewStr,
+      efactor: nextEfactor,
+      repCount: nextRepCount
+    };
+
+    const updated = { ...prevMap, [wordId]: nextItem };
+    srsStateRef.current = updated;
+    setSrsState(updated);
+    persistSRSState(updated);
 
     if (remembered) {
       playSound.correct();
-      if (s.repCount === 0) {
-        s.interval = 1;
-      } else if (s.repCount === 1) {
-        s.interval = 3;
-      } else {
-        s.interval = Math.round(s.interval * s.efactor);
-      }
-      s.efactor = Math.min(2.5, s.efactor + 0.1);
-      s.repCount++;
     } else {
       playSound.wrong();
-      s.interval = 0;
-      s.repCount = 0;
-      s.efactor = Math.max(1.3, s.efactor - 0.2);
     }
+  };
 
-    const next = new Date();
-    next.setDate(next.getDate() + s.interval);
-    s.nextReview = next.toISOString().slice(0, 10);
-
-    updated[wordId] = s;
-    saveSRSState(updated);
+  const handleFlashcardGrade = (remembered: boolean) => {
+    const currentWord = sessionQueue[sessionIndex];
+    if (!currentWord) return;
+    setIsFlipped(false);
+    setSessionIndex(prev => prev + 1);
+    handleSRSResponse(currentWord.id, remembered);
   };
 
   // Shuffle Helper
@@ -398,7 +474,7 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
     });
 
     if (dueWords.length === 0) {
-      alert("Tuyệt hảo! Toàn bộ từ vựng đã được ôn tập xong.");
+      appToast("Tuyệt hảo! Toàn bộ từ vựng đã được ôn tập xong.", "success");
       return;
     }
 
@@ -408,7 +484,7 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
     setActiveTab("flashcard");
   };
 
-  const startLearnNew = (customLessonId?: number) => {
+  const startLearnNew = (customLessonId?: number, limit: number | "all" = 10) => {
     playSound.click();
     const targetLesson = customLessonId || selectedLesson;
     const newWords = vocabData.filter(v => {
@@ -417,15 +493,24 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
     });
 
     if (newWords.length === 0) {
-      alert(`Bài học ${targetLesson} không còn từ vựng mới để tu luyện.`);
+      appToast(`Bài học ${targetLesson} không còn từ vựng mới để tu luyện.`, "info");
       return;
     }
 
-    // Limit to 10 words at a time
-    setSessionQueue(shuffle(newWords).slice(0, 10));
+    const queue = limit === "all" ? shuffle(newWords) : shuffle(newWords).slice(0, limit);
+    setSessionQueue(queue);
     setSessionIndex(0);
     setIsFlipped(false);
     setActiveTab("flashcard");
+  };
+
+  const openWordListByCategory = (status: "all" | "learned" | "mastered" | "due" | "unlearned", lesson: string = "all") => {
+    playSound.click();
+    setListFilterLesson(lesson);
+    setListFilterStatus(status);
+    setListSearchQuery("all_words");
+    setWordlistVisibleLimit(200);
+    setActiveTab("wordlist");
   };
 
   const startReviewLesson = (lessonId: number) => {
@@ -484,13 +569,20 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
 
   // Word list items filtered
   const filteredWordsList = useMemo(() => {
+    const today = todayStr();
     return vocabData.filter(v => {
       const matchesLesson = listFilterLesson === "all" || v.lesson === Number(listFilterLesson);
       
       const s = srsState[v.id];
-      const isLearned = s && s.repCount > 0;
-      const matchesStatus = listFilterStatus === "all" || 
-        (listFilterStatus === "learned" && isLearned) || 
+      const isLearned = Boolean(s && s.repCount > 0);
+      const isMastered = Boolean(s && s.repCount >= 5);
+      const isDue = Boolean(s && s.nextReview <= today);
+
+      const matchesStatus =
+        listFilterStatus === "all" ||
+        (listFilterStatus === "learned" && isLearned) ||
+        (listFilterStatus === "mastered" && isMastered) ||
+        (listFilterStatus === "due" && isDue) ||
         (listFilterStatus === "unlearned" && !isLearned);
 
       const query = listSearchQuery === "all_words" || !listSearchQuery ? "" : listSearchQuery.trim().toLowerCase();
@@ -580,36 +672,52 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
             </div>
           </section>
 
-          {/* Stats grid */}
+          {/* Stats grid - All 4 boxes are interactive buttons */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white p-5 border-2 border-[#1A1A1A] rounded-2xl shadow-[4px_4px_0px_#1A1A1A] text-center space-y-1">
-              <div className="text-xs font-black text-gray-400 uppercase tracking-widest">Toàn bộ kho</div>
-              <div className="text-3xl font-black text-[#1A1A1A]">{stats.total}</div>
-              <div className="text-xs font-bold text-gray-500">Từ vựng chuẩn N5</div>
-            </div>
+            <button
+              type="button"
+              onClick={() => openWordListByCategory("all")}
+              className="bg-white hover:bg-slate-50 p-5 border-2 border-[#1A1A1A] hover:border-[#8B0000] rounded-2xl shadow-[4px_4px_0px_#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none text-center space-y-1 cursor-pointer transition group"
+            >
+              <div className="text-xs font-black text-gray-400 group-hover:text-[#8B0000] uppercase tracking-widest transition-colors">Toàn bộ kho</div>
+              <div className="text-3xl font-black text-[#1A1A1A] tabular-nums">{stats.total}</div>
+              <div className="text-xs font-bold text-gray-500">Từ vựng chuẩn N5 · Ấn để xem</div>
+            </button>
 
-            <div className="bg-yellow-50 p-5 border-2 border-[#1A1A1A] rounded-2xl shadow-[4px_4px_0px_#1A1A1A] text-center space-y-1">
+            <button
+              type="button"
+              onClick={() => openWordListByCategory("learned")}
+              className="bg-yellow-50 hover:bg-yellow-100/80 p-5 border-2 border-[#1A1A1A] hover:border-yellow-700 rounded-2xl shadow-[4px_4px_0px_#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none text-center space-y-1 cursor-pointer transition group"
+            >
               <div className="text-xs font-black text-yellow-700 uppercase tracking-widest">Đang tu luyện</div>
-              <div className="text-3xl font-black text-[#1A1A1A]">{stats.learned}</div>
-              <div className="text-xs font-bold text-yellow-800">Đã kích hoạt SRS</div>
-            </div>
+              <div className="text-3xl font-black text-[#1A1A1A] tabular-nums">{stats.learned}</div>
+              <div className="text-xs font-bold text-yellow-800">Đã kích hoạt SRS · Ấn để xem</div>
+            </button>
 
-            <div className="bg-green-50 p-5 border-2 border-[#1A1A1A] rounded-2xl shadow-[4px_4px_0px_#1A1A1A] text-center space-y-1">
+            <button
+              type="button"
+              onClick={() => openWordListByCategory("mastered")}
+              className="bg-green-50 hover:bg-green-100/80 p-5 border-2 border-[#1A1A1A] hover:border-green-700 rounded-2xl shadow-[4px_4px_0px_#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none text-center space-y-1 cursor-pointer transition group"
+            >
               <div className="text-xs font-black text-green-700 uppercase tracking-widest">Đã thành thạo</div>
-              <div className="text-3xl font-black text-[#1A1A1A]">{stats.mastered}</div>
-              <div className="text-xs font-bold text-green-800">Đạt cột mốc Level 5+</div>
-            </div>
+              <div className="text-3xl font-black text-[#1A1A1A] tabular-nums">{stats.mastered}</div>
+              <div className="text-xs font-bold text-green-800">Đạt cột mốc Level 5+ · Ấn để xem</div>
+            </button>
 
-            <div className="bg-red-50 p-5 border-2 border-[#1A1A1A] rounded-2xl shadow-[4px_4px_0px_#1A1A1A] text-center space-y-1">
+            <button
+              type="button"
+              onClick={() => openWordListByCategory("due")}
+              className="bg-red-50 hover:bg-red-100/80 p-5 border-2 border-[#1A1A1A] hover:border-[#8B0000] rounded-2xl shadow-[4px_4px_0px_#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none text-center space-y-1 cursor-pointer transition group"
+            >
               <div className="text-xs font-black text-[#8B0000] uppercase tracking-widest">Cần luyện tập</div>
-              <div className="text-3xl font-black text-[#8B0000]">{stats.due}</div>
-              <div className="text-xs font-bold text-red-800">Cần ôn hôm nay</div>
-            </div>
+              <div className="text-3xl font-black text-[#8B0000] tabular-nums">{stats.due}</div>
+              <div className="text-xs font-bold text-red-800">Cần ôn hôm nay · Ấn để xem</div>
+            </button>
           </div>
 
           {/* Call to actions */}
-          <div className="bg-white p-6 sm:p-8 border-2 border-[#1A1A1A] rounded-3xl shadow-[4px_4px_0px_#1A1A1A] flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="space-y-2 text-center md:text-left">
+          <div className="bg-white p-6 sm:p-8 border-2 border-[#1A1A1A] rounded-3xl shadow-[4px_4px_0px_#1A1A1A] flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div className="space-y-2 text-center lg:text-left">
               <h3 className="text-lg font-black text-[#1A1A1A]" style={{ fontFamily: "'Noto Serif JP', serif" }}>
                 🎯 Trạng thái tu luyện hôm nay của ngươi
               </h3>
@@ -620,22 +728,29 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+            <div className="flex flex-wrap items-center justify-center lg:justify-end gap-3 w-full lg:w-auto">
               {stats.due > 0 && (
                 <button
                   onClick={startReviewDue}
-                  className="px-6 py-3.5 bg-[#8B0000] text-white font-black rounded-xl shadow-[3px_3px_0px_#1A1A1A] border border-[#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wider text-xs sm:text-sm cursor-pointer transition flex items-center justify-center gap-2"
+                  className="px-5 py-3.5 bg-[#8B0000] text-white font-black rounded-xl shadow-[3px_3px_0px_#1A1A1A] border border-[#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wider text-xs sm:text-sm cursor-pointer transition flex items-center justify-center gap-2"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Mài sắc từ cần ôn ({stats.due})
                 </button>
               )}
               <button
-                onClick={() => startLearnNew()}
-                className="px-6 py-3.5 bg-white text-[#1A1A1A] font-black rounded-xl shadow-[3px_3px_0px_#1A1A1A] border-2 border-[#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wider text-xs sm:text-sm cursor-pointer transition flex items-center justify-center gap-2 hover:bg-[#FDFBF7]"
+                onClick={() => startLearnNew(selectedLesson, 10)}
+                className="px-5 py-3.5 bg-white text-[#1A1A1A] font-black rounded-xl shadow-[3px_3px_0px_#1A1A1A] border-2 border-[#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wider text-xs sm:text-sm cursor-pointer transition flex items-center justify-center gap-2 hover:bg-[#FDFBF7]"
               >
                 <Sparkles className="w-4 h-4 text-amber-500" />
                 Học 10 từ mới Bài {selectedLesson}
+              </button>
+              <button
+                onClick={() => startLearnNew(selectedLesson, "all")}
+                className="px-5 py-3.5 bg-amber-400 hover:bg-amber-300 text-[#1A1A1A] font-black rounded-xl shadow-[3px_3px_0px_#1A1A1A] border-2 border-[#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wider text-xs sm:text-sm cursor-pointer transition flex items-center justify-center gap-2"
+              >
+                <BookOpen className="w-4 h-4 text-[#8B0000]" />
+                Học toàn bộ từ mới Bài {selectedLesson}
               </button>
             </div>
           </div>
@@ -665,6 +780,35 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
       {activeTab === "wordlist" && (
         <div className="space-y-6 animate-in fade-in duration-300">
           
+          {/* Interactive Quick Category Filter Bar inside Wordlist */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {[
+              { id: "all", label: "Toàn bộ kho", count: stats.total, activeBg: "bg-[#1A1A1A] text-white" },
+              { id: "learned", label: "Đang tu luyện", count: stats.learned, activeBg: "bg-yellow-500 text-[#1A1A1A]" },
+              { id: "mastered", label: "Đã thành thạo", count: stats.mastered, activeBg: "bg-green-700 text-white" },
+              { id: "due", label: "Cần luyện tập", count: stats.due, activeBg: "bg-[#8B0000] text-white" },
+              { id: "unlearned", label: "Chưa kích hoạt", count: stats.total - stats.learned, activeBg: "bg-slate-700 text-white" },
+            ].map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  playSound.click();
+                  setListFilterStatus(cat.id as any);
+                  setWordlistVisibleLimit(200);
+                }}
+                className={`p-3 rounded-2xl border-2 border-[#1A1A1A] font-black text-xs uppercase tracking-wider transition cursor-pointer flex items-center justify-between ${
+                  listFilterStatus === cat.id
+                    ? `${cat.activeBg} shadow-[2px_2px_0px_#1A1A1A]`
+                    : "bg-white text-[#1A1A1A] hover:bg-slate-50"
+                }`}
+              >
+                <span>{cat.label}</span>
+                <span className="tabular-nums px-2 py-0.5 rounded-lg bg-black/10">{cat.count}</span>
+              </button>
+            ))}
+          </div>
+
           {/* Filters row */}
           <div className="bg-white p-4 border-2 border-[#1A1A1A] rounded-2xl shadow-[2px_2px_0px_#1A1A1A] flex flex-col sm:flex-row gap-4 items-center">
             
@@ -673,7 +817,10 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
               <span className="text-xs font-black text-slate-500 whitespace-nowrap">Xem bài:</span>
               <select
                 value={listFilterLesson}
-                onChange={(e) => setListFilterLesson(e.target.value)}
+                onChange={(e) => {
+                  setListFilterLesson(e.target.value);
+                  setWordlistVisibleLimit(200);
+                }}
                 className="w-full px-3 py-2 bg-slate-50 border-2 border-slate-200 focus:border-[#8B0000] rounded-xl font-bold text-sm outline-none"
               >
                 <option value="all">Tất cả 25 bài học</option>
@@ -690,12 +837,17 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
               <span className="text-xs font-black text-slate-500 whitespace-nowrap">Trạng thái:</span>
               <select
                 value={listFilterStatus}
-                onChange={(e) => setListFilterStatus(e.target.value as any)}
+                onChange={(e) => {
+                  setListFilterStatus(e.target.value as any);
+                  setWordlistVisibleLimit(200);
+                }}
                 className="w-full px-3 py-2 bg-slate-50 border-2 border-slate-200 focus:border-[#8B0000] rounded-xl font-bold text-sm outline-none cursor-pointer"
               >
-                <option value="all">Tất cả từ vựng</option>
-                <option value="learned">🟢 Đã thuộc</option>
-                <option value="unlearned">⚪ Chưa thuộc</option>
+                <option value="all">Tất cả từ vựng ({stats.total})</option>
+                <option value="learned">🟡 Đang tu luyện - Đã kích hoạt SRS ({stats.learned})</option>
+                <option value="mastered">🟢 Đã thành thạo - Level 5+ ({stats.mastered})</option>
+                <option value="due">🔴 Cần luyện tập hôm nay ({stats.due})</option>
+                <option value="unlearned">⚪ Chưa thuộc ({stats.total - stats.learned})</option>
               </select>
             </div>
 
@@ -712,90 +864,173 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
             </div>
           </div>
 
-          {/* Count Display */}
-          <p className="text-xs font-bold text-slate-500 text-right">
-            Tìm thấy <strong className="text-[#1A1A1A]">{filteredWordsList.length}</strong> từ vựng phù hợp.
-          </p>
-
-          {/* Vocabulary list items */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredWordsList.slice(0, 100).map((v) => {
-              const s = srsState[v.id];
-              const isLearned = s && s.repCount > 0;
-              const isDue = s && s.nextReview <= todayStr();
-              const hasKanji = v.kanji && v.kanji !== v.hiragana && !v.kanji.startsWith("～");
-              
-              return (
-                <div 
-                  key={v.id} 
-                  className={`p-4 border-2 rounded-2xl transition flex justify-between items-center group relative overflow-hidden ${
-                    isLearned
-                      ? "bg-green-50/40 border-green-700 shadow-[3px_3px_0px_#15803d]"
-                      : "bg-white border-[#1A1A1A] shadow-[3px_3px_0px_#1A1A1A] hover:border-[#8B0000]"
-                  }`}
+          {/* Count Display & Practice Filtered List Button */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-bold text-slate-500">
+              Tìm thấy <strong className="text-[#1A1A1A]">{filteredWordsList.length}</strong> từ vựng phù hợp.
+            </p>
+            {filteredWordsList.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound.click();
+                    setSessionQueue(shuffle(filteredWordsList).slice(0, 10));
+                    setSessionIndex(0);
+                    setIsFlipped(false);
+                    setActiveTab("flashcard");
+                  }}
+                  className="px-3.5 py-2 bg-white hover:bg-slate-50 text-[#1A1A1A] border-2 border-[#1A1A1A] rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer shadow-[2px_2px_0px_#1A1A1A]"
                 >
-                  <div className="space-y-1.5 flex-1 pr-3">
-                    <div className="flex items-baseline gap-2.5">
-                      {hasKanji ? (
-                        <>
-                          <span className="text-2xl font-black text-slate-900 font-serif leading-none" style={{ fontFamily: "'Noto Serif JP', serif" }}>{v.kanji}</span>
-                          <span className="text-xs font-bold text-slate-400 font-mono">({v.hiragana})</span>
-                        </>
-                      ) : (
-                        <span className="text-xl font-black text-slate-900 font-serif leading-none" style={{ fontFamily: "'Noto Serif JP', serif" }}>{v.hiragana}</span>
-                      )}
-                    </div>
-
-                    <div className="inline-block bg-[#1e293b] text-[#fef9c3] text-xs font-black px-3 py-1 rounded-full shadow-inner tracking-wide">
-                      {v.meaning}
-                    </div>
-
-                    <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                      <span>Bài {v.lesson}</span>
-                      <span>•</span>
-                      <span>{v.category}</span>
-                      {isLearned && (
-                        <>
-                          <span>•</span>
-                          <span className={isDue ? "text-[#8B0000]" : "text-green-600 font-black"}>
-                            {isDue ? "🔴 Cần Ôn" : "🟢 Đã Thuộc"}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <button
-                      onClick={() => handleToggleWordLearned(v.id)}
-                      className={`px-3 py-2 border-2 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 shadow-sm active:translate-x-0.5 active:translate-y-0.5 ${
-                        isLearned
-                          ? "bg-green-600 text-white border-green-800 hover:bg-green-700"
-                          : "bg-white text-slate-700 border-slate-300 hover:border-[#8B0000] hover:text-[#8B0000]"
-                      }`}
-                      title={isLearned ? "Bỏ đánh dấu đã thuộc" : "Đánh dấu đã thuộc (Tích nhớ)"}
-                    >
-                      <Check className="w-3.5 h-3.5" />
-                      <span>{isLearned ? "Đã thuộc" : "Tích nhớ"}</span>
-                    </button>
-
-                    <button
-                      onClick={() => speak(v.kanji || v.hiragana)}
-                      className="p-2.5 bg-slate-50 border border-slate-200 hover:bg-[#8B0000] hover:text-white rounded-xl transition cursor-pointer"
-                      title="Phát âm"
-                    >
-                      <Volume2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+                  ✨ Luyện 10 thẻ từ danh sách này
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound.click();
+                    setSessionQueue(shuffle(filteredWordsList));
+                    setSessionIndex(0);
+                    setIsFlipped(false);
+                    setActiveTab("flashcard");
+                  }}
+                  className="px-3.5 py-2 bg-[#8B0000] hover:bg-red-800 text-white border-2 border-[#1A1A1A] rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer shadow-[2px_2px_0px_#1A1A1A]"
+                >
+                  📚 Luyện toàn bộ ({filteredWordsList.length} từ)
+                </button>
+              </div>
+            )}
           </div>
 
-          {filteredWordsList.length > 100 && (
-            <p className="text-center text-xs font-bold text-slate-400 py-4">
-              Chỉ hiển thị tối đa 100 từ vựng tiêu biểu nhất. Hãy thu hẹp tìm kiếm hoặc lọc theo từng Bài học!
-            </p>
+          {/* Vocabulary list items */}
+          {filteredWordsList.length === 0 ? (
+            <div className="bg-white p-10 border-2 border-[#1A1A1A] rounded-2xl text-center space-y-3">
+              <p className="text-base font-black text-slate-700">
+                Chưa có từ vựng nào trong mục này.
+              </p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => startLearnNew(selectedLesson, 10)}
+                  className="px-4 py-2 bg-white border-2 border-[#1A1A1A] rounded-xl text-xs font-black uppercase cursor-pointer"
+                >
+                  ✨ Học 10 từ mới Bài {selectedLesson}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startLearnNew(selectedLesson, "all")}
+                  className="px-4 py-2 bg-amber-400 border-2 border-[#1A1A1A] rounded-xl text-xs font-black uppercase cursor-pointer"
+                >
+                  📚 Học toàn bộ từ mới Bài {selectedLesson}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredWordsList.slice(0, wordlistVisibleLimit).map((v) => {
+                const s = srsState[v.id];
+                const isLearned = s && s.repCount > 0;
+                const isMastered = s && s.repCount >= 5;
+                const isDue = s && s.nextReview <= todayStr();
+                const hasKanji = v.kanji && v.kanji !== v.hiragana && !v.kanji.startsWith("～");
+                
+                return (
+                  <div 
+                    key={v.id} 
+                    className={`p-4 border-2 rounded-2xl transition flex justify-between items-center group relative overflow-hidden ${
+                      isLearned
+                        ? "bg-green-50/40 border-green-700 shadow-[3px_3px_0px_#15803d]"
+                        : "bg-white border-[#1A1A1A] shadow-[3px_3px_0px_#1A1A1A] hover:border-[#8B0000]"
+                    }`}
+                  >
+                    <div className="space-y-1.5 flex-1 pr-3">
+                      <div className="flex items-baseline gap-2.5">
+                        {hasKanji ? (
+                          <>
+                            <span className="text-2xl font-black text-slate-900 font-serif leading-none" style={{ fontFamily: "'Noto Serif JP', serif" }}>{v.kanji}</span>
+                            <span className="text-xs font-bold text-slate-400 font-mono">({v.hiragana})</span>
+                          </>
+                        ) : (
+                          <span className="text-xl font-black text-slate-900 font-serif leading-none" style={{ fontFamily: "'Noto Serif JP', serif" }}>{v.hiragana}</span>
+                        )}
+                      </div>
+
+                      <div className="inline-block bg-[#1e293b] text-[#fef9c3] text-xs font-black px-3 py-1 rounded-full shadow-inner tracking-wide">
+                        {v.meaning}
+                      </div>
+
+                      <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                        <span>Bài {v.lesson}</span>
+                        <span>•</span>
+                        <span>{v.category}</span>
+                        {isLearned && (
+                          <>
+                            <span>•</span>
+                            <span className={isDue ? "text-[#8B0000]" : "text-green-600 font-black"}>
+                              {isMastered ? "🏆 Thành Thạo (Lv5+)" : isDue ? "🔴 Cần Ôn" : "🟢 Đang Tu Luyện"}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-shrink-0 relative z-10">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleWordLearned(v.id);
+                        }}
+                        className={`px-3 py-2 border-2 rounded-xl text-xs font-black transition cursor-pointer touch-manipulation select-none flex items-center gap-1.5 shadow-sm active:translate-x-0.5 active:translate-y-0.5 ${
+                          isLearned
+                            ? "bg-green-600 text-white border-green-800 hover:bg-green-700"
+                            : "bg-white text-slate-700 border-slate-300 hover:border-[#8B0000] hover:text-[#8B0000]"
+                        }`}
+                        title={isLearned ? "Bỏ đánh dấu đã thuộc" : "Đánh dấu đã thuộc (Tích nhớ)"}
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        <span>{isLearned ? "Đã thuộc" : "Tích nhớ"}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          speak(v.kanji || v.hiragana);
+                        }}
+                        className="p-2.5 bg-slate-50 border border-slate-200 hover:bg-[#8B0000] hover:text-white rounded-xl transition cursor-pointer touch-manipulation"
+                        title="Phát âm"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {filteredWordsList.length > wordlistVisibleLimit && (
+            <div className="text-center py-4 space-y-2">
+              <p className="text-xs font-bold text-slate-500">
+                Đang hiển thị {wordlistVisibleLimit} / {filteredWordsList.length} từ vựng.
+              </p>
+              <div className="flex justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setWordlistVisibleLimit((prev) => prev + 200)}
+                  className="px-4 py-2 bg-white border-2 border-[#1A1A1A] rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer shadow-[2px_2px_0px_#1A1A1A]"
+                >
+                  Xem thêm 200 từ
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWordlistVisibleLimit(filteredWordsList.length)}
+                  className="px-4 py-2 bg-[#1A1A1A] text-white border-2 border-[#1A1A1A] rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer"
+                >
+                  Hiển thị toàn bộ ({filteredWordsList.length} từ)
+                </button>
+              </div>
+            </div>
           )}
         </div>
       )}
@@ -834,13 +1069,13 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
                 <div className="absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-red-800"></div>
                 <div className="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-red-800"></div>
 
-                <div className="text-[10px] font-black tracking-widest text-[#8B0000] border border-[#8B0000]/30 px-2.5 py-0.5 rounded-full bg-red-50/50">
-                  {isFlipped ? "ĐÁP ÁN (NGHĨA TIẾNG VIỆT)" : `BÀI ${sessionQueue[sessionIndex].lesson} · MẶT TRƯỚC`}
-                </div>
+                {!isFlipped ? (
+                  <>
+                    <div className="text-[10px] font-black tracking-widest text-[#8B0000] border border-[#8B0000]/30 px-2.5 py-0.5 rounded-full bg-red-50/50">
+                      BÀI {sessionQueue[sessionIndex].lesson} · MẶT TRƯỚC
+                    </div>
 
-                <div className="my-auto space-y-4">
-                  {!isFlipped ? (
-                    <>
+                    <div className="my-auto space-y-4">
                       <div className="text-4xl sm:text-5xl font-black text-slate-800 font-serif leading-normal" style={{ fontFamily: "'Noto Serif JP', serif" }}>
                         {sessionQueue[sessionIndex].kanji}
                       </div>
@@ -849,53 +1084,78 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
                           {sessionQueue[sessionIndex].hiragana}
                         </div>
                       )}
-                    </>
-                  ) : (
-                    <>
-                      <div className="text-3xl sm:text-4xl font-black text-[#8B0000] font-serif leading-normal">
-                        {sessionQueue[sessionIndex].meaning}
-                      </div>
-                      <div className="text-xs font-black uppercase text-slate-400 tracking-wider bg-slate-50 px-3 py-1 rounded-full">
-                        {sessionQueue[sessionIndex].category}
-                      </div>
-                    </>
-                  )}
-                </div>
+                    </div>
 
-                <div className="flex gap-4">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      speak(sessionQueue[sessionIndex].kanji || sessionQueue[sessionIndex].hiragana);
-                    }}
-                    className="p-2 border border-slate-200 rounded-full hover:bg-slate-100 transition cursor-pointer"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
-                  <span className="text-[10px] font-bold text-slate-400 self-center uppercase tracking-widest">Chạm vào thẻ để lật</span>
-                </div>
+                    <div className="flex gap-4">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          speak(sessionQueue[sessionIndex].kanji || sessionQueue[sessionIndex].hiragana);
+                        }}
+                        className="p-2 border border-slate-200 rounded-full hover:bg-slate-100 transition cursor-pointer"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                      </button>
+                      <span className="text-[10px] font-bold text-slate-400 self-center uppercase tracking-widest">Chạm vào thẻ để lật</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="my-auto w-full max-w-md space-y-4 py-1">
+                    <div className="text-2xl sm:text-3xl font-black text-[#8B0000] font-serif leading-snug">
+                      {sessionQueue[sessionIndex].meaning}
+                    </div>
+
+                    {sessionQueue[sessionIndex].phrases && sessionQueue[sessionIndex].phrases.length > 0 && (
+                      <div className="space-y-2.5 text-left">
+                        {sessionQueue[sessionIndex].phrases.map((phrase, pIdx) => (
+                          <div
+                            key={pIdx}
+                            className="flex items-center justify-between gap-3 bg-slate-50/90 border border-slate-200 rounded-2xl px-4 py-2.5"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div
+                                className="text-base sm:text-lg font-black text-slate-800 leading-snug"
+                                style={{ fontFamily: "'Noto Serif JP', serif" }}
+                              >
+                                {phrase.ja}
+                              </div>
+                              <div className="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">
+                                {phrase.vi}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                speak(phrase.ja);
+                              }}
+                              className="p-2 border border-slate-200 bg-white rounded-full hover:bg-slate-100 transition cursor-pointer shrink-0"
+                              title="Nghe phát âm cụm từ"
+                            >
+                              <Volume2 className="w-4 h-4 text-[#8B0000]" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Action Buttons */}
               <div className="grid grid-cols-2 gap-4">
                 <button
-                  onClick={() => {
-                    handleSRSResponse(sessionQueue[sessionIndex].id, false);
-                    setIsFlipped(false);
-                    setSessionIndex(sessionIndex + 1);
-                  }}
-                  className="py-3 bg-[#e11d48] text-white font-black rounded-xl border border-[#1A1A1A] shadow-[3px_3px_0px_#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wider text-xs sm:text-sm cursor-pointer transition text-center"
+                  type="button"
+                  onClick={() => handleFlashcardGrade(false)}
+                  className="py-3 bg-[#e11d48] text-white font-black rounded-xl border border-[#1A1A1A] shadow-[3px_3px_0px_#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wider text-xs sm:text-sm cursor-pointer touch-manipulation select-none transition text-center"
                 >
                   🙁 Chưa nhớ sâu
                 </button>
 
                 <button
-                  onClick={() => {
-                    handleSRSResponse(sessionQueue[sessionIndex].id, true);
-                    setIsFlipped(false);
-                    setSessionIndex(sessionIndex + 1);
-                  }}
-                  className="py-3 bg-[#16a34a] text-white font-black rounded-xl border border-[#1A1A1A] shadow-[3px_3px_0px_#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wider text-xs sm:text-sm cursor-pointer transition text-center"
+                  type="button"
+                  onClick={() => handleFlashcardGrade(true)}
+                  className="py-3 bg-[#16a34a] text-white font-black rounded-xl border border-[#1A1A1A] shadow-[3px_3px_0px_#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wider text-xs sm:text-sm cursor-pointer touch-manipulation select-none transition text-center"
                 >
                   😊 Đã nhớ kĩ
                 </button>
@@ -922,18 +1182,24 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
               <p className="text-sm text-slate-600 font-medium leading-relaxed max-w-sm mx-auto">
                 Phiên mài dũa từ vựng của bạn đã kết thúc mỹ mãn. Trí lực của bạn đã được nâng cao. Hãy tiếp tục ôn tập hoặc thử sức đố vui!
               </p>
-              <div className="flex gap-4 max-w-xs mx-auto">
+              <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
                 <button
                   onClick={() => setActiveTab("dashboard")}
-                  className="w-full py-2.5 bg-[#1A1A1A] text-white font-black rounded-xl uppercase tracking-wider text-xs cursor-pointer hover:bg-[#8B0000] transition"
+                  className="flex-1 py-2.5 px-3 bg-[#1A1A1A] text-white font-black rounded-xl uppercase tracking-wider text-xs cursor-pointer hover:bg-[#8B0000] transition"
                 >
                   Quay lại tổng quan
                 </button>
                 <button
-                  onClick={() => startLearnNew()}
-                  className="w-full py-2.5 bg-amber-500 text-white font-black rounded-xl uppercase tracking-wider text-xs cursor-pointer hover:bg-amber-600 transition"
+                  onClick={() => startLearnNew(selectedLesson, 10)}
+                  className="flex-1 py-2.5 px-3 bg-white text-[#1A1A1A] border-2 border-[#1A1A1A] font-black rounded-xl uppercase tracking-wider text-xs cursor-pointer hover:bg-slate-50 transition"
                 >
-                  Học thêm từ mới
+                  Học 10 từ mới Bài {selectedLesson}
+                </button>
+                <button
+                  onClick={() => startLearnNew(selectedLesson, "all")}
+                  className="flex-1 py-2.5 px-3 bg-amber-500 text-white font-black rounded-xl uppercase tracking-wider text-xs cursor-pointer hover:bg-amber-600 transition"
+                >
+                  Học toàn bộ từ mới Bài {selectedLesson}
                 </button>
               </div>
             </div>
@@ -1070,19 +1336,35 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
                   </div>
 
                   {/* Actions inside card */}
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => startLearnNew(l.id)}
-                      className="flex-1 py-2 bg-white text-[#1A1A1A] font-black border-2 border-[#1A1A1A] hover:bg-[#FDFBF7] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center"
-                    >
-                      🆕 Học từ mới
-                    </button>
-                    <button
-                      onClick={() => startReviewLesson(l.id)}
-                      className="flex-1 py-2 bg-[#1A1A1A] text-white font-black hover:bg-[#8B0000] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center transition"
-                    >
-                      🔄 Ôn tập bài
-                    </button>
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() => startLearnNew(l.id, 10)}
+                        className="py-2 px-2 bg-white text-[#1A1A1A] font-black border-2 border-[#1A1A1A] hover:bg-[#FDFBF7] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center"
+                      >
+                        ✨ Học 10 từ mới
+                      </button>
+                      <button
+                        onClick={() => startLearnNew(l.id, "all")}
+                        className="py-2 px-2 bg-amber-400 hover:bg-amber-300 text-[#1A1A1A] font-black border-2 border-[#1A1A1A] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center transition"
+                      >
+                        📚 Học toàn bộ từ mới
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() => openWordListByCategory("all", String(l.id))}
+                        className="py-2 px-2 bg-slate-100 hover:bg-slate-200 text-[#1A1A1A] font-black border border-[#1A1A1A] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center transition"
+                      >
+                        📋 Xem danh sách từ
+                      </button>
+                      <button
+                        onClick={() => startReviewLesson(l.id)}
+                        className="py-2 px-2 bg-[#1A1A1A] text-white font-black hover:bg-[#8B0000] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center transition"
+                      >
+                        🔄 Ôn tập cả bài
+                      </button>
+                    </div>
                   </div>
                 </div>
               );

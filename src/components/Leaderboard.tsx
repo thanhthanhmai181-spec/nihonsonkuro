@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { UserProgress } from "../types";
 import { playSound } from "../utils/audio";
 import { calculateDetailedUserStats } from "../utils/stats";
 import { db } from "../lib/firebase";
-import { collection, getDocs, doc, setDoc, getDoc } from "firebase/firestore";
+import { collection, getDocs, doc, setDoc } from "firebase/firestore";
 import confetti from "canvas-confetti";
 import { motion, AnimatePresence } from "motion/react";
 import { 
@@ -49,16 +49,19 @@ interface LeaderboardProps {
 
 export type CategoryTab = "total" | "vocab" | "grammar" | "kanji";
 
-// No fake/sample students - only real registered users from Firestore
-const SAMPLE_STUDENTS: LeaderboardEntry[] = [];
+// Module-level short TTL cache so switching back to Leaderboard within 45s is instant
+const LEADERBOARD_CACHE_TTL_MS = 45_000;
+let cachedLeaderboardEntries: LeaderboardEntry[] | null = null;
+let cachedLeaderboardTimestamp = 0;
 
 export default function Leaderboard({ progress, currentUser }: LeaderboardProps) {
   const [activeTab, setActiveTab] = useState<CategoryTab>("total");
   const [searchQuery, setSearchQuery] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !cachedLeaderboardEntries);
   const [isSyncingSelf, setIsSyncingSelf] = useState(false);
-  const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
+  const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>(() => cachedLeaderboardEntries || []);
   const myRowRef = useRef<HTMLDivElement | null>(null);
+  const hasCelebratedTop3Ref = useRef(false);
 
   // Trigger grand victory confetti
   const triggerVictoryConfetti = () => {
@@ -88,35 +91,39 @@ export default function Leaderboard({ progress, currentUser }: LeaderboardProps)
     }, 250);
   };
 
-  // Calculate current user's detailed counts from local storage & progress state
-  const getLocalDetailedCounts = () => {
-    return calculateDetailedUserStats(progress);
-  };
+  // Calculate current user's detailed counts from local storage & progress state (memoized)
+  const localCounts = useMemo(() => calculateDetailedUserStats(progress), [progress]);
 
-  const localCounts = getLocalDetailedCounts();
+  // Build authoritative self entry matching Dashboard stats
+  const buildMyEntry = (): LeaderboardEntry => {
+    const myUid = currentUser ? currentUser.uid : "current-local-user";
+    return {
+      uid: myUid,
+      userName: (currentUser?.displayName || progress.userName || "Bạn (Tôi)").trim(),
+      selectedAvatarId: progress.selectedAvatarId || "hero",
+      customAvatarUrl: progress.customAvatarUrl || currentUser?.photoURL || "",
+      xp: progress.xp || 0,
+      streak: progress.streak || 1,
+      quizHighScore: progress.quizHighScore || 0,
+      learnedWordsCount: localCounts.vocab,
+      learnedGrammarCount: localCounts.grammar,
+      learnedKanjiCount: localCounts.kanji,
+      totalMasteredCount: localCounts.total,
+      isCurrentUser: true,
+      badge: "✨ Bạn (Đang học)",
+      updatedAt: new Date().toISOString()
+    };
+  };
 
   // Sync current user's progress to Firestore leaderboard
   const syncMyLeaderboardEntry = async () => {
     if (!currentUser) return;
     setIsSyncingSelf(true);
     try {
-      const myEntry: LeaderboardEntry = {
-        uid: currentUser.uid,
-        userName: currentUser.displayName || progress.userName || "Học trò ngoan",
-        selectedAvatarId: progress.selectedAvatarId || "hero",
-        customAvatarUrl: progress.customAvatarUrl || currentUser.photoURL || "",
-        xp: progress.xp || 0,
-        streak: progress.streak || 1,
-        quizHighScore: progress.quizHighScore || 0,
-        learnedWordsCount: localCounts.vocab,
-        learnedGrammarCount: localCounts.grammar,
-        learnedKanjiCount: localCounts.kanji,
-        totalMasteredCount: localCounts.total,
-        updatedAt: new Date().toISOString()
-      };
-
-      await setDoc(doc(db, "leaderboard", currentUser.uid), myEntry);
-      fetchLeaderboard();
+      const myEntry = buildMyEntry();
+      const { isCurrentUser: _isSelf, badge: _badge, ...persistedEntry } = myEntry;
+      await setDoc(doc(db, "leaderboard", currentUser.uid), persistedEntry);
+      await fetchLeaderboard(true);
     } catch (err) {
       console.error("Lỗi đồng bộ Bảng Vàng:", err);
     } finally {
@@ -124,182 +131,60 @@ export default function Leaderboard({ progress, currentUser }: LeaderboardProps)
     }
   };
 
-  // Fetch Firestore leaderboard & users collections & blend with samples
-  const fetchLeaderboard = async () => {
-    setLoading(true);
+  // Fetch Firestore public leaderboard collection in a single O(1) query (no cross-user private doc scans)
+  const fetchLeaderboard = async (forceRefresh = false) => {
+    const now = Date.now();
+    const myUid = currentUser ? currentUser.uid : "current-local-user";
+    const myCurrentEntry = buildMyEntry();
+
+    if (!forceRefresh && cachedLeaderboardEntries && now - cachedLeaderboardTimestamp < LEADERBOARD_CACHE_TTL_MS) {
+      const mergedCached = cachedLeaderboardEntries.filter(e => e.uid !== myUid);
+      mergedCached.push(myCurrentEntry);
+      setLeaderboardData(mergedCached);
+      setLoading(false);
+      return;
+    }
+
+    if (!cachedLeaderboardEntries) {
+      setLoading(true);
+    }
+
     try {
       const userMap = new Map<string, LeaderboardEntry>();
+      const lbSnap = await getDocs(collection(db, "leaderboard"));
+      lbSnap.forEach(docSnap => {
+        const data = docSnap.data() as LeaderboardEntry;
+        const vocab = data.learnedWordsCount || 0;
+        const grammar = data.learnedGrammarCount || 0;
+        const kanji = data.learnedKanjiCount || 0;
+        const total = data.totalMasteredCount || (vocab + grammar + kanji);
 
-      // 1. Fetch from "leaderboard" collection
-      try {
-        const lbSnap = await getDocs(collection(db, "leaderboard"));
-        lbSnap.forEach(docSnap => {
-          const data = docSnap.data() as LeaderboardEntry;
-          const vocab = data.learnedWordsCount || 0;
-          const grammar = data.learnedGrammarCount || 0;
-          const kanji = data.learnedKanjiCount || 0;
-          const total = data.totalMasteredCount || (vocab + grammar + kanji);
-
-          userMap.set(docSnap.id, {
-            ...data,
-            uid: docSnap.id,
-            learnedWordsCount: vocab,
-            learnedGrammarCount: grammar,
-            learnedKanjiCount: kanji,
-            totalMasteredCount: total
-          });
+        userMap.set(docSnap.id, {
+          ...data,
+          uid: docSnap.id,
+          learnedWordsCount: vocab,
+          learnedGrammarCount: grammar,
+          learnedKanjiCount: kanji,
+          totalMasteredCount: total
         });
-      } catch (err) {
-        console.warn("Could not fetch leaderboard collection:", err);
-      }
-
-      // 2. Fetch from "users" collection and calculate exact stats from their sync storage
-      try {
-        const usersSnap = await getDocs(collection(db, "users"));
-        const userPromises: Promise<void>[] = [];
-
-        usersSnap.forEach(docSnap => {
-          const uData = docSnap.data();
-          const uid = docSnap.id;
-          const existing = userMap.get(uid);
-
-          // Fetch user's sync storage to compute exact learned vocab/grammar/kanji
-          const syncPromise = getDoc(doc(db, "users/" + uid + "/sync/storage")).then(syncSnap => {
-            let syncData: Record<string, string> = {};
-            if (syncSnap.exists() && syncSnap.data()?.data) {
-              syncData = syncSnap.data().data;
-            }
-
-            // Calculate precise counts matching Dashboard logic
-            const detailedStats = calculateDetailedUserStats(uData as any, undefined, key => syncData[key] || null);
-
-            const v = Math.max(detailedStats.vocab, existing?.learnedWordsCount || 0, (uData as any)?.learnedWordsCount || 0);
-            const g = Math.max(detailedStats.grammar, existing?.learnedGrammarCount || 0, (uData as any)?.learnedGrammarCount || 0);
-            const k = Math.max(detailedStats.kanji, existing?.learnedKanjiCount || 0, (uData as any)?.learnedKanjiCount || 0);
-            const tot = Math.max(v + g + k, existing?.totalMasteredCount || 0, (uData as any)?.totalMasteredCount || 0);
-
-            const entryFromUserDoc: LeaderboardEntry = {
-              uid,
-              userName: uData.userName || uData.displayName || existing?.userName || "Học viên",
-              selectedAvatarId: uData.selectedAvatarId || existing?.selectedAvatarId || "hero",
-              customAvatarUrl: uData.customAvatarUrl || existing?.customAvatarUrl || "",
-              xp: Math.max(uData.xp || 0, existing?.xp || 0),
-              streak: Math.max(uData.streak || 0, existing?.streak || 0),
-              quizHighScore: Math.max(uData.quizHighScore || 0, existing?.quizHighScore || 0),
-              learnedWordsCount: v,
-              learnedGrammarCount: g,
-              learnedKanjiCount: k,
-              totalMasteredCount: tot,
-              updatedAt: uData.updatedAt || existing?.updatedAt || new Date().toISOString()
-            };
-
-            userMap.set(uid, entryFromUserDoc);
-
-            // Sync updated non-zero entry to leaderboard collection for fast retrieval
-            if (tot > 0) {
-              setDoc(doc(db, "leaderboard", uid), entryFromUserDoc).catch(() => {});
-            }
-          }).catch(err => {
-            console.warn("Could not fetch storage sync for user " + uid, err);
-            const uVocab = Array.isArray(uData.learnedWordIds) ? uData.learnedWordIds.length : ((uData as any)?.learnedWordsCount || 0);
-            const v = Math.max(uVocab, existing?.learnedWordsCount || 0);
-            const g = Math.max((uData as any)?.learnedGrammarCount || 0, existing?.learnedGrammarCount || 0);
-            const k = Math.max((uData as any)?.learnedKanjiCount || 0, existing?.learnedKanjiCount || 0);
-            const tot = Math.max(v + g + k, existing?.totalMasteredCount || 0);
-
-            const fallbackEntry: LeaderboardEntry = {
-              uid,
-              userName: uData.userName || uData.displayName || existing?.userName || "Học viên",
-              selectedAvatarId: uData.selectedAvatarId || existing?.selectedAvatarId || "hero",
-              customAvatarUrl: uData.customAvatarUrl || existing?.customAvatarUrl || "",
-              xp: Math.max(uData.xp || 0, existing?.xp || 0),
-              streak: Math.max(uData.streak || 0, existing?.streak || 0),
-              quizHighScore: Math.max(uData.quizHighScore || 0, existing?.quizHighScore || 0),
-              learnedWordsCount: v,
-              learnedGrammarCount: g,
-              learnedKanjiCount: k,
-              totalMasteredCount: tot,
-              updatedAt: uData.updatedAt || existing?.updatedAt || new Date().toISOString()
-            };
-            userMap.set(uid, fallbackEntry);
-          });
-
-          userPromises.push(syncPromise);
-        });
-
-        await Promise.all(userPromises);
-      } catch (err) {
-        console.warn("Could not fetch users collection:", err);
-      }
-
-      // Include current user entry - always use exact local stats matching Dashboard
-      const myUid = currentUser ? currentUser.uid : "current-local-user";
-      const myCurrentEntry: LeaderboardEntry = {
-        uid: myUid,
-        userName: (currentUser?.displayName || progress.userName || "Bạn (Tôi)").trim(),
-        selectedAvatarId: progress.selectedAvatarId || "hero",
-        customAvatarUrl: progress.customAvatarUrl || currentUser?.photoURL || "",
-        xp: progress.xp || 0,
-        streak: progress.streak || 1,
-        quizHighScore: progress.quizHighScore || 0,
-        learnedWordsCount: localCounts.vocab,
-        learnedGrammarCount: localCounts.grammar,
-        learnedKanjiCount: localCounts.kanji,
-        totalMasteredCount: localCounts.total,
-        isCurrentUser: true,
-        badge: "✨ Bạn (Đang học)"
-      };
-
-      // Set current user's entry with exact local stats (100% synchronized with Dashboard cards)
-      userMap.set(myUid, myCurrentEntry);
-
-      const allEntries = Array.from(userMap.values()).map(e => {
-        if (e.uid === myUid) {
-          return { ...e, isCurrentUser: true };
-        }
-        return e;
       });
 
+      userMap.set(myUid, myCurrentEntry);
+      const allEntries = Array.from(userMap.values()).map(e =>
+        e.uid === myUid ? { ...e, isCurrentUser: true } : e
+      );
+
+      cachedLeaderboardEntries = allEntries;
+      cachedLeaderboardTimestamp = Date.now();
       setLeaderboardData(allEntries);
 
-      // Auto sync current logged in user to Firestore
+      // Sync only the current logged-in user's entry once on refresh
       if (currentUser) {
-        const selfData = userMap.get(currentUser.uid);
-        if (selfData) {
-          setDoc(doc(db, "leaderboard", currentUser.uid), {
-            uid: currentUser.uid,
-            userName: selfData.userName,
-            selectedAvatarId: selfData.selectedAvatarId || "hero",
-            customAvatarUrl: selfData.customAvatarUrl || "",
-            xp: selfData.xp,
-            streak: selfData.streak,
-            quizHighScore: selfData.quizHighScore,
-            learnedWordsCount: selfData.learnedWordsCount,
-            learnedGrammarCount: selfData.learnedGrammarCount,
-            learnedKanjiCount: selfData.learnedKanjiCount,
-            totalMasteredCount: selfData.totalMasteredCount,
-            updatedAt: new Date().toISOString()
-          }).catch(() => {});
-        }
+        const { isCurrentUser: _isSelf, badge: _badge, ...persistedEntry } = myCurrentEntry;
+        setDoc(doc(db, "leaderboard", currentUser.uid), persistedEntry).catch(() => {});
       }
     } catch (err) {
       console.warn("Fallback to local leaderboard:", err);
-      const myUid = currentUser ? currentUser.uid : "current-local-user";
-      const myCurrentEntry: LeaderboardEntry = {
-        uid: myUid,
-        userName: (currentUser?.displayName || progress.userName || "Bạn (Tôi)").trim(),
-        selectedAvatarId: progress.selectedAvatarId || "hero",
-        customAvatarUrl: progress.customAvatarUrl || currentUser?.photoURL || "",
-        xp: progress.xp || 0,
-        streak: progress.streak || 1,
-        quizHighScore: progress.quizHighScore || 0,
-        learnedWordsCount: localCounts.vocab,
-        learnedGrammarCount: localCounts.grammar,
-        learnedKanjiCount: localCounts.kanji,
-        totalMasteredCount: localCounts.total,
-        isCurrentUser: true,
-        badge: "✨ Bạn (Đang học)"
-      };
       setLeaderboardData([myCurrentEntry]);
     } finally {
       setLoading(false);
@@ -307,8 +192,19 @@ export default function Leaderboard({ progress, currentUser }: LeaderboardProps)
   };
 
   useEffect(() => {
-    fetchLeaderboard();
-  }, [progress, currentUser]);
+    fetchLeaderboard(false);
+  }, [currentUser?.uid]);
+
+  // Keep current user's displayed scores synchronized with local progress without extra Firestore reads
+  useEffect(() => {
+    const myUid = currentUser ? currentUser.uid : "current-local-user";
+    const myCurrentEntry = buildMyEntry();
+    setLeaderboardData(prev => {
+      if (prev.length === 0) return [myCurrentEntry];
+      const others = prev.filter(e => e.uid !== myUid);
+      return [...others, myCurrentEntry];
+    });
+  }, [progress, localCounts, currentUser]);
 
   // Sort helper based on activeCategory
   const getSortValue = (entry: LeaderboardEntry, tab: CategoryTab) => {
@@ -326,17 +222,21 @@ export default function Leaderboard({ progress, currentUser }: LeaderboardProps)
     }
   };
 
-  // Sort & filter leaderboard list
-  const sortedList = [...leaderboardData].sort((a, b) => {
-    const valA = getSortValue(a, activeTab);
-    const valB = getSortValue(b, activeTab);
-    if (valB !== valA) return valB - valA;
-    return (b.xp || 0) - (a.xp || 0); // tie-breaker with XP
-  });
+  // Sort & filter leaderboard list (memoized)
+  const sortedList = useMemo(() => {
+    return [...leaderboardData].sort((a, b) => {
+      const valA = getSortValue(a, activeTab);
+      const valB = getSortValue(b, activeTab);
+      if (valB !== valA) return valB - valA;
+      return (b.xp || 0) - (a.xp || 0);
+    });
+  }, [leaderboardData, activeTab]);
 
-  const filteredList = sortedList.filter(item => 
-    item.userName.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredList = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return sortedList;
+    return sortedList.filter(item => item.userName.toLowerCase().includes(q));
+  }, [sortedList, searchQuery]);
 
   // Find user rank
   const myRankIndex = sortedList.findIndex(item => item.isCurrentUser || (currentUser && item.uid === currentUser.uid));
@@ -345,12 +245,13 @@ export default function Leaderboard({ progress, currentUser }: LeaderboardProps)
   const myEntry = myRankIndex >= 0 ? sortedList[myRankIndex] : null;
   const top1Entry = sortedList[0];
 
-  // Trigger confetti when rank in Top 3 on load or tab change
+  // Trigger victory confetti once per session when entering Top 3
   useEffect(() => {
-    if (!loading && isUserInTop3) {
+    if (!loading && isUserInTop3 && !hasCelebratedTop3Ref.current) {
+      hasCelebratedTop3Ref.current = true;
       triggerVictoryConfetti();
     }
-  }, [loading, activeTab, myRank]);
+  }, [loading, isUserInTop3]);
 
   const scrollToMyRow = () => {
     playSound.click();

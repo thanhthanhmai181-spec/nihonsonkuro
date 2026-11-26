@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { playSound } from "../utils/audio";
+import { appConfirm, appToast } from "./AppFeedback";
 import { 
   ArrowLeft, 
   Book, 
@@ -525,7 +526,7 @@ export default function KanjiN3Lessons({ onGoBack }: KanjiN3LessonsProps) {
       : allVocabularies.filter(v => v.lessonId === Number(quizLessonSelect));
 
     if (pool.length < 4) {
-      alert("Không đủ dữ liệu! Cần ít nhất 4 từ vựng để tạo bài tập trắc nghiệm.");
+      appToast("Không đủ dữ liệu! Cần ít nhất 4 từ vựng để tạo bài tập trắc nghiệm.", "warning");
       return;
     }
 
@@ -605,8 +606,13 @@ export default function KanjiN3Lessons({ onGoBack }: KanjiN3LessonsProps) {
     });
   };
 
-  const exitQuiz = () => {
-    if (window.confirm("Bạn có chắc chắn muốn thoát bài kiểm tra này? Tiến trình chưa hoàn thành sẽ không được lưu.")) {
+  const exitQuiz = async () => {
+    const confirmed = await appConfirm("Em có chắc chắn muốn thoát bài kiểm tra này? Tiến trình chưa hoàn thành sẽ không được lưu.", {
+      title: "Thoát bài kiểm tra",
+      confirmText: "Thoát bài",
+      destructive: true,
+    });
+    if (confirmed) {
       playSound.click();
       setQuizState('setup');
     }

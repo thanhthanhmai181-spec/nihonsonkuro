@@ -7,7 +7,7 @@ export const EXAM_DATA_N3_2020_12: N3ExamData = {
       id: 'g1', 
       instruction: '問題1 ______の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。', 
       question: 'この辺は<b>岩</b>が多い場所だ。', 
-      options: ['かい', 'すna', 'いわ', 'どう'], 
+      options: ['かい', 'すな', 'いわ', 'どう'], 
       correct: 2, 
       explanation: '岩 (いわ): Đá, dốc đá. Chữ Nôm/Chữ Hán: Nham.' 
     },
@@ -21,7 +21,7 @@ export const EXAM_DATA_N3_2020_12: N3ExamData = {
     { 
       id: 'g3', 
       question: '荷物はフロントに<b>預けて</b>おきました。', 
-      options: ['とどけて', 'あずけて', 'あすけて', 'とどけて'], 
+      options: ['とどけて', 'あずけて', 'あすけて', 'とどめて'], 
       correct: 1, 
       explanation: '預ける (あずける): Gửi gắm, giao phó (hành lý, tiền bạc).' 
     },
@@ -117,7 +117,7 @@ export const EXAM_DATA_N3_2020_12: N3ExamData = {
     },
     { 
       id: 'g16', 
-      question: '森さんは明るくて( )のある人だから、一緒に話していると、 tender và rất vui.', 
+      question: '森さんは明るくて( )のある人だから、一緒に話していると、とても楽しい。', 
       options: ['カロリー', 'アップ', 'ユーモア', 'レジャー'], 
       correct: 2, 
       explanation: 'ユーモア (Humor): Sự hài hước.' 
@@ -255,7 +255,7 @@ export const EXAM_DATA_N3_2020_12: N3ExamData = {
       question: '栄養', 
       options: [
         '栄養が足りないと風邪をひきやすくなるから、食事には気をつけている。', 
-        'わたしの会社 là sự phát triển thành công của dự án mới tăng vọt.', 
+        'わたしの会社は新しいプロジェクトが成功して、業績が栄養している。', 
         'この飛行機は、スピードは速いが、とても多くの栄養がかかる。', 
         '大学の講義は難しいけど、栄養が多いので、がんばっています。'
       ], 
@@ -386,9 +386,9 @@ export const EXAM_DATA_N3_2020_12: N3ExamData = {
     { 
       id: 'b14', 
       instruction: '問題2 次の文の★に入る最もよいものを、1・2・3・4から一つ選びなさい。', 
-      question: 'この喫茶店は ＿＿ ＿＿ ★ ＿＿ コーヒーおいしい。', 
-      options: ['などの', 'スパゲティ', '料理も', 'だけでなく'], 
-      correct: 0, 
+      question: 'この喫茶店は ＿＿ ＿＿ ★ ＿＿ コーヒーもおいしい。', 
+      options: ['などの', 'スパゲティ', '料理', 'だけでなく'], 
+      correct: 2, 
       explanation: 'Thứ tự đúng: スパゲティ(2) などの(1) 料理も(3) だけでなく(4) コーヒーもおいしい。 Vị trí ★ là số 3 (料理も).' 
     },
     { 
@@ -400,7 +400,7 @@ export const EXAM_DATA_N3_2020_12: N3ExamData = {
     },
     { 
       id: 'b16', 
-      question: '今度の日曜日に友人の結婚式がある。 ＿＿ ＿＿ ★ ＿＿ が。', 
+      question: '今度の日曜日に友人の結婚式がある。 ＿＿ ＿＿ ★ ＿＿ だ。', 
       options: ['の', 'いい', '晴れる', 'と'], 
       correct: 1, 
       explanation: 'Thứ tự đúng: 晴れる(3) と(4) いい(2) の(1) だが。 Vị trí ★ là số 2 (いい).' 
@@ -456,14 +456,14 @@ export const EXAM_DATA_N3_2020_12: N3ExamData = {
     // 問題4
     { 
       id: 'd23', 
-      instruction: '問題4 つぎの(1)から(4)の文章を読んで、質問に答えなさい。答え là 1・2・3・4 từ cách lựa chọn tốt nhất.', 
+      instruction: '問題4 つぎの(1)から(4)の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。', 
       passage: '<div class="bg-slate-950/40 border border-white/5 p-4 rounded text-gray-200 leading-relaxed mb-4">私のふるさとには、海がなかった。だから、ふるさとを出て、海があるこの町に引っ越してきたときの驚きは、今でも忘れられない。スーパーの魚売り場の広さと、そこに並んでいる魚の種類の多さが、比較にならなかったからだ。それ以来、旅行で初めての土地を訪ねた時には、まずスーパーに入ることが癖になってしまった。いつも見ているのとは違う売り場の様子を見ることで、自分の日常生活との距離が感じられて、楽しくなるからだ。</div>', 
       question: 'この文章を書いた人が、旅行先で、まずスーパーに入るのはなぜか。', 
       options: [
         '懐かしいふるさとに戻ってきたような気持ちになるから。', 
         '魚売り場の広さと、魚の種類の多さを見てみたいから。', 
         'ふだんよく利用しているスーパーと広さを比べたいから。', 
-        '売り場を見て、自分の日常生活との違いを感じたいความから。'
+        '売り場を見て、自分の日常生活との違いを感じたいから。'
       ], 
       correct: 3, 
       explanation: 'Câu chốt ở cuối đoạn: Việc vào siêu thị ở nơi mới đến giúp tác giả cảm nhận được khoảng cách/sự khác biệt so với cuộc sống thường nhật của mình (自分の日常生活との距離が感じられて).' 
@@ -484,7 +484,7 @@ export const EXAM_DATA_N3_2020_12: N3ExamData = {
     { 
       id: 'd25', 
       passage: '<div class="bg-slate-950/40 border border-white/5 p-4 rounded text-gray-200 leading-relaxed mb-4">町の掲示板に、このお知らせがはってある。<br><br>9時に集合してください<br>集合場所:第一公園<br>活動内容:町内のゴミ拾い<br>持ち物: 手袋(掃除用に必ず持ってきてください)<br>*ゴミ袋はこちらでも用意しますが、ご自宅にあれば、お持ちください。<br>参加方法:当日、直接集合場所に来てください。申し込みは不要です。<br>*大雨などで中止する場合の連絡を希望する方は、前日までに、メールでお申し込みください。</div>', 
-      question: '「ゴミ拾い活動」に参加したい全員が、必ずしなければならなことは何か。', 
+      question: '「ゴミ拾い活動」に参加したい全員が、必ずしなければならないことは何か。', 
       options: [
         '12日までにメールで申し込み、13日の9時に手袋を持って第一公園に行く。', 
         '12日までにメールで申し込み、13日の9時に手袋とゴミ袋を持って第一公園に行く。', 
@@ -686,7 +686,7 @@ export const EXAM_DATA_N3_2020_12: N3ExamData = {
       question: '2番. 男の学生は来週までに、何をしなければなりませんか。', 
       options: ['レポートの資料を探す', 'レポートについてほかの人に意見を聞く', 'レポートの下書きを書く', 'レポートのグラフや表を作る'], 
       correct: 2, 
-      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">男: 先生、すみません。昨日の授業、風邪で休んだんですが、宿題はありますか。<br>先生: ええ、ありますよ。ええと、来月レポートを出してもらいますが... 昨日の授業では... 自分の知りたいことが具体的になってきたので、来週の授業までに1ページくらい下書きを書いてみることにしました。<br>男: はい。調べたいことは何ですか<br>先生: 子供の数の減少です。資料も集めてあります。<br>男: ああ、そうですか。じゃあ、宿題はできますね。今回はグラフや表などは付けなくていいですよ。<br>先生: わかりました。ありがとうございました。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300">Giáo viên yêu cầu bài tập tuần này là viết thử bản nháp (下書きを書いてみる) dài khoảng 1 trang. Tài liệu thì có sẵn rồi, biểu đồ thì chưa cần thêm.</p></div>' 
+      explanation: '<div class="space-y-3"><p class="font-bold text-blue-400 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="leading-relaxed text-gray-300">男: 先生、すみません。昨日の授業、風邪で休んだんですが、宿題はありますか。<br>先生: ええ、ありますよ。ええと、来月レポートを出してもらいますが... 昨日の授業では... 自分の知りたいことが具体的になってきたので、来週の授業までに1ページくらい下書きを書いてみることにしました。<br>先生: 調べたいことは何ですか。<br>男: 子供の数の減少です。資料も集めてあります。<br>先生: ああ、そうですか。じゃあ、宿題はできますね。今回はグラフや表などは付けなくていいですよ。<br>男: わかりました。ありがとうございました。</p><p class="font-bold text-green-400 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p class="text-gray-300">Giáo viên yêu cầu bài tập tuần này là viết thử bản nháp (下書きを書いてみる) dài khoảng 1 trang. Tài liệu thì có sẵn rồi, biểu đồ thì chưa cần thêm.</p></div>' 
     },
     { 
       id: 'c3', 

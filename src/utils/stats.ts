@@ -23,11 +23,27 @@ export interface UserLearnedStats {
   vocabN2: number;
 }
 
+const vocabLookupCache = new WeakMap<Vocabulary[], Map<string, Vocabulary>>();
+
+function getVocabMap(vocabList?: Vocabulary[]): Map<string, Vocabulary> | null {
+  if (!vocabList || vocabList.length === 0) return null;
+  let map = vocabLookupCache.get(vocabList);
+  if (!map) {
+    map = new Map<string, Vocabulary>();
+    for (let i = 0; i < vocabList.length; i++) {
+      map.set(vocabList[i].id, vocabList[i]);
+    }
+    vocabLookupCache.set(vocabList, map);
+  }
+  return map;
+}
+
 export function calculateDetailedUserStats(
   progress?: UserProgress, 
   vocabList?: Vocabulary[],
   customGetter?: (key: string) => string | null
 ): UserLearnedStats {
+  const vocabMap = getVocabMap(vocabList);
   const getItem = (key: string): string | null => {
     if (customGetter) {
       return customGetter(key);
@@ -177,13 +193,11 @@ export function calculateDetailedUserStats(
         n5LearnedSet.add(numId);
       }
     }
-    if (vocabList && vocabList.length > 0) {
-      const wordObj = vocabList.find(v => v.id === idStr);
-      if (wordObj && wordObj.level === "N5") {
-        const matchedNum = parseInt(wordObj.id.replace(/\D/g, ""), 10);
-        if (!isNaN(matchedNum) && matchedNum >= 1 && matchedNum <= 948) {
-          n5LearnedSet.add(matchedNum);
-        }
+    const wordObj = vocabMap?.get(idStr);
+    if (wordObj && wordObj.level === "N5") {
+      const matchedNum = parseInt(wordObj.id.replace(/\D/g, ""), 10);
+      if (!isNaN(matchedNum) && matchedNum >= 1 && matchedNum <= 948) {
+        n5LearnedSet.add(matchedNum);
       }
     }
   });
@@ -209,11 +223,9 @@ export function calculateDetailedUserStats(
     if (idStr.startsWith("n4_")) {
       n4LearnedSet.add(idStr.replace("n4_", ""));
     }
-    if (vocabList && vocabList.length > 0) {
-      const wordObj = vocabList.find(v => v.id === idStr);
-      if (wordObj && wordObj.level === "N4") {
-        n4LearnedSet.add(wordObj.id);
-      }
+    const wordObj = vocabMap?.get(idStr);
+    if (wordObj && wordObj.level === "N4") {
+      n4LearnedSet.add(wordObj.id);
     }
   });
   const v4 = Math.min(586, n4LearnedSet.size);
@@ -238,11 +250,9 @@ export function calculateDetailedUserStats(
     if (idStr.startsWith("n3_")) {
       n3LearnedSet.add(idStr.replace("n3_", ""));
     }
-    if (vocabList && vocabList.length > 0) {
-      const wordObj = vocabList.find(v => v.id === idStr);
-      if (wordObj && wordObj.level === "N3") {
-        n3LearnedSet.add(wordObj.id);
-      }
+    const wordObj = vocabMap?.get(idStr);
+    if (wordObj && wordObj.level === "N3") {
+      n3LearnedSet.add(wordObj.id);
     }
   });
   const v3 = Math.min(897, n3LearnedSet.size);
@@ -267,17 +277,15 @@ export function calculateDetailedUserStats(
     if (idStr.startsWith("n2_")) {
       n2LearnedSet.add(idStr.replace("n2_", ""));
     }
-    if (vocabList && vocabList.length > 0) {
-      const wordObj = vocabList.find(v => v.id === idStr);
-      if (wordObj && wordObj.level === "N2") {
-        n2LearnedSet.add(wordObj.id);
-      }
+    const wordObj = vocabMap?.get(idStr);
+    if (wordObj && wordObj.level === "N2") {
+      n2LearnedSet.add(wordObj.id);
     }
   });
   const v2 = Math.min(2265, n2LearnedSet.size);
 
   const grammarTotal = Math.min(433, g5 + g4 + g3 + g2);
-  const kanjiTotal = Math.min(1243, k5 + k4 + k3 + k2);
+  const kanjiTotal = Math.min(1296, k5 + k4 + k3 + k2);
   const vocabTotal = Math.min(4696, v5 + v4 + v3 + v2);
 
   return {

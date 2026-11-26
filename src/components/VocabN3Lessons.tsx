@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { playSound } from "../utils/audio";
 import { RAW_N3_VOCAB, VocabN3Item } from "../data/vocabN3";
 import { getGeminiHeaders } from "../utils/geminiKey";
+import { appToast } from "./AppFeedback";
 import VocabN3FlashcardsTab from "./VocabN3FlashcardsTab";
 import VocabN3ReviewFlashcards from "./VocabN3ReviewFlashcards";
 import { 
@@ -217,7 +218,7 @@ export default function VocabN3Lessons({ onGoBack }: VocabN3LessonsProps) {
     playSound.click();
     let sourceWords = [...dashboardWords];
     if (sourceWords.length === 0) {
-      alert("Không có từ vựng nào trong bài này để làm bài test.");
+      appToast("Không có từ vựng nào trong bài này để làm bài test.", "warning");
       return;
     }
 
@@ -557,7 +558,7 @@ export default function VocabN3Lessons({ onGoBack }: VocabN3LessonsProps) {
               return (
                 <div 
                   key={word.id}
-                  className={`border-4 border-[#1A1A1A] rounded-2xl p-5 relative overflow-hidden transition-all hover:translate-y-[-3px] flex flex-col justify-between ${
+                  className={`cv-auto border-4 border-[#1A1A1A] rounded-2xl p-5 relative overflow-hidden transition-all hover:translate-y-[-3px] flex flex-col justify-between ${
                     status === "mastered" ? "bg-[#EAFaf1] shadow-[4px_4px_0px_#27AE60]" :
                     status === "learning" ? "bg-[#FEF9E7] shadow-[4px_4px_0px_#F1C40F]" : "bg-white shadow-[4px_4px_0px_#1A1A1A]"
                   }`}

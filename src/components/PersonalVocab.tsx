@@ -3,6 +3,7 @@ import { Vocabulary, UserProgress } from "../types";
 import { playSound } from "../utils/audio";
 import { Plus, Trash2, Edit3, Search, BookOpen, Check, X, Bookmark, Volume2 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { appConfirm, appToast } from "./AppFeedback";
 
 interface PersonalVocabProps {
   customVocab: Vocabulary[];
@@ -32,7 +33,7 @@ export default function PersonalVocab({ customVocab, setCustomVocab, progress, u
   const handleAddWord = (e: React.FormEvent) => {
     e.preventDefault();
     if (!word || !reading || !meaning) {
-      alert("Hãy điền đầy đủ Chữ Nhật, Cách đọc và Ý nghĩa nhé!");
+      appToast("Hãy điền đầy đủ Chữ Nhật, Cách đọc và Ý nghĩa nhé!", "warning");
       return;
     }
 
@@ -67,10 +68,16 @@ export default function PersonalVocab({ customVocab, setCustomVocab, progress, u
     playSound.achievement();
   };
 
-  const handleDeleteWord = (id: string) => {
+  const handleDeleteWord = async (id: string) => {
     playSound.click();
-    if (window.confirm("Học trò có chắc chắn muốn xóa từ vựng này khỏi sổ tay không?")) {
+    const confirmed = await appConfirm("Học trò có chắc chắn muốn xóa từ vựng này khỏi sổ tay không?", {
+      title: "Xóa từ vựng",
+      confirmText: "Xóa từ",
+      destructive: true,
+    });
+    if (confirmed) {
       setCustomVocab(prev => prev.filter(v => v.id !== id));
+      appToast("Đã xóa từ vựng khỏi sổ tay.", "info");
     }
   };
 
@@ -210,7 +217,7 @@ export default function PersonalVocab({ customVocab, setCustomVocab, progress, u
                     required
                     value={reading}
                     onChange={(e) => setReading(e.target.value)}
-                    placeholder="Ví dụ: たべる, ねco, きずな..."
+                    placeholder="Ví dụ: たべる, ねこ, きずな..."
                     className="w-full bg-natural-soft text-natural-text border border-natural-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400"
                   />
                 </div>
@@ -351,7 +358,7 @@ export default function PersonalVocab({ customVocab, setCustomVocab, progress, u
           {filteredList.map((item) => (
             <div 
               key={item.id}
-              className="bg-white rounded-[32px] p-6 border border-natural-border shadow-sm flex flex-col justify-between hover:border-pink-300 hover:shadow-md transition-all relative overflow-hidden"
+              className="cv-auto bg-white rounded-[32px] p-6 border border-natural-border shadow-sm flex flex-col justify-between hover:border-pink-300 hover:shadow-md transition-all relative overflow-hidden"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between border-b border-natural-border/40 pb-2">

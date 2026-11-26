@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Maximize2, Minimize2, RotateCcw, HelpCircle, Gamepad2, Compass, Shield } from "lucide-react";
 import { playSound } from "../utils/audio";
 import { UserProgress } from "../types";
+import NativeGameStage from "./NativeGameStage";
 
 interface SwordKyoto3DProps {
   onGoBack: () => void;
@@ -9,13 +10,14 @@ interface SwordKyoto3DProps {
   updateProgress?: (updated: Partial<UserProgress>) => void;
 }
 
+const SWORD_KYOTO_SRC = "/games/sword-kyoto-3d.html";
+
 export default function SwordKyoto3D({ onGoBack }: SwordKyoto3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  // Listen for message from iframe (e.g., EXIT_SWORD_GAME)
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.data && (event.data.type === "EXIT_SWORD_GAME" || event.data.type === "EXIT_GAME")) {
@@ -28,7 +30,6 @@ export default function SwordKyoto3D({ onGoBack }: SwordKyoto3DProps) {
     return () => window.removeEventListener("message", handleMessage);
   }, [onGoBack]);
 
-  // Fullscreen change listener
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(!!document.fullscreenElement);
@@ -55,9 +56,7 @@ export default function SwordKyoto3D({ onGoBack }: SwordKyoto3DProps) {
 
   const reloadGame = () => {
     playSound.click();
-    if (iframeRef.current) {
-      iframeRef.current.src = "/games/sword-kyoto-3d.html?t=" + Date.now();
-    }
+    setReloadKey((prev) => prev + 1);
   };
 
   const handleBack = () => {
@@ -81,8 +80,9 @@ export default function SwordKyoto3D({ onGoBack }: SwordKyoto3DProps) {
       <div className="flex items-center justify-between gap-2 sm:gap-3 px-2 sm:px-5 py-1.5 sm:py-2.5 bg-[#0f1422] border-b border-amber-500/30 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
+            type="button"
             onClick={handleBack}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-500/50 text-red-100 text-xs sm:text-sm font-black transition-all hover:scale-105 active:scale-95 shadow-sm shrink-0"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-500/50 text-red-100 text-xs sm:text-sm font-black transition-all hover:scale-105 active:scale-95 shadow-sm shrink-0 cursor-pointer"
             title="Quay lại danh mục Trò chơi"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -96,7 +96,7 @@ export default function SwordKyoto3D({ onGoBack }: SwordKyoto3DProps) {
                 KIẾM THÁNH N5: THẾ GIỚI MỞ KYOTO 3D
               </h1>
               <p className="hidden md:block text-[11px] text-gray-400 font-medium">
-                25 Bài Minna no Nihongo I · Nhập vai thế giới mở Kyoto 3D
+                25 Bài Minna no Nihongo I · Nhập vai thế giới mở Kyoto 3D (React Native DOM)
               </p>
             </div>
           </div>
@@ -105,32 +105,35 @@ export default function SwordKyoto3D({ onGoBack }: SwordKyoto3DProps) {
         {/* Action icons */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
+            type="button"
             onClick={() => {
               playSound.click();
-              setShowHelp(prev => !prev);
+              setShowHelp((prev) => !prev);
             }}
-            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all ${
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
               showHelp
                 ? "bg-amber-500 text-slate-950 border-amber-300"
                 : "bg-slate-800/80 hover:bg-slate-700 text-amber-200 border-amber-500/30"
             }`}
             title="Hướng dẫn phím tắt và mẹo chơi"
           >
-            <HelpCircle className="w-4 h-4 text-amber-300" />
+            <HelpCircle className={`w-4 h-4 ${showHelp ? "text-slate-950" : "text-amber-300"}`} />
             <span className="hidden sm:inline">Phím Tắt</span>
           </button>
 
           <button
+            type="button"
             onClick={reloadGame}
-            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/50 text-gray-200 text-xs font-bold transition-all hover:scale-105"
+            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/50 text-gray-200 text-xs font-bold transition-all hover:scale-105 cursor-pointer"
             title="Làm mới game"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
 
           <button
+            type="button"
             onClick={toggleFullscreen}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-all hover:scale-105 active:scale-95 shadow-md"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-all hover:scale-105 active:scale-95 shadow-md cursor-pointer"
             title={isFullscreen ? "Thu nhỏ màn hình" : "Phóng to toàn màn hình"}
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -144,11 +147,12 @@ export default function SwordKyoto3D({ onGoBack }: SwordKyoto3DProps) {
         <div className="bg-slate-900/95 border-b border-amber-500/40 p-4 text-xs sm:text-sm text-gray-200 space-y-3 animate-fadeIn">
           <div className="flex items-center justify-between font-black text-amber-300 text-sm border-b border-slate-800 pb-2">
             <span className="flex items-center gap-2">
-              <Gamepad2 className="w-4 h-4 text-amber-400" /> HƯỚNG DẪN THAO TÁC & CHIẾN ĐẤU (THẾ GIỚI MỞ KYOTO 3D)
+              <Gamepad2 className="w-4 h-4 text-amber-400" /> HƯỚNG DẪN THAO TÁC &amp; CHIẾN ĐẤU (THẾ GIỚI MỞ KYOTO 3D)
             </span>
             <button
+              type="button"
               onClick={() => setShowHelp(false)}
-              className="text-gray-400 hover:text-white px-2 py-0.5 rounded-lg bg-slate-800"
+              className="text-gray-400 hover:text-white px-2 py-0.5 rounded-lg bg-slate-800 cursor-pointer"
             >
               ✕ Đóng
             </button>
@@ -169,7 +173,7 @@ export default function SwordKyoto3D({ onGoBack }: SwordKyoto3DProps) {
 
             <div className="p-2.5 bg-slate-950/70 rounded-xl border border-slate-800 space-y-1.5">
               <div className="font-bold text-red-400 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5" /> Chiến đấu & Tiêu diệt Võ Sĩ
+                <Shield className="w-3.5 h-3.5" /> Chiến đấu &amp; Tiêu diệt Võ Sĩ
               </div>
               <ul className="list-disc list-inside space-y-1 text-gray-300 text-xs">
                 <li><strong className="text-white">J / Click Trái</strong>: Trảm Katana combo 3 thức (Tự áp sát)</li>
@@ -181,12 +185,12 @@ export default function SwordKyoto3D({ onGoBack }: SwordKyoto3DProps) {
 
             <div className="p-2.5 bg-slate-950/70 rounded-xl border border-slate-800 space-y-1.5">
               <div className="font-bold text-emerald-400 flex items-center gap-1.5">
-                <Gamepad2 className="w-3.5 h-3.5" /> Tiện ích & Hỗ trợ học tập
+                <Gamepad2 className="w-3.5 h-3.5" /> Tiện ích &amp; Hỗ trợ học tập
               </div>
               <ul className="list-disc list-inside space-y-1 text-gray-300 text-xs">
                 <li><strong className="text-white">Tab</strong>: Khóa mục tiêu · <strong className="text-white">G</strong>: Gió dẫn đường</li>
-                <li><strong className="text-white">F</strong>: Giải ấn bia đền cổ (+30 HP & +50 Vàng)</li>
-                <li><strong className="text-white">M</strong>: Mở Bản Đồ Lớn & Dịch chuyển tức thời</li>
+                <li><strong className="text-white">F</strong>: Giải ấn bia đền cổ (+30 HP &amp; +50 Vàng)</li>
+                <li><strong className="text-white">M</strong>: Mở Bản Đồ Lớn &amp; Dịch chuyển tức thời</li>
                 <li><strong className="text-white">Chạm nhân vật 3D</strong>: Tự động chạy tới và trảm!</li>
               </ul>
             </div>
@@ -194,21 +198,19 @@ export default function SwordKyoto3D({ onGoBack }: SwordKyoto3DProps) {
         </div>
       )}
 
-      {/* Main 3D Game Frame */}
+      {/* Main Native React 3D Stage (Zero <iframe>) */}
       <div
         className={`relative w-full overflow-hidden ${
           isFullscreen
             ? "flex-1 h-[calc(100dvh-42px)] sm:h-[calc(100dvh-54px)]"
-            : "h-[65vh] sm:h-[75vh] min-h-[300px] sm:min-h-[460px] md:min-h-[560px] lg:min-h-[640px] max-h-[92dvh]"
+            : "h-[70vh] sm:h-[78vh] min-h-[360px] sm:min-h-[500px] md:min-h-[600px] lg:min-h-[680px] max-h-[92dvh]"
         }`}
       >
-        <iframe
-          ref={iframeRef}
-          src="/games/sword-kyoto-3d.html?v=20261112"
-          title="Kiếm Thánh N5 Thế Giới Mở Kyoto 3D"
-          className="w-full h-full border-0 bg-[#070913]"
-          allow="autoplay; fullscreen; microphone; camera"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-pointer-lock"
+        <NativeGameStage
+          gameUrl={SWORD_KYOTO_SRC}
+          reloadKey={reloadKey}
+          backgroundColor="#070913"
+          onExitGame={onGoBack}
         />
       </div>
     </div>

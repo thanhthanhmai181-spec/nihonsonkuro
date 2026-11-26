@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { playSound } from "../utils/audio";
 import { RAW_N4_VOCAB, VocabN4Item } from "../data/vocabN4";
+import { appToast } from "./AppFeedback";
 import { 
   ArrowLeft, 
   Volume2, 
@@ -233,7 +234,7 @@ export default function VocabN4Lessons({ onGoBack }: VocabN4LessonsProps) {
     }
 
     if (targets.length === 0) {
-      alert("Không có từ vựng nào phù hợp trong danh sách này để học.");
+      appToast("Không có từ vựng nào phù hợp trong danh sách này để học.", "info");
       return;
     }
 
@@ -355,7 +356,7 @@ export default function VocabN4Lessons({ onGoBack }: VocabN4LessonsProps) {
     playSound.click();
     let sourceWords = [...dashboardWords];
     if (sourceWords.length === 0) {
-      alert("Không có từ vựng nào trong bài này để làm bài test.");
+      appToast("Không có từ vựng nào trong bài này để làm bài test.", "warning");
       return;
     }
 
@@ -680,7 +681,7 @@ export default function VocabN4Lessons({ onGoBack }: VocabN4LessonsProps) {
                   return (
                     <div 
                       key={w.id}
-                      className="bg-[#FDFBF7] border-2 border-[#1A1A1A] rounded-2xl p-4 flex justify-between items-start hover:shadow-[4px_4px_0px_#1A1A1A] transition-all duration-200"
+                      className="cv-auto bg-[#FDFBF7] border-2 border-[#1A1A1A] rounded-2xl p-4 flex justify-between items-start hover:shadow-[4px_4px_0px_#1A1A1A] transition-all duration-200"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">

@@ -1,7 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Noto+Serif+JP:wght@400;700;900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Poppins:wght@300;400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap');
 @import "tailwindcss";
+@source "../public/**/*.html";
 @custom-variant dark (&:where(.dark, .dark *));
 
 .font-jp-rounded {
@@ -584,16 +582,22 @@ body {
 
 /* 3D Flashcard flip utility classes */
 .perspective-1000 {
+  -webkit-perspective: 1000px;
   perspective: 1000px;
 }
 
 .transform-style-3d {
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
 }
 
 .backface-hidden {
-  backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
 }
 
 @keyframes shake {
@@ -744,19 +748,7 @@ body {
   letter-spacing: 0.08em;
 }
 
-/* 3D Rotating Utilities */
-.perspective-1000 {
-  perspective: 1000px;
-}
-.transform-style-3d {
-  transform-style: preserve-3d;
-}
-.backface-hidden {
-  backface-visibility: hidden;
-}
-.rotate-y-180 {
-  transform: rotateY(180deg);
-}
+/* 3D Rotating Utilities consolidated above */
 
 /* Kanji Ruby Furigana Positioning & Typography */
 .kanji-ruby-container {
@@ -969,8 +961,8 @@ rt.kanji-rt {
     inset 0 0 0 2px rgba(253, 224, 71, 0.3),
     inset 0 0 28px rgba(245, 158, 11, 0.24),
     0 8px 28px rgba(245, 158, 11, 0.34);
+}/* Performance utility for off-screen long card grids */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
 }
-
-
-
-

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { playSound } from "../utils/audio";
 import { KANJI_N4_DATA, KanjiN4Item } from "../data/kanjiN4Data";
+import { appConfirm, appToast } from "./AppFeedback";
 
 interface KanjiN4LessonsProps {
   onGoBack: () => void;
@@ -201,14 +202,19 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
   };
 
   // --- Reset All Progress ---
-  const handleResetProgress = () => {
+  const handleResetProgress = async () => {
     playSound.click();
-    if (window.confirm("Bạn có chắc chắn muốn xóa toàn bộ tiến trình học và ôn tập Hán tự N4?")) {
+    const confirmed = await appConfirm("Em có chắc chắn muốn xóa toàn bộ tiến trình học và ôn tập Hán tự N4?", {
+      title: "Đặt lại tiến trình N4",
+      confirmText: "Xóa tiến trình",
+      destructive: true,
+    });
+    if (confirmed) {
       const emptySet = new Set<string>();
       saveKnownKanjiSet(emptySet);
       saveKnownExamplesSet(emptySet);
       saveQuizStats(0, 0);
-      alert("Đã xóa toàn bộ tiến trình học N4!");
+      appToast("Đã xóa toàn bộ tiến trình học N4!", "info");
     }
   };
 

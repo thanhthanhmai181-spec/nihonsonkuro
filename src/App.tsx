@@ -1,44 +1,45 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, Suspense, lazy } from "react";
 import { UserProgress, Vocabulary } from "./types";
 import { PRESET_VOCABULARY } from "./data/vocabPreset";
 import { playSound } from "./utils/audio";
 import { calculateDetailedUserStats } from "./utils/stats";
 import Dashboard from "./components/Dashboard";
-import FlashcardSet from "./components/FlashcardSet";
-import QuizGame from "./components/QuizGame";
-import MatchGame from "./components/MatchGame";
-import SonkuroDrift from "./components/SonkuroDrift";
-import CraneKanji from "./components/CraneKanji";
-import SwordKyoto3D from "./components/SwordKyoto3D";
-import ThaySonChat from "./components/ThaySonChat";
-import JapaneseAiChat from "./components/JapaneseAiChat";
-import PersonalVocab from "./components/PersonalVocab";
-import CoursesTab from "./components/CoursesTab";
-import KnowledgeTab from "./components/KnowledgeTab";
-import ListeningShadowing from "./components/ListeningShadowing";
-import GamesTab from "./components/GamesTab";
-import N5Lessons from "./components/N5Lessons";
-import AlphabetLessons from "./components/AlphabetLessons";
-import MoraLessons from "./components/MoraLessons";
-import VocabN5Lessons from "./components/VocabN5Lessons";
-import VocabN4Lessons from "./components/VocabN4Lessons";
-import GrammarN5Lessons from "./components/GrammarN5Lessons";
-import GrammarN4Lessons from "./components/GrammarN4Lessons";
-import KanjiN5Lessons from "./components/KanjiN5Lessons";
-import KanjiN4Lessons from "./components/KanjiN4Lessons";
-import N4Lessons from "./components/N4Lessons";
-import N3Lessons from "./components/N3Lessons";
-import N2Lessons from "./components/N2Lessons";
-import VocabN2Lessons from "./components/VocabN2Lessons";
-import VerbConjugationLessons from "./components/VerbConjugationLessons";
-import VerbConjugationN4Lessons from "./components/VerbConjugationN4Lessons";
-import JLPTN4Exams from "./components/JLPTN4Exams";
-import JLPTN3Exams from "./components/JLPTN3Exams";
-import Leaderboard from "./components/Leaderboard";
-import Auth from "./components/Auth";
 import ThemeToggle from "./components/ThemeToggle";
 import { DuySonLogo } from "./components/DuySonLogo";
+import { AppFeedbackHost, ChunkErrorBoundary, TabChunkFallback, appConfirm } from "./components/AppFeedback";
 import { auth, db } from "./lib/firebase";
+
+const FlashcardSet = lazy(() => import("./components/FlashcardSet"));
+const SwordKyoto3D = lazy(() => import("./components/SwordKyoto3D"));
+const KotobaSnake3D = lazy(() => import("./components/KotobaSnake3D"));
+const ParticleCityGame = lazy(() => import("./components/ParticleCityGame"));
+const ChaosRoomGame = lazy(() => import("./components/ChaosRoomGame"));
+const ThaySonChat = lazy(() => import("./components/ThaySonChat"));
+const JapaneseAiChat = lazy(() => import("./components/JapaneseAiChat"));
+const PersonalVocab = lazy(() => import("./components/PersonalVocab"));
+const CoursesTab = lazy(() => import("./components/CoursesTab"));
+const KnowledgeTab = lazy(() => import("./components/KnowledgeTab"));
+const ListeningShadowing = lazy(() => import("./components/ListeningShadowing"));
+const GamesTab = lazy(() => import("./components/GamesTab"));
+const N5Lessons = lazy(() => import("./components/N5Lessons"));
+const AlphabetLessons = lazy(() => import("./components/AlphabetLessons"));
+const MoraLessons = lazy(() => import("./components/MoraLessons"));
+const VocabN5Lessons = lazy(() => import("./components/VocabN5Lessons"));
+const VocabN4Lessons = lazy(() => import("./components/VocabN4Lessons"));
+const GrammarN5Lessons = lazy(() => import("./components/GrammarN5Lessons"));
+const GrammarN4Lessons = lazy(() => import("./components/GrammarN4Lessons"));
+const KanjiN5Lessons = lazy(() => import("./components/KanjiN5Lessons"));
+const KanjiN4Lessons = lazy(() => import("./components/KanjiN4Lessons"));
+const N4Lessons = lazy(() => import("./components/N4Lessons"));
+const N3Lessons = lazy(() => import("./components/N3Lessons"));
+const N2Lessons = lazy(() => import("./components/N2Lessons"));
+const VocabN2Lessons = lazy(() => import("./components/VocabN2Lessons"));
+const VerbConjugationLessons = lazy(() => import("./components/VerbConjugationLessons"));
+const VerbConjugationN4Lessons = lazy(() => import("./components/VerbConjugationN4Lessons"));
+const JLPTN4Exams = lazy(() => import("./components/JLPTN4Exams"));
+const JLPTN3Exams = lazy(() => import("./components/JLPTN3Exams"));
+const Leaderboard = lazy(() => import("./components/Leaderboard"));
+const Auth = lazy(() => import("./components/Auth"));
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { doc, getDoc, setDoc, collection, getDocs, deleteDoc } from "firebase/firestore";
 import { mergeStorageSerialized } from "./utils/syncHelper";
@@ -72,8 +73,6 @@ const SYNCABLE_STORAGE_KEYS = [
   "sk_vocab_n2_progress",
   "kanji_n2_progress",
   "sk_n2_grammar_mastered_ids",
-  "hac_tong_high_score",
-  "driftGame_stars",
   "sk_test_history",
   "sonkuro_verb_stats",
   "reflex_n4_highscore",
@@ -318,60 +317,49 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Persist progress changes (to Cloud if logged in, else to local storage)
+  // Persist progress changes (debounced for Firestore & Leaderboard sync to eliminate redundant writes)
   useEffect(() => {
     if (isFirebaseLoading) return;
-    if (user) {
+    if (!user) {
+      localStorage.setItem(PROGRESS_LOCAL_STORAGE_KEY, JSON.stringify(progress));
+      return;
+    }
+
+    const syncTimer = setTimeout(() => {
       setIsSyncing(true);
       setDoc(doc(db, "users/" + user.uid), progress)
         .catch(err => console.error("Error saving progress to Firestore:", err))
         .finally(() => setIsSyncing(false));
 
-      // Also sync public leaderboard entry while strictly preserving highest scores
       const detailed = calculateDetailedUserStats(progress, PRESET_VOCABULARY);
+      getDoc(doc(db, "leaderboard", user.uid))
+        .then(existingSnap => {
+          const existing = existingSnap.exists() ? existingSnap.data() : null;
+          const v = Math.max(detailed.vocab, existing?.learnedWordsCount || 0);
+          const g = Math.max(detailed.grammar, existing?.learnedGrammarCount || 0);
+          const k = Math.max(detailed.kanji, existing?.learnedKanjiCount || 0);
+          const tot = Math.max(detailed.total, v + g + k, existing?.totalMasteredCount || 0);
 
-      getDoc(doc(db, "leaderboard", user.uid)).then(existingSnap => {
-        const existing = existingSnap.exists() ? existingSnap.data() : null;
-        const v = Math.max(detailed.vocab, existing?.learnedWordsCount || 0);
-        const g = Math.max(detailed.grammar, existing?.learnedGrammarCount || 0);
-        const k = Math.max(detailed.kanji, existing?.learnedKanjiCount || 0);
-        const tot = Math.max(detailed.total, v + g + k, existing?.totalMasteredCount || 0);
+          const leaderboardData = {
+            uid: user.uid,
+            userName: user.displayName || progress.userName || existing?.userName || "Học trò ngoan",
+            selectedAvatarId: progress.selectedAvatarId || existing?.selectedAvatarId || "hero",
+            customAvatarUrl: progress.customAvatarUrl || user.photoURL || existing?.customAvatarUrl || "",
+            xp: Math.max(progress.xp || 0, existing?.xp || 0),
+            streak: Math.max(progress.streak || 1, existing?.streak || 1),
+            quizHighScore: Math.max(progress.quizHighScore || 0, existing?.quizHighScore || 0),
+            learnedWordsCount: v,
+            learnedGrammarCount: g,
+            learnedKanjiCount: k,
+            totalMasteredCount: tot,
+            updatedAt: new Date().toISOString()
+          };
+          setDoc(doc(db, "leaderboard", user.uid), leaderboardData).catch(() => {});
+        })
+        .catch(() => {});
+    }, 800);
 
-        const leaderboardData = {
-          uid: user.uid,
-          userName: user.displayName || progress.userName || existing?.userName || "Học trò ngoan",
-          selectedAvatarId: progress.selectedAvatarId || existing?.selectedAvatarId || "hero",
-          customAvatarUrl: progress.customAvatarUrl || user.photoURL || existing?.customAvatarUrl || "",
-          xp: Math.max(progress.xp || 0, existing?.xp || 0),
-          streak: Math.max(progress.streak || 1, existing?.streak || 1),
-          quizHighScore: Math.max(progress.quizHighScore || 0, existing?.quizHighScore || 0),
-          learnedWordsCount: v,
-          learnedGrammarCount: g,
-          learnedKanjiCount: k,
-          totalMasteredCount: tot,
-          updatedAt: new Date().toISOString()
-        };
-        setDoc(doc(db, "leaderboard", user.uid), leaderboardData).catch(() => {});
-      }).catch(() => {
-        const fallbackData = {
-          uid: user.uid,
-          userName: user.displayName || progress.userName || "Học trò ngoan",
-          selectedAvatarId: progress.selectedAvatarId || "hero",
-          customAvatarUrl: progress.customAvatarUrl || user.photoURL || "",
-          xp: progress.xp || 0,
-          streak: progress.streak || 1,
-          quizHighScore: progress.quizHighScore || 0,
-          learnedWordsCount: detailed.vocab,
-          learnedGrammarCount: detailed.grammar,
-          learnedKanjiCount: detailed.kanji,
-          totalMasteredCount: detailed.total,
-          updatedAt: new Date().toISOString()
-        };
-        setDoc(doc(db, "leaderboard", user.uid), fallbackData).catch(() => {});
-      });
-    } else {
-      localStorage.setItem(PROGRESS_LOCAL_STORAGE_KEY, JSON.stringify(progress));
-    }
+    return () => clearTimeout(syncTimer);
   }, [progress, user, isFirebaseLoading]);
 
   // Wrapped custom vocab modifier to support syncing changes reactively to cloud & local
@@ -491,7 +479,11 @@ export default function App() {
 
   const handleLogout = async () => {
     playSound.click();
-    if (window.confirm("Em có muốn đăng xuất khỏi tài khoản không? (Tiến trình học tập trên thiết bị này vẫn được giữ nguyên)")) {
+    const confirmed = await appConfirm(
+      "Em có muốn đăng xuất khỏi tài khoản không? (Tiến trình học tập trên thiết bị này vẫn được giữ nguyên)",
+      { title: "Đăng xuất tài khoản", confirmText: "Đăng xuất", cancelText: "Ở lại" }
+    );
+    if (confirmed) {
       try {
         if (user) {
           await signOut(auth);
@@ -507,21 +499,21 @@ export default function App() {
     }
   };
 
-  const updateProgress = (updated: Partial<UserProgress>) => {
+  const updateProgress = useCallback((updated: Partial<UserProgress>) => {
     setProgress(prev => ({
       ...prev,
       ...updated
     }));
-  };
+  }, []);
 
-  const handleNavigate = (tab: string, level?: "N5" | "N4" | "N3" | "Anime" | "Travel") => {
+  const handleNavigate = useCallback((tab: string, level?: "N5" | "N4" | "N3" | "N2" | "Anime" | "Travel") => {
     playSound.click();
     setActiveTab(tab);
-    if (level) {
+    if (level && level !== "N2") {
       setSelectedLevel(level);
       setPracticeMode("standard");
     }
-  };
+  }, []);
 
   const handlePracticeCustom = () => {
     playSound.click();
@@ -781,7 +773,7 @@ export default function App() {
             <button
               onClick={() => handleNavigate("games")}
               className={`flex flex-col items-center justify-center gap-1 py-1.5 text-[10px] sm:text-xs font-bold transition-all cursor-pointer rounded-xl ${
-                activeTab === "games" || activeTab === "quiz" || activeTab === "match" 
+                activeTab === "games" || activeTab === "sword-kyoto-3d" || activeTab === "kotoba-snake-3d" || activeTab === "particle-city" || activeTab === "chaos-room" 
                   ? (isNightMode ? "text-amber-300 bg-amber-950/50 border border-amber-500/40" : "text-[#8B261D] bg-[#FBF1EA] border border-[#E7C6B9] shadow-xs") 
                   : (isNightMode ? "text-[#C7BBA8] hover:text-[#F5EEDB] hover:bg-[#241E2D]/70" : "text-[#6E5D4F] hover:text-[#2D241E] hover:bg-[#F5ECE0]/70")
               }`}
@@ -807,6 +799,8 @@ export default function App() {
 
       {/* Main Content Area Container */}
       <main id="primary-main-container" key={renderKey} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 z-10">
+        <ChunkErrorBoundary onReset={() => setRenderKey(prev => prev + 1)}>
+          <Suspense fallback={<TabChunkFallback />}>
         {activeTab === "dashboard" && (
           <Dashboard 
             progress={progress}
@@ -962,42 +956,32 @@ export default function App() {
           />
         )}
 
-        {activeTab === "quiz" && (
-          <QuizGame 
-            vocabList={PRESET_VOCABULARY}
-            progress={progress}
-            updateProgress={updateProgress}
-            onGoBack={() => handleNavigate("games")}
-          />
-        )}
-
-        {activeTab === "match" && (
-          <MatchGame 
-            vocabList={PRESET_VOCABULARY}
-            progress={progress}
-            updateProgress={updateProgress}
-            onGoBack={() => handleNavigate("games")}
-          />
-        )}
-
-        {activeTab === "drift" && (
-          <SonkuroDrift 
-            onGoBack={() => handleNavigate("games")}
-            progress={progress}
-            updateProgress={updateProgress}
-          />
-        )}
-
-        {activeTab === "crane" && (
-          <CraneKanji 
-            onGoBack={() => handleNavigate("games")}
-            progress={progress}
-            updateProgress={updateProgress}
-          />
-        )}
-
         {activeTab === "sword-kyoto-3d" && (
           <SwordKyoto3D 
+            onGoBack={() => handleNavigate("games")}
+            progress={progress}
+            updateProgress={updateProgress}
+          />
+        )}
+
+        {activeTab === "kotoba-snake-3d" && (
+          <KotobaSnake3D 
+            onGoBack={() => handleNavigate("games")}
+            progress={progress}
+            updateProgress={updateProgress}
+          />
+        )}
+
+        {activeTab === "particle-city" && (
+          <ParticleCityGame 
+            onGoBack={() => handleNavigate("games")}
+            progress={progress}
+            updateProgress={updateProgress}
+          />
+        )}
+
+        {activeTab === "chaos-room" && (
+          <ChaosRoomGame 
             onGoBack={() => handleNavigate("games")}
             progress={progress}
             updateProgress={updateProgress}
@@ -1030,19 +1014,26 @@ export default function App() {
             onPracticeCustom={handlePracticeCustom}
           />
         )}
+          </Suspense>
+        </ChunkErrorBoundary>
       </main>
 
-      {/* Auth Modal */}
-      <Auth 
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        onAuthSuccess={(firebaseUser) => {
-          setUser(firebaseUser);
-          setAuthModalOpen(false);
-        }}
-        currentLocalProgress={progress}
-      />
+      {/* Auth Modal (lazy loaded only when opened) */}
+      {authModalOpen && (
+        <Suspense fallback={null}>
+          <Auth 
+            isOpen={authModalOpen}
+            onClose={() => setAuthModalOpen(false)}
+            onAuthSuccess={(firebaseUser) => {
+              setUser(firebaseUser);
+              setAuthModalOpen(false);
+            }}
+            currentLocalProgress={progress}
+          />
+        </Suspense>
+      )}
 
+      <AppFeedbackHost />
     </div>
   );
 }

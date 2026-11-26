@@ -7,6 +7,7 @@ import {
   ListeningKeyword 
 } from "../data/listeningData";
 import { KanjiRuby } from "./KanjiRuby";
+import { appConfirm, appToast } from "./AppFeedback";
 import { 
   Play, 
   Pause, 
@@ -45,6 +46,16 @@ interface ListeningShadowingProps {
   onGoBack?: () => void;
 }
 
+const PRESET_EPISODE_MAP = new Map(PRESET_LISTENING_EPISODES.map((ep) => [ep.id, ep]));
+
+function extractPersistableEpisodes(episodes: ListeningEpisode[]): ListeningEpisode[] {
+  return episodes.filter((ep) => {
+    const preset = PRESET_EPISODE_MAP.get(ep.id);
+    if (!preset) return true;
+    return JSON.stringify(ep) !== JSON.stringify(preset);
+  });
+}
+
 export default function ListeningShadowing({ onGoBack }: ListeningShadowingProps) {
   // --- Episode Selection & LocalStorage Persistence State ---
   const [selectedLevel, setSelectedLevel] = useState<"ALL" | "N5" | "N4" | "N3">("ALL");
@@ -54,13 +65,23 @@ export default function ListeningShadowing({ onGoBack }: ListeningShadowingProps
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const presetMap = new Map(PRESET_LISTENING_EPISODES.map(ep => [ep.id, ep]));
-          // Retain only valid custom user-created episodes
-          const customEpisodes = parsed.filter((ep: ListeningEpisode) => 
-            (ep.id.startsWith("custom-") || ep.id.startsWith("ai-")) &&
-            !presetMap.has(ep.id)
-          );
-          return [...PRESET_LISTENING_EPISODES, ...customEpisodes];
+          const overrideMap = new Map<string, ListeningEpisode>();
+          const customEpisodes: ListeningEpisode[] = [];
+          for (const ep of parsed as ListeningEpisode[]) {
+            if (!ep || !ep.id) continue;
+            const preset = PRESET_EPISODE_MAP.get(ep.id);
+            if (!preset) {
+              if (ep.id.startsWith("custom-") || ep.id.startsWith("ai-")) {
+                customEpisodes.push(ep);
+              }
+            } else if (JSON.stringify(ep) !== JSON.stringify(preset)) {
+              overrideMap.set(ep.id, ep);
+            }
+          }
+          const basePresets = overrideMap.size > 0
+            ? PRESET_LISTENING_EPISODES.map((p) => overrideMap.get(p.id) || p)
+            : PRESET_LISTENING_EPISODES;
+          return [...basePresets, ...customEpisodes];
         }
       }
     } catch (e) {}
@@ -88,10 +109,15 @@ export default function ListeningShadowing({ onGoBack }: ListeningShadowingProps
     }
   }, [episodesList, activeEpisode]);
 
-  // Auto save episode list changes
+  // Persist only user-created or user-modified episodes (keeps ~125KB presets out of localStorage)
   useEffect(() => {
     try {
-      localStorage.setItem("custom_listening_episodes_v5", JSON.stringify(episodesList));
+      const persistable = extractPersistableEpisodes(episodesList);
+      if (persistable.length > 0) {
+        localStorage.setItem("custom_listening_episodes_v5", JSON.stringify(persistable));
+      } else {
+        localStorage.removeItem("custom_listening_episodes_v5");
+      }
     } catch (e) {}
   }, [episodesList]);
 
@@ -448,7 +474,7 @@ export default function ListeningShadowing({ onGoBack }: ListeningShadowingProps
   // PA 1: Primary Web Speech API Engine with Speaker Pitch & High Quality Japanese Voice
   const speakBrowserSpeech = (text: string, speaker?: string, token?: number, onEndCallback?: () => void) => {
     if (!("speechSynthesis" in window)) {
-      alert("Trình duyệt không hỗ trợ Web Speech API tiếng Nhật.");
+      appToast("Trình duyệt không hỗ trợ Web Speech API tiếng Nhật.", "warning");
       if (onEndCallback) onEndCallback();
       return;
     }
@@ -935,7 +961,7 @@ export default function ListeningShadowing({ onGoBack }: ListeningShadowingProps
       setRecordingLineId(lineId);
     } catch (err) {
       console.error("Mic access denied:", err);
-      alert("Vui lòng cấp quyền truy cập micro để thu âm giọng đọc nhại của em nhé!");
+      appToast("Vui lòng cấp quyền truy cập micro để thu âm giọng đọc nhại của em nhé!", "warning");
     }
   };
 
@@ -1019,7 +1045,7 @@ export default function ListeningShadowing({ onGoBack }: ListeningShadowingProps
     if (!file || !activeEpisode) return;
 
     if (!file.type.startsWith("audio/") && !file.name.endsWith(".mp3") && !file.name.endsWith(".wav") && !file.name.endsWith(".m4a")) {
-      alert("Vui lòng chọn file âm thanh định dạng .mp3, .wav hoặc .m4a nhé!");
+      appToast("Vui lòng chọn file âm thanh định dạng .mp3, .wav hoặc .m4a nhé!", "warning");
       return;
     }
 
@@ -1101,18 +1127,21 @@ export default function ListeningShadowing({ onGoBack }: ListeningShadowingProps
     openScriptEditor(newEp);
   };
 
-  const handleDeleteEpisode = (e: React.MouseEvent, episodeId: string) => {
+  const handleDeleteEpisode = async (e: React.MouseEvent, episodeId: string) => {
     e.stopPropagation();
     playSound.click();
-    if (window.confirm("Bạn có chắc chắn muốn xóa bài học này?")) {
+    const confirmed = await appConfirm("Em có chắc chắn muốn xóa bài học này khỏi danh sách không?", {
+      title: "Xóa bài luyện nghe",
+      confirmText: "Xóa bài",
+      destructive: true,
+    });
+    if (confirmed) {
       const updated = episodesList.filter(ep => ep.id !== episodeId);
       setEpisodesList(updated);
-      try {
-        localStorage.setItem("custom_listening_episodes_v5", JSON.stringify(updated));
-      } catch (err) {}
       if (activeEpisode?.id === episodeId) {
         setActiveEpisode(updated[0] || null);
       }
+      appToast("Đã xóa bài học khỏi danh sách.", "info");
     }
   };
 
@@ -1161,11 +1190,11 @@ export default function ListeningShadowing({ onGoBack }: ListeningShadowingProps
         setEditorTab("lines");
         playSound.correct();
       } else {
-        alert("Không thể phân tích văn bản. Vui lòng kiểm tra lại đoạn kịch bản nhập vào.");
+        appToast("Không thể phân tích văn bản. Vui lòng kiểm tra lại đoạn kịch bản nhập vào.", "warning");
       }
     } catch (err) {
       console.error(err);
-      alert("Đã xảy ra lỗi khi AI phân tích kịch bản.");
+      appToast("Đã xảy ra lỗi khi AI phân tích kịch bản.", "error");
     } finally {
       setIsProcessingRawAi(false);
     }

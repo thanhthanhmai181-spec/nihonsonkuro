@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { UserProgress, Vocabulary } from "../types";
 import { playSound } from "../utils/audio";
 import { calculateDetailedUserStats } from "../utils/stats";
+import { appToast } from "./AppFeedback";
 import { Award, Flame, Star, BookOpen, User, Sparkles, Upload } from "lucide-react";
 import { motion } from "motion/react";
 
@@ -52,7 +53,7 @@ export default function Dashboard({ progress, vocabList, updateProgress, onNavig
     kanjiN4Learned: 0,
     kanjiN3Learned: 0,
     kanjiN2Learned: 0,
-    kanjiN5Total: 50,
+    kanjiN5Total: 103,
     kanjiN4Total: 203,
     kanjiN3Total: 334,
     kanjiN2Total: 656,
@@ -68,7 +69,7 @@ export default function Dashboard({ progress, vocabList, updateProgress, onNavig
     vocabN2Total: 2265,
   });
 
-  const calculateStats = () => {
+  const calculateStats = useCallback(() => {
     const detailed = calculateDetailedUserStats(progress, vocabList);
     setStats(prev => ({
       ...prev,
@@ -85,23 +86,48 @@ export default function Dashboard({ progress, vocabList, updateProgress, onNavig
       vocabN3Learned: detailed.vocabN3,
       vocabN2Learned: detailed.vocabN2
     }));
-  };
+  }, [progress, vocabList]);
 
   useEffect(() => {
     calculateStats();
 
-    const handleStorageChange = () => {
-      calculateStats();
+    const RELEVANT_KEYS = new Set([
+      "sonkuro_n5_grammar_progress_v1",
+      "sk_n4_mastered_ids",
+      "n3_grammar_progress",
+      "sk_n2_grammar_mastered_ids",
+      "kanji_n5_state",
+      "n4_known_kanji",
+      "kanji_n3_progress",
+      "kanji_n2_progress",
+      "n5_srs_v8",
+      "sk_vocab_n4_progress",
+      "sk_vocab_n3_progress",
+      "sk_vocab_n2_progress",
+      "hoc_cung_thay_son_progress",
+    ]);
+
+    const handleLocalStorageChange = (e: Event) => {
+      const key = (e as CustomEvent<{ key?: string }>)?.detail?.key;
+      if (!key || RELEVANT_KEYS.has(key)) {
+        calculateStats();
+      }
     };
 
-    window.addEventListener("local-storage-changed" as any, handleStorageChange);
-    window.addEventListener("storage", handleStorageChange);
+    const handleWindowStorage = (e: StorageEvent) => {
+      if (!e.key || RELEVANT_KEYS.has(e.key)) {
+        calculateStats();
+      }
+    };
+
+    window.addEventListener("local-storage-changed", handleLocalStorageChange);
+    window.addEventListener("storage", handleWindowStorage);
 
     return () => {
-      window.removeEventListener("local-storage-changed" as any, handleStorageChange);
-      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("local-storage-changed", handleLocalStorageChange);
+      window.removeEventListener("storage", handleWindowStorage);
     };
-  }, [progress, vocabList]);
+  }, [calculateStats]);
 
   useEffect(() => {
     // Pick a daily motivational quote
@@ -164,7 +190,7 @@ export default function Dashboard({ progress, vocabList, updateProgress, onNavig
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("Kích thước ảnh quá lớn! Em hãy chọn ảnh nhỏ hơn 5MB nhé.");
+      appToast("Kích thước ảnh quá lớn! Em hãy chọn ảnh nhỏ hơn 5MB nhé.", "warning");
       return;
     }
 
@@ -727,7 +753,7 @@ export default function Dashboard({ progress, vocabList, updateProgress, onNavig
           <div className="flex-1 text-center md:text-left space-y-3">
             <div className="inline-flex items-center gap-1.5 bg-rose-100/80 dark:bg-amber-950/50 text-rose-800 dark:text-amber-300 border border-rose-200/80 dark:border-amber-500/30 rounded-full text-[10px] font-bold tracking-widest px-3 py-1">
               <Sparkles className="w-3 h-3" />
-              <span>TỪ VỰNG & HỌC VỰNG HÔM NAY</span>
+              <span>TỪ VỰNG & ĐỘNG LỰC HÔM NAY</span>
             </div>
             
             <h2 className="text-xl sm:text-2xl font-black text-natural-deep font-sans tracking-tight">

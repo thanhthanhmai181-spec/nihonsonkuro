@@ -87,14 +87,14 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     { 
       id: 'g12', 
       question: '新しい<b>かぐ</b>を買いました。', 
-      options: ['道具', '家具', '家具', '道具'], 
+      options: ['家貝', '家具', '家真', '家県'], 
       correct: 1, 
       explanation: '家具 (かぐ): Đồ dùng gia đình, đồ nội thất.' 
     },
     { 
       id: 'g13', 
       question: '箱の<b>うちがわ</b>を見てください。', 
-      options: ['裏側', '裏側', '内側', '内側'], 
+      options: ['裏側', '内例', '内側', '裏例'], 
       correct: 2, 
       explanation: '内側 (うちがわ): Phía bên trong.' 
     },
@@ -214,7 +214,7 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
       question: 'このパソコンには何か<u>欠点</u>がありますか。', 
       options: ['よくないところ', 'いいところ', '好きなところ', '好きじゃないところ'], 
       correct: 0, 
-      explanation: '欠点 (けてん) đồng nghĩa với よくないところ: Điểm chưa tốt, khuyết điểm.' 
+      explanation: '欠点 (けってん) đồng nghĩa với よくないところ: Điểm chưa tốt, khuyết điểm.' 
     },
     { 
       id: 'g30', 
@@ -320,14 +320,14 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     },
     { 
       id: 'b5', 
-      question: '私たちの生活は、技術 of 進歩の( )とても便利になった。', 
+      question: '私たちの生活は、技術の進歩の( )とても便利になった。', 
       options: ['おかげで', 'ようで', 'ことで', 'ほかで'], 
       correct: 0, 
       explanation: 'おかげで: Nhờ có (kết quả tốt).' 
     },
     { 
       id: 'b6', 
-      question: '今度の雨で泊まるYホテルは駅前にあるので、夜遅く駅に( )、安心だ。', 
+      question: '今度の旅行で泊まるYホテルは駅前にあるので、夜遅く駅に( )、安心だ。', 
       options: ['着いたり', '着いたため', '着いたとしても', '着いたかどうか'], 
       correct: 2, 
       explanation: 'Vたとしても: Cho dù có V đi nữa thì (Cho dù có đến muộn thì vẫn an tâm).' 
@@ -363,13 +363,13 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     { 
       id: 'b11', 
       question: '(電話で)<br>森先生:「はい、北山日本語学校です。」<br>リー:「もしもし、中級クラスのリーですが、森先生は( )か」', 
-      options: ['ございます', 'いらっしゃいます', '拝見します', 'お目にかかりまし'], 
+      options: ['ございます', 'いらっしゃいます', '拝見します', 'お目にかかります'], 
       correct: 1, 
       explanation: 'いらっしゃいます: Tôn kính ngữ của います (Thầy Mori có ở đó không ạ?).' 
     },
     { 
       id: 'b12', 
-      question: 'A: 「子供が来週から水泳教室に通うんだけど、いろいろ心配んだよね。」<br>B:「始める前から心配 ( ) しかたないでしょう。大丈夫だよ」', 
+      question: 'A: 「子供が来週から水泳教室に通うんだけど、いろいろ心配なんだよね。」<br>B:「始める前から心配 ( ) しかたないでしょう。大丈夫だよ」', 
       options: ['よりしていれば', 'よりしていても', 'ばかりしていれば', 'ばかりしていても'], 
       correct: 3, 
       explanation: 'Vてばかりいてもしかたない: Dù có toàn làm V thì cũng chẳng giải quyết được gì. (Có toàn lo lắng cũng vô ích thôi).' 
@@ -386,9 +386,9 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     { 
       id: 'b14', 
       instruction: '問題2 次の文の★に入る最もよいものを、1・2・3・4から一つ選びなさい。', 
-      question: 'この喫茶店は ＿＿ ＿＿ ★ ＿＿ コーヒーおいしい。', 
-      options: ['などの', 'スパゲティ', '料理も', 'だけでなく'], 
-      correct: 0, 
+      question: 'この喫茶店は ＿＿ ＿＿ ★ ＿＿ コーヒーもおいしい。', 
+      options: ['などの', 'スパゲティ', '料理', 'だけでなく'], 
+      correct: 2, 
       explanation: 'Thứ tự đúng: スパゲティ(2) などの(1) 料理も(3) だけでなく(4). Vị trí ★ là số 3 (料理も).' 
     },
     { 
@@ -400,7 +400,7 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     },
     { 
       id: 'b16', 
-      question: '今度の日曜日に友人の結婚式がある。 ＿＿ ＿＿ ★ ＿＿ が。', 
+      question: '今度の日曜日に友人の結婚式がある。 ＿＿ ＿＿ ★ ＿＿ だ。', 
       options: ['の', 'いい', '晴れる', 'と'], 
       correct: 1, 
       explanation: 'Thứ tự đúng: 晴れる(3) と(4) いい(2) の(1) だが. Vị trí ★ là số 2 (いい).' 
@@ -457,9 +457,9 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     { 
       id: 'd23', 
       instruction: '問題4 つぎの(1)から(4)の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。', 
-      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">私のふるさとには、海がなかった。だから、ふるさとを出て、海があるこの町に引っ越してきたときの驚きは、今でも忘れられない。スーパーの魚売り場の広さと、そこに並んでいる魚の種類の多さが、比較にならなかったからだ。場所が違えば、そこに違った生活があるそれ以来、旅行で初めての上地を訪ねた時には、まずスーパーに人ることが癖になってしまった。いつも見ているのとは違う売り場の自分の日常生活との距離が感じられて、楽しくなるからだ。</div>', 
-      question: 'この文章を書いた人が、旅行先で、まずスーパーに人るのはなぜか。', 
-      options: ['懐かしいふるさとに戻ってきたような気持ちになるから。', '魚売り場の広さと、魚 of 種類の多さを見てみたいから。', 'ふだんよく利用しているスーパーと広さを比べたいから。', '売り場を見て、自分の日常生活との違いを感じたいから。'], 
+      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">私のふるさとには、海がなかった。だから、ふるさとを出て、海があるこの町に引っ越してきたときの驚きは、今でも忘れられない。スーパーの魚売り場の広さと、そこに並んでいる魚の種類の多さが、比較にならなかったからだ。場所が違えば、そこに違った生活があるそれ以来、旅行で初めての土地を訪ねた時には、まずスーパーに入ることが癖になってしまった。いつも見ているのとは違う売り場の自分の日常生活との距離が感じられて、楽しくなるからだ。</div>', 
+      question: 'この文章を書いた人が、旅行先で、まずスーパーに入るのはなぜか。', 
+      options: ['懐かしいふるさとに戻ってきたような気持ちになるから。', '魚売り場の広さと、魚の種類の多さを見てみたいから。', 'ふだんよく利用しているスーパーと広さを比べたいから。', '売り場を見て、自分の日常生活との違いを感じたいから。'], 
       correct: 3, 
       explanation: 'Câu chốt nằm ở cuối đoạn: Việc vào siêu thị ở một nơi mới giúp tác giả cảm nhận được khoảng cách/sự khác biệt so với cuộc sống thường nhật của mình, điều đó khiến tác giả thấy thú vị (自分の日常生活との距離が感じられて、楽しくなるからだ).' 
     },
@@ -474,7 +474,7 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     { 
       id: 'd25', 
       passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">町の掲示板に、このお知らせがはってある。<br><br>9時に集合してください<br>集合場所:第一公園<br>活動内容:町内のゴミ拾い<br>持ち物: 手袋(掃除用に必ず持ってきてください)<br>*ゴミ袋はこちらでも用意しますが、ご自宅にあれば、お持ちください。<br>参加方法:当日、直接集合場所に来てください。申し込みは不要です。<br>*大雨などで中止する場合の連絡を希望する方は、前日までに、メールでお申し込みください。<br>活動完了後、お茶、ジュースをお配りします。</div>', 
-      question: '「ゴミ拾い活動」に参加したい全員が、必ずしなければならなことは何か。', 
+      question: '「ゴミ拾い活動」に参加したい全員が、必ずしなければならないことは何か。', 
       options: ['12日までにメールで申し込み、13日の9時に手袋を持って第一公園に行く。', '12日までにメールで申し込み、13日の9時に手袋とゴミ袋を持って第一公園に行く。', '13日の9時に手袋を持って第一公園に行く。', '13日の9時に手袋とゴミ袋を持って第一公園に行く。'], 
       correct: 2, 
       explanation: 'Đăng ký qua email chỉ dành cho những ai muốn nhận thông báo khi trời mưa to. Túi đựng rác thì có cũng được không có cũng được. Chỉ có "Găng tay" (手袋) là thứ bắt buộc phải mang theo vào lúc 9h (必ず持ってきてください).' 
@@ -483,7 +483,7 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
       id: 'd26', 
       passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">営業部の皆様<br>お疲れ様です<br>皆さんもご存知のように、中村さんが来月でお辞めになります。そこで、中村さんに花束と記念品を差し上げたいと思いますが、いかがでしょうか。<br>中村さんのお好きなものなど、ご存知の方がいらっしゃったら、アドバイスをいただければうれしいです。<br>この案に賛成の方は、今週中にご返信ください。代金などについては、また後で連絡いたします。<br>よろしくお願いいたします。</div>', 
       question: 'この案とあるが、何か', 
-      options: ['中村さんのためにお別れ会をすること。', '中村さんにみんなでプレゼントをあげること。', '中村さんの好きな物をそれぞれが買って贈ること。', '中村さんにどんなフレゼントをもらいたいか聞くこと。'], 
+      options: ['中村さんのためにお別れ会をすること。', '中村さんにみんなでプレゼントをあげること。', '中村さんの好きな物をそれぞれが買って贈ること。', '中村さんにどんなプレゼントをもらいたいか聞くこと。'], 
       correct: 1, 
       explanation: 'Đề án (案) được nhắc tới ở đây là ý tưởng cả phòng cùng gom tiền "tặng hoa và quà kỷ niệm cho anh Nakamura" khi anh ấy sắp nghỉ việc.' 
     },
@@ -500,7 +500,7 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     },
     { 
       id: 'd28', 
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (1) để trả lời.</div>', 
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (1) để trả lời.</div>', 
       question: '② 理由がわかりましたとあるが、理由は何だったのか。', 
       options: ['スーパーがテレビで、その食べ物が健康にいいと宣伝したこと。', '店長が売り場にテレビを置いて、売れそうな食べ物を宣伝したこと。', 'その食べ物が、テレビでおいしいと紹介されてうわさになったこと。', 'テレビで、その食べ物が健康にいいと紹介されたこと。'], 
       correct: 3, 
@@ -508,15 +508,15 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     },
     { 
       id: 'd29', 
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (1) để trả lời.</div>', 
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (1) để trả lời.</div>', 
       question: '③ テレビの力は大きいのだなとあるが、この文章を書いた人は なぜそうおもったのか。', 
-      options: ['テレビ番組が、人々の行動に影響を与えていると知ったから。', '自分の疑問が、テレビ番組を見たことで解決できたと感じたから。', 'テレビが、スーパーで売れている食べ物をチェックしていると知ったから。', '自分が今まで、テレビに影響されているいろなものを買っていたと気づいたから。'], 
+      options: ['テレビ番組が、人々の行動に影響を与えていると知ったから。', '自分の疑問が、テレビ番組を見たことで解決できたと感じたから。', 'テレビが、スーパーで売れている食べ物をチェックしていると知ったから。', '自分が今まで、テレビに影響されていろいろなものを買っていたと気づいたから。'], 
       correct: 0, 
       explanation: 'Tác giả cảm thán sức mạnh của Tivi rất lớn vì chỉ một chương trình phát sóng mà có thể làm thay đổi hoàn toàn hành vi mua sắm của khách hàng cũng như cách chuẩn bị hàng của siêu thị (客の買うものが変わり、店で用意する商品も変わる).' 
     },
     { 
       id: 'd30', 
-      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">私はハンバーガーが好きで、よく近所の店にハンバーガーを買いに行きます。<br>注文をすると、いつも店員に「ご一緒ににポテトやお飲み物はいかがですか。」と聞かれますが、私は「けっこうです。」言わずに「断っています。」と言って断っています。<br><br>以前、こんな話を聞きました。あるハンバーガー屋で、「ご一緒にポテトはいかがですか」と聞く前に、必ず「ありがとうございます。」と店員に言わせるようにしました。すると、①その店では、何も言わずに「ご一緒にポテトはいかがですか。」と聞いたときより、ポテトを注文する客が増えたそうです。違いは、「ありがとうございます。」という言葉を言うか言わないかだけです。でも、「ありがとうございます。」と言われると、つい「それじゃ、お願いします。」と言ってしまう人が多いらしいです。本当は買うつもりがなくても、ちょっと気分がよくなって頼んでしまうのでしょう。私はこの話を聞いて、②「ありがとう」という言葉には、不思議な力があるなと思いました。</div>', 
+      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">私はハンバーガーが好きで、よく近所の店にハンバーガーを買いに行きます。<br>注文をすると、いつも店員に「ご一緒にポテトやお飲み物はいかがですか。」と聞かれますが、私は「けっこうです。」と言って断っています。<br><br>以前、こんな話を聞きました。あるハンバーガー屋で、「ご一緒にポテトはいかがですか」と聞く前に、必ず「ありがとうございます。」と店員に言わせるようにしました。すると、①その店では、何も言わずに「ご一緒にポテトはいかがですか。」と聞いたときより、ポテトを注文する客が増えたそうです。違いは、「ありがとうございます。」という言葉を言うか言わないかだけです。でも、「ありがとうございます。」と言われると、つい「それじゃ、お願いします。」と言ってしまう人が多いらしいです。本当は買うつもりがなくても、ちょっと気分がよくなって頼んでしまうのでしょう。私はこの話を聞いて、②「ありがとう」という言葉には、不思議な力があるなと思いました。</div>', 
       question: '「私」は、ハンバーガー屋に行ったとき、何を買うと言っているか。', 
       options: ['ハンバーガーだけ。', 'ハンバーガーとポテトだけ。', 'ポテトと飲み物だけ。', 'ハンバーガーとポテトと飲み物。'], 
       correct: 0, 
@@ -524,7 +524,7 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     },
     { 
       id: 'd31', 
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (2) để trả lời.</div>', 
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (2) để trả lời.</div>', 
       question: '① その店で店員は、どう言うようになったか。', 
       options: ['「ありがとうございます。」と言わずに「一緒にポテトはいかがですか。」と言う。', '「ありがとうございます。」と言った後で、「一緒にポテトはいかがですか。」と言う。', '「ご一緒にポテトはいかがですか」と言わずに「ありがとうございます。」と言う。', '「ご一緒にポテトはいかがですか」と言った後で「ありがとうございます。」と言う。'], 
       correct: 1, 
@@ -532,18 +532,18 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     },
     { 
       id: 'd32', 
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (2) để trả lời.</div>', 
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn (2) để trả lời.</div>', 
       question: '② 「ありがとう。」という言葉には、不思議な力があるなと思いましたとあるが、「私」はどうしてそう思ったのか。', 
       options: ['ハンバーガー屋に来る客が増えたと聞いたから。', 'ハンバーガーだけを注文する客が増えたと聞いたから。', 'ハンバーガーとポテトが好きな客が増えたと聞いたから。', 'ハンバーガーと一緒にポテトを頼む客が増えたと聞いたから。'], 
       correct: 3, 
-      explanation: 'Tác giả thấy câu "Cảm ơn" có sức mạnh kỳ diệu là bởi vì: Chỉ nhờ nói thêm mỗi câu Cảm ơn mà số lượng khách hàng đặt mua thêm khoai tây cùng Hamburger đã tăng lên đáng kể (ボテトを注文する客が増えた).' 
+      explanation: 'Tác giả thấy câu "Cảm ơn" có sức mạnh kỳ diệu là bởi vì: Chỉ nhờ nói thêm mỗi câu Cảm ơn mà số lượng khách hàng đặt mua thêm khoai tây cùng Hamburger đã tăng lên đáng kể (ポテトを注文する客が増えた).' 
     },
 
     // 問題6
     { 
       id: 'd33', 
       instruction: '問題6 つぎの文章を読んで、質問に答えなさい。', 
-      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">料理のおいしいは包丁がよく切れるか、切れないかで大きく変わる。<br>私は日本料理の料理人をしているg、私の包丁はS市で作られたものだ。S市の包丁は職人、つまり高い技術を持っている人たちが、一本ずつ丁寧に作っているので、値段は高いが、工場で大量に生産された包丁とは全く違うのだ。<br><br>S市は昔から、包丁作りで有名な町だ。料理人が使うプロ用の包丁の90%以上を生産していて、最近では海外への輸出も増えてきた。ただ、最近読んだ新聞の記事によると、S市の包丁生産には大きな問題があるらしい。職人が年を取って辞めていく一方で、職人になりたいと考える若い人が見つからず、職人の数が減っているのだ。<br><br>この問題を解決するために、S市の包丁産業団体が、市と協力して、数年前に一度、あるコースを開いた。あるコースでは、全国から職人になりたい若い人を募集して、一年かけて包丁作りの基的な術を教えた。10~30代の男女13人が参加し、最終的に8人が市内の五つの包丁作りの会社に就職した。その中の一人は、記事の中のインタビューで「いっか自分の作った包丁を、一流の料理人に使ってもらいたい。」と話していた。<br><br>この若い職人たちにも頑張ってもらって、ずっと続いてきたS市の素晴らしい包丁作りの技術を守っていってほしい。私は、次に買う包丁もS市の包丁を選ぶつもりである。</div>', 
+      passage: '<div class="bg-gray-50 border p-4 rounded text-gray-800 leading-relaxed mb-4">料理のおいしさは包丁がよく切れるか、切れないかで大きく変わる。<br>私は日本料理の料理人をしているが、私の包丁はS市で作られたものだ。S市の包丁は職人、つまり高い技術を持っている人たちが、一本ずつ丁寧に作っているので、値段は高いが、工場で大量に生産された包丁とは全く違うのだ。<br><br>S市は昔から、包丁作りで有名な町だ。料理人が使うプロ用の包丁の90%以上を生産していて、最近では海外への輸出も増えてきた。ただ、最近読んだ新聞の記事によると、S市の包丁生産には大きな問題があるらしい。職人が年を取って辞めていく一方で、職人になりたいと考える若い人が見つからず、職人の数が減っているのだ。<br><br>この問題を解決するために、S市の包丁産業団体が、市と協力して、数年前に一度、あるコースを開いた。あるコースでは、全国から職人になりたい若い人を募集して、一年かけて包丁作りの基本的な技術を教えた。10~30代の男女13人が参加し、最終的に8人が市内の五つの包丁作りの会社に就職した。その中の一人は、記事の中のインタビューで「いつか自分の作った包丁を、一流の料理人に使ってもらいたい。」と話していた。<br><br>この若い職人たちにも頑張ってもらって、ずっと続いてきたS市の素晴らしい包丁作りの技術を守っていってほしい。私は、次に買う包丁もS市の包丁を選ぶつもりである。</div>', 
       question: '「私」がS市の包丁を使うのはなぜか。', 
       options: ['料理がおいしく作れるのに、値段が安いから。', '職人が丁寧に作ったもので、よく切れるから。', '大量に生産されたもので、売っている店が多いから。', '多くの料理人が使っているものを、自分も使いたいから。'], 
       correct: 1, 
@@ -551,15 +551,15 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     },
     { 
       id: 'd34', 
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Dao thành phố S" để trả lời.</div>', 
-      question: 'S市の包丁産業について説明で、合っているもはどれか。', 
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Dao thành phố S" để trả lời.</div>', 
+      question: 'S市の包丁産業についての説明で、合っているものはどれか。', 
       options: ['包丁を作る職人の数が減っている。', '包丁を作る職人の技術が下がっている。', '包丁が工場で大量に生産できるようになった。', '包丁が昔と比べて売れなくなった。'], 
       correct: 0, 
       explanation: 'Bài báo chỉ ra vấn đề lớn nhất của ngành sản xuất dao ở thành phố S là: Người già nghỉ hưu trong khi người trẻ không muốn làm, dẫn đến số lượng thợ thủ công sụt giảm nghiêm trọng (職人の数が減っているのだ).' 
     },
     { 
       id: 'd35', 
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Dao thành phố S" để trả lời.</div>', 
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Dao thành phố S" để trả lời.</div>', 
       question: 'あるコースの目的は何か。', 
       options: ['包丁産業団体にS市の包丁の良さを知ってもらい、もっと海外で売ってもらうこと。', '若い料理人にS市の包丁の素晴らしさを知ってもらい、もっと買ってもらうこと。', '年を取った職人に包丁作りの指導方法を学んでもらい、若い職人を育ててもらうこと。', '若い人に包丁の作り方を学んでもらい、S市で包丁職人になってもらうこと。'], 
       correct: 3, 
@@ -567,7 +567,7 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     },
     { 
       id: 'd36', 
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Dao thành phố S" để trả lời.</div>', 
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại đoạn văn về "Dao thành phố S" để trả lời.</div>', 
       question: '最後のS市の包丁産業について、「私」はどう思っているか。', 
       options: ['一流の料理人のための包丁だけを作るようにしてほしい。', '包丁を工場で大量に生産する方法に変えたほうがいい。', 'これまでと変わらないやり方で包丁を作っていってほしい。', 'これまでと違う新しい技術で包丁を作ったほうがいい。'], 
       correct: 2, 
@@ -586,7 +586,7 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     },
     { 
       id: 'd38', 
-      passage: '<div class="bg-gray-100 p-3 rounded mb-4 italic text-sm">Xem lại tờ rơi hướng dẫn ở câu trước để trả lời.</div>', 
+      passage: '<div class="bg-gray-100 text-gray-800 p-3 rounded mb-4 italic text-sm">Xem lại tờ rơi hướng dẫn ở câu trước để trả lời.</div>', 
       question: '会社員のディヤナさんは寺西市に住んでいる。1回コースの冬のプログラム「雪の世界」に申し込もうと思っているが、参加費はいつまでに振り込まなければならないか。', 
       options: ['4月19日', '12月2日の1週間前', '1月11日の1週間前', '1月11日'], 
       correct: 2, 
@@ -618,7 +618,7 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
       question: '3番. 男の人は、まず何をしますか?', 
       options: ['工場見学の計画を立てる', 'タクシーを予約する', 'メールで連絡する', '食事をする場所を決める'], 
       correct: 2, 
-      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">会社で、女の人と男の人が話しています。男の人は、まず何をしますか?<br>女:佐藤さん、来月海外からお客様がいらっしゃって、会議をすること nobility ったんだけど、滞在中 佐藤さんに通訳をお願いできますか?<br>男:はい。<br>女:秘書課が工場見学 of 計画を立てて、移動の時のタクシーの予約もやってくれるんで、佐藤さんには お客様と行動を共にしてほしいんです。<br>男: わかりました。<br>女:会議の後、食事をする予定なんですけど、メールでどんな食べ物が好きか聞いてもらえますか? それがわかれば、食事をする場所を決められるから。これ、お客様の名刺。<br>男:はい、わかりました。<br>男の人は、まず何をしますか?</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p>Kế hoạch tham quan và đặt taxi do bộ phận thư ký làm. Nữ nhân viên nhờ nam nhân viên <b>gửi email hỏi khách xem họ thích ăn gì (メールでどんな食べ物が好きか聞いてもらえますか)</b> để sau đó mới chọn địa điểm ăn uống. => Đáp án 3.</p></div>' 
+      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">会社で、女の人と男の人が話しています。男の人は、まず何をしますか?<br>女:佐藤さん、来月海外からお客様がいらっしゃって、会議をすることになったんだけど、滞在中 佐藤さんに通訳をお願いできますか?<br>男:はい。<br>女:秘書課が工場見学の計画を立てて、移動の時のタクシーの予約もやってくれるんで、佐藤さんには お客様と行動を共にしてほしいんです。<br>男: わかりました。<br>女:会議の後、食事をする予定なんですけど、メールでどんな食べ物が好きか聞いてもらえますか? それがわかれば、食事をする場所を決められるから。これ、お客様の名刺。<br>男:はい、わかりました。<br>男の人は、まず何をしますか?</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p>Kế hoạch tham quan và đặt taxi do bộ phận thư ký làm. Nữ nhân viên nhờ nam nhân viên <b>gửi email hỏi khách xem họ thích ăn gì (メールでどんな食べ物が好きか聞いてもらえますか)</b> để sau đó mới chọn địa điểm ăn uống. => Đáp án 3.</p></div>' 
     },
     { 
       id: 'c4', 
@@ -661,16 +661,16 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
     { 
       id: 'c9', 
       question: '3番. 女の人は、何を確認するために電話をしましたか?', 
-      options: ['Tシャツのえ', 'Tシャツのサイズ', 'Tシャツの数', 'Tシャツのヒビく日'], 
+      options: ['Tシャツのえ', 'Tシャツのサイズ', 'Tシャツの数', 'Tシャツのとどく日'], 
       correct: 0, 
-      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">電話で、店の人と女の人が話しています。女の人は、何を確認するために電話をしましたか?<br>(電話の呼び出し音)<br>男:はい、スピードプリントです。<br>女:あの、昨日 インターネットでTシャツのプリントを注文したんですが、確認したいことがあるんです。<br>男:はい。では、注文番号をお願いします。<br>女: 0364です。<br>男: 0364......馬が走っているデザインのものですね?<br>女:はい。メールで送られてきた完成イメージの写真を見たんですが、思ったより馬が暗く見えて......<br>男:ああ、それはイメージでして、パソコンで見ると多少暗く見えるんですが、実際Tシャツに印刷するともっと明るい感じになります。<br>女: そうですか。それなら結構です。わかりました。<br>男:あの、サイズの確認ですが、すべてMサイズでよろしいですね?<br>女:はい。<br>男:数は28枚でよろしいですか? 実 là 今月、30枚以上注文されると 10%割引になるんですよ。<br>女:じゃあ、30枚に変えます。<br>女の人は、何を確認するために電話をしましたか?</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p>Lý do nữ khách hàng gọi điện lúc đầu là để xác nhận về <b>hình ảnh thiết kế con ngựa trông hơi tối (思ったより馬が暗く見えて)</b>, tức là hình vẽ trên áo (Tシャツのえ). Các việc như xác nhận size, số lượng là do người bán gợi ý sau đó. => Đáp án 1.</p></div>' 
+      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">電話で、店の人と女の人が話しています。女の人は、何を確認するために電話をしましたか?<br>(電話の呼び出し音)<br>男:はい、スピードプリントです。<br>女:あの、昨日 インターネットでTシャツのプリントを注文したんですが、確認したいことがあるんです。<br>男:はい。では、注文番号をお願いします。<br>女: 0364です。<br>男: 0364......馬が走っているデザインのものですね?<br>女:はい。メールで送られてきた完成イメージの写真を見たんですが、思ったより馬が暗く見えて......<br>男:ああ、それはイメージでして、パソコンで見ると多少暗く見えるんですが、実際Tシャツに印刷するともっと明るい感じになります。<br>女: そうですか。それなら結構です。わかりました。<br>男:あの、サイズの確認ですが、すべてMサイズでよろしいですね?<br>女:はい。<br>男:数は28枚でよろしいですか? 実は今月、30枚以上注文されると 10%割引になるんですよ。<br>女:じゃあ、30枚に変えます。<br>女の人は、何を確認するために電話をしましたか?</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p>Lý do nữ khách hàng gọi điện lúc đầu là để xác nhận về <b>hình ảnh thiết kế con ngựa trông hơi tối (思ったより馬が暗く見えて)</b>, tức là hình vẽ trên áo (Tシャツのえ). Các việc như xác nhận size, số lượng là do người bán gợi ý sau đó. => Đáp án 1.</p></div>' 
     },
     { 
       id: 'c10', 
       question: '4番. 男の人は、どうして会社を辞めて農業の仕事を始めましたか?', 
       options: ['農業がせんもんだったから', '親を手伝いたかったから', 'じっかの野菜で商品を作りたかったから', 'お金をたくさん稼ぎたかったから'], 
       correct: 2, 
-      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">ラジオで、男の人が話しています。男の人は、どうして会社を辞めて農業の仕事を始めましたか?<br>男: うちの両親は農業をしていましたが、私は大学を卒業して、調味料を作る会社に就職しました。会社員の時、毎日 busy だったんですが、週末には時々両親の畑の仕事を手伝っていました。そうしたら、うちで作った野菜を使った商品を思いつき、いろいろ rập khuôn rập khuôn して作ってみたくなりました。経済的には苦しい時もありましたが、会社を辞めてもう20年です。<br>男の人は、どうして会社を辞めて農業の仕事を始めましたか?</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p>Lý do nghỉ việc công ty là vì <b>nghĩ ra sản phẩm làm từ rau củ nhà trồng và muốn tự mình thử làm nó (うちで作った野菜を使った商品を思いつき、いろいろ作ってみたくなりました)</b>. => Đáp án 3.</p></div>' 
+      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">ラジオで、男の人が話しています。男の人は、どうして会社を辞めて農業の仕事を始めましたか?<br>男: うちの両親は農業をしていましたが、私は大学を卒業して、調味料を作る会社に就職しました。会社員の時、毎日忙しかったんですが、週末には時々両親の畑の仕事を手伝っていました。そうしたら、うちで作った野菜を使った商品を思いつき、いろいろ工夫して作ってみたくなりました。経済的には苦しい時もありましたが、会社を辞めてもう20年です。<br>男の人は、どうして会社を辞めて農業の仕事を始めましたか?</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p>Lý do nghỉ việc công ty là vì <b>nghĩ ra sản phẩm làm từ rau củ nhà trồng và muốn tự mình thử làm nó (うちで作った野菜を使った商品を思いつき、いろいろ作ってみたくなりました)</b>. => Đáp án 3.</p></div>' 
     },
     { 
       id: 'c11', 
@@ -708,7 +708,7 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
       question: '3番. 社長は、自分の会社の何について話していますか?', 
       options: ['1', '2', '3', '4'], 
       correct: 3, 
-      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">テレビで、会社の社長が話しています。<br>女:うちは鉄道会社ですが、田舎の鉄道会社ですから、実は利用されるお客様があまり多くないんです。そこで、10年前にホテルやレストランの経営を始めました。その結果、鉄道以外の収入が6割を超えるくらいまでにになりましてね。もちろん、鉄道を利用されるお客様も増やすために、一度は乗ってみたくなるような観光列車を作ることにも努力してきました。これも確実に効果が現れています。<br>社長は、自分の会社の何について話していますか?</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p><b>Đáp án 4 (収入が増えた理由)</b><br>Giám đốc kể về việc công ty đường sắt vắng khách nên chuyển sang kinh doanh khách sạn, nhà hàng, đồng thời làm tàu du lịch... Những nỗ lực đó đã giúp doanh thu công ty tăng trưởng mạnh mẽ. Tức là nói về <b>Lý do doanh thu tăng (収入が増えた理由)</b>.</p></div>' 
+      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">テレビで、会社の社長が話しています。<br>女:うちは鉄道会社ですが、田舎の鉄道会社ですから、実は利用されるお客様があまり多くないんです。そこで、10年前にホテルやレストランの経営を始めました。その結果、鉄道以外の収入が6割を超えるくらいまでになりましてね。もちろん、鉄道を利用されるお客様も増やすために、一度は乗ってみたくなるような観光列車を作ることにも努力してきました。これも確実に効果が現れています。<br>社長は、自分の会社の何について話していますか?</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p><b>Đáp án 4 (収入が増えた理由)</b><br>Giám đốc kể về việc công ty đường sắt vắng khách nên chuyển sang kinh doanh khách sạn, nhà hàng, đồng thời làm tàu du lịch... Những nỗ lực đó đã giúp doanh thu công ty tăng trưởng mạnh mẽ. Tức là nói về <b>Lý do doanh thu tăng (収入が増えた理由)</b>.</p></div>' 
     },
 
     // 問題4 (Hình ảnh - Chỉ hiển thị số)
@@ -802,7 +802,7 @@ export const EXAM_DATA_N3_2019_07: N3ExamData = {
       question: '8番. サッカー部の森君、マラソン選手としても期待されてるらしいよ。', 
       options: ['1', '2', '3'], 
       correct: 0, 
-      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">女:サッカー部の森君、マラソン選手としても期待されてるらしいよ。<br>1. そうなんだ。マラソンもできるんだね。<br>2. マラソンはあまり得意じゃないんだね。<br>3. 森君でも苦手なことはあるんだね。</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p><b>Đáp án 1 (そうなんだ。マラソン भी can do, right?)</b><br>Kể chuyện: Nghe nói cậu Mori ở CLB bóng đá cũng đang được kỳ vọng dưới tư cách vận động viên Marathon đấy. Khen ngợi: Vậy à, cậu ấy chạy marathon cũng giỏi nữa nhỉ.</p></div>' 
+      explanation: '<div class="bg-blue-50 border border-blue-100 rounded-lg p-3 text-sm text-gray-800 mb-2"><p class="font-bold text-blue-700 mb-1"><i class="fa-solid fa-file-audio mr-1"></i> Script (Nội dung nghe):</p><p class="mb-3 leading-relaxed">女:サッカー部の森君、マラソン選手としても期待されてるらしいよ。<br>1. そうなんだ。マラソンもできるんだね。<br>2. マラソンはあまり得意じゃないんだね。<br>3. 森君でも苦手なことはあるんだね。</p><p class="font-bold text-green-700 mb-1"><i class="fa-solid fa-language mr-1"></i> Giải thích tiếng Việt:</p><p><b>Đáp án 1 (そうなんだ。マラソンもできるんだね。)</b><br>Kể chuyện: Nghe nói cậu Mori ở CLB bóng đá cũng đang được kỳ vọng dưới tư cách vận động viên Marathon đấy. Khen ngợi: Vậy à, cậu ấy chạy marathon cũng giỏi nữa nhỉ.</p></div>' 
     },
     { 
       id: 'c28', 

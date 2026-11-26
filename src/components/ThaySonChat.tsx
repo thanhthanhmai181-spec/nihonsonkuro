@@ -5,6 +5,7 @@ import { Send, Sparkles, MessageCircle, Volume2, RotateCcw, AlertTriangle, User,
 import { motion, AnimatePresence } from "motion/react";
 import GeminiKeyModal from "./GeminiKeyModal";
 import { getGeminiHeaders, getCustomGeminiKey } from "../utils/geminiKey";
+import { appConfirm, appToast } from "./AppFeedback";
 
 interface ThaySonChatProps {
   progress: UserProgress;
@@ -127,7 +128,7 @@ Em muốn hỏi Thầy điều gì nào? Gõ câu hỏi của em hoặc chọn m
     playSound.click();
     
     if (!("speechSynthesis" in window)) {
-      alert("Trình duyệt không hỗ trợ đọc tiếng!");
+      appToast("Trình duyệt không hỗ trợ đọc tiếng!", "warning");
       return;
     }
     
@@ -144,9 +145,13 @@ Em muốn hỏi Thầy điều gì nào? Gõ câu hỏi của em hoặc chọn m
     window.speechSynthesis.speak(utterance);
   };
 
-  const handleClearChat = () => {
+  const handleClearChat = async () => {
     playSound.click();
-    if (window.confirm("Em có muốn làm mới cuộc trò chuyện với Thầy Sơn không?")) {
+    const confirmed = await appConfirm("Em có muốn làm mới cuộc trò chuyện với Thầy Sơn không?", {
+      title: "Làm mới trò chuyện",
+      confirmText: "Làm mới",
+    });
+    if (confirmed) {
       setMessages([
         {
           id: `welcome_${Date.now()}`,
@@ -155,6 +160,7 @@ Em muốn hỏi Thầy điều gì nào? Gõ câu hỏi của em hoặc chọn m
           timestamp: new Date()
         }
       ]);
+      appToast("Đã làm mới cuộc trò chuyện.", "info");
     }
   };
 

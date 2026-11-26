@@ -3,6 +3,7 @@ import path from "path";
 import fs from "fs";
 import crypto from "crypto";
 import https from "https";
+import zlib from "zlib";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type, Modality } from "@google/genai";
 import dotenv from "dotenv";
@@ -13,7 +14,7 @@ dotenv.config();
 const app = express();
 const PORT = 3000;
 
-// Helper for fetching high-quality Google Japanese Audio MP3
+// Helper for fetching high-quality Google Japanese Audio MP3 with timeout guard
 function fetchGoogleJapaneseAudio(text: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const encoded = encodeURIComponent(text);
@@ -21,16 +22,22 @@ function fetchGoogleJapaneseAudio(text: string): Promise<Buffer> {
     const options = {
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-      }
+      },
+      timeout: 10000
     };
-    https.get(url, options, (res) => {
+    const req = https.get(url, options, (res) => {
       if (res.statusCode !== 200) {
+        res.resume();
         return reject(new Error(`Google TTS status code: ${res.statusCode}`));
       }
       const chunks: Buffer[] = [];
       res.on("data", chunk => chunks.push(chunk));
       res.on("end", () => resolve(Buffer.concat(chunks)));
-    }).on("error", reject);
+    });
+    req.on("timeout", () => {
+      req.destroy(new Error("Google TTS request timeout"));
+    });
+    req.on("error", reject);
   });
 }
 
@@ -40,8 +47,19 @@ if (!fs.existsSync(ttsCacheDir)) {
   fs.mkdirSync(ttsCacheDir, { recursive: true });
 }
 
-// In-memory cache map for fast access
+// Bounded in-memory LRU cache map for fast access without unbounded RAM growth
+const MAX_TTS_MEMORY_CACHE = 120;
 const ttsAudioCache = new Map<string, { audioBase64: string; mimeType: string; voiceUsed: string }>();
+
+function setTtsMemoryCache(key: string, value: { audioBase64: string; mimeType: string; voiceUsed: string }) {
+  if (ttsAudioCache.has(key)) {
+    ttsAudioCache.delete(key);
+  } else if (ttsAudioCache.size >= MAX_TTS_MEMORY_CACHE) {
+    const oldestKey = ttsAudioCache.keys().next().value;
+    if (oldestKey !== undefined) ttsAudioCache.delete(oldestKey);
+  }
+  ttsAudioCache.set(key, value);
+}
 
 // Helper function to attach a 44-byte WAV header to 16-bit PCM buffer (24kHz mono)
 function addWavHeader(pcmBuffer: Buffer, sampleRate = 24000, numChannels = 1, bitsPerSample = 16): Buffer {
@@ -76,7 +94,30 @@ app.use(
   })
 );
 
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
+
+// Lightweight Gzip compression for JSON & text payloads in production/API responses
+app.use((req, res, next) => {
+  const acceptEncoding = String(req.headers["accept-encoding"] || "");
+  if (!acceptEncoding.includes("gzip") || req.path.startsWith("/__/auth")) {
+    return next();
+  }
+  const origJson = res.json.bind(res);
+  res.json = (body: any) => {
+    try {
+      const jsonStr = JSON.stringify(body);
+      if (jsonStr.length > 1024) {
+        const gzipped = zlib.gzipSync(jsonStr);
+        res.setHeader("Content-Encoding", "gzip");
+        res.setHeader("Vary", "Accept-Encoding");
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        return res.send(gzipped);
+      }
+    } catch {}
+    return origJson(body);
+  };
+  next();
+});
 
 // Helper to format Gemini API errors into friendly Vietnamese messages
 function formatGeminiErrorMessage(error: any): string {
@@ -661,7 +702,9 @@ app.post("/api/gemini/tts", async (req, res) => {
     // Check server memory cache or persistent disk cache first
     const cacheKey = `${cleanText}_${selectedVoice}`;
     if (ttsAudioCache.has(cacheKey)) {
-      return res.json(ttsAudioCache.get(cacheKey)!);
+      const hit = ttsAudioCache.get(cacheKey)!;
+      setTtsMemoryCache(cacheKey, hit);
+      return res.json(hit);
     }
 
     const hashBase = crypto.createHash("md5").update(cacheKey).digest("hex");
@@ -672,7 +715,7 @@ app.post("/api/gemini/tts", async (req, res) => {
       const wavBuffer = fs.readFileSync(diskPathWav);
       const audioBase64 = wavBuffer.toString("base64");
       const result = { audioBase64, mimeType: "audio/wav", voiceUsed: selectedVoice };
-      ttsAudioCache.set(cacheKey, result);
+      setTtsMemoryCache(cacheKey, result);
       return res.json(result);
     }
 
@@ -680,7 +723,7 @@ app.post("/api/gemini/tts", async (req, res) => {
       const mp3Buffer = fs.readFileSync(diskPathMp3);
       const audioBase64 = mp3Buffer.toString("base64");
       const result = { audioBase64, mimeType: "audio/mpeg", voiceUsed: "Google Native Japanese Voice" };
-      ttsAudioCache.set(cacheKey, result);
+      setTtsMemoryCache(cacheKey, result);
       return res.json(result);
     }
 
@@ -732,7 +775,7 @@ app.post("/api/gemini/tts", async (req, res) => {
 
       const audioBase64 = wavBuffer.toString("base64");
       const result = { audioBase64, mimeType: "audio/wav", voiceUsed: selectedVoice };
-      ttsAudioCache.set(cacheKey, result);
+      setTtsMemoryCache(cacheKey, result);
 
       return res.json(result);
     }
@@ -754,7 +797,7 @@ app.post("/api/gemini/tts", async (req, res) => {
       }
 
       const result = { audioBase64, mimeType, voiceUsed: "Google Native Japanese Voice" };
-      ttsAudioCache.set(cacheKey, result);
+      setTtsMemoryCache(cacheKey, result);
 
       return res.json(result);
     } catch (fallbackErr) {
@@ -779,8 +822,20 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        maxAge: "7d",
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith("index.html")) {
+            res.setHeader("Cache-Control", "no-cache");
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader("Cache-Control", "public, max-age=604800, immutable");
+          }
+        },
+      })
+    );
     app.get("*", (req, res) => {
+      res.setHeader("Cache-Control", "no-cache");
       res.sendFile(path.join(distPath, "index.html"));
     });
   }

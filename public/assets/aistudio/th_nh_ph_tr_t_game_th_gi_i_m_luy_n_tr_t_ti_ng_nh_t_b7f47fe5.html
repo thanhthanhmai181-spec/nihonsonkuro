@@ -1,0 +1,2845 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Thành Phố Trợ Từ (助詞シティ) - Open World Japanese Particle Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0f172a;
+            font-family: 'Be Vietnam Pro', 'Noto Sans JP', sans-serif;
+        }
+        .jp-font {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        #gameCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        /* Glassmorphism HUD */
+        .hud-glass {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+        }
+        .particle-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 #1e293b;
+        }
+        .particle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #1e293b;
+        }
+        .particle-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #1e293b;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.6); }
+            50% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+        }
+        .quest-pulse {
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes shakeScreen {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-14px, -10px) rotate(-1.5deg); }
+            20% { transform: translate(14px, 8px) rotate(1.5deg); }
+            30% { transform: translate(-12px, 10px) rotate(-1deg); }
+            40% { transform: translate(12px, -8px) rotate(1deg); }
+            50% { transform: translate(-8px, 6px) rotate(-0.5deg); }
+            60% { transform: translate(8px, -6px) rotate(0.5deg); }
+            70% { transform: translate(-5px, 4px) rotate(0deg); }
+        }
+        .screen-shake {
+            animation: shakeScreen 0.65s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* Responsive Optimization for Mobile Landscape (Short Screens) */
+        @media (max-height: 520px) {
+            .landscape-compact-hud {
+                padding: 0.35rem 0.6rem !important;
+            }
+            .landscape-hide {
+                display: none !important;
+            }
+            .landscape-modal {
+                padding: 0.75rem !important;
+                max-height: 95vh !important;
+            }
+            .landscape-btn-p {
+                padding-top: 0.35rem !important;
+                padding-bottom: 0.35rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-white relative">
+
+    <!-- MAIN OPEN WORLD CANVAS -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- LIGHTNING / EXPLOSION FLASH OVERLAY -->
+    <div id="explosionFlash" class="fixed inset-0 bg-red-600 pointer-events-none opacity-0 transition-opacity duration-300 z-30"></div>
+
+    <!-- TOP HUD: COMPACT MULTI-DEVICE BAR -->
+    <div class="fixed top-2 left-2 right-2 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none z-20">
+        
+        <!-- Left Stats Card -->
+        <div class="hud-glass landscape-compact-hud rounded-2xl px-3 py-2 flex items-center gap-2.5 pointer-events-auto">
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-xl sm:text-2xl shadow-inner border border-white/20 shrink-0" id="avatarIcon">
+                🧑‍🎓
+            </div>
+            <div>
+                <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold text-xs sm:text-sm tracking-wide text-amber-300">助詞シティ</span>
+                    <button onclick="toggleVehicleQuick()" id="vehicleBadge" title="Lên/Xuống Siêu Xe" class="text-[10px] sm:text-[11px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2 py-0.5 rounded-full font-semibold transition cursor-pointer">🚶 Đi bộ</button>
+                </div>
+                <div class="flex items-center gap-2.5 mt-0.5 text-[11px] sm:text-xs font-bold">
+                    <span class="text-emerald-400">💴 <span id="statYen">15,000</span>¥</span>
+                    <span class="text-sky-400">✅ <span id="statCompleted">0</span>/<span id="statTotalQuests">128</span></span>
+                    <span class="text-orange-400">🔥 <span id="statStreak">0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Active Mission Banner -->
+        <div class="hud-glass landscape-compact-hud rounded-2xl px-3 py-1.5 flex-1 min-w-[220px] max-w-xl mx-auto pointer-events-auto border-l-4 border-l-amber-400 shadow-lg">
+            <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+                    <span id="hudQuestTarget" class="text-[11px] font-extrabold text-amber-300 truncate">📍 Đích: Nhà hàng Sakura</span>
+                    <span id="hudQuestDistance" class="font-mono text-[11px] text-sky-300 font-bold shrink-0">(120m)</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="skipCurrentQuest()" title="Đổi nhiệm vụ khác" class="text-[10px] sm:text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded-lg border border-slate-600 transition">
+                        🔄 Đổi
+                    </button>
+                    <button onclick="teleportToQuestTarget()" title="Dịch chuyển nhanh tới địa điểm nhiệm vụ" class="text-[10px] sm:text-[11px] bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 px-2 py-0.5 rounded-lg border border-amber-400/40 transition font-semibold">
+                        ⚡ Tới ngay
+                    </button>
+                </div>
+            </div>
+            <div id="hudQuestTitle" class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">
+                Hãy đi tới Nhà hàng (レストラン) để ăn cơm trưa!
+            </div>
+        </div>
+
+        <!-- Right Quick Action & Environment Controls -->
+        <div class="hud-glass landscape-compact-hud rounded-2xl p-1.5 flex items-center gap-1 pointer-events-auto">
+            <button onclick="cycleZoomPreset()" id="btnZoomPreset" title="Đổi độ rộng góc nhìn Camera (Hoặc lăn chuột)" class="bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 text-xs font-extrabold px-2.5 py-1.5 rounded-xl border border-amber-400/50 transition flex items-center gap-1 shadow">
+                🔍 <span id="labelZoomPreset">Toàn cảnh</span>
+            </button>
+            <button onclick="cycleTimeOfDay()" id="btnTimeOfDay" title="Đổi Ngày / Hoàng hôn / Đêm" class="bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold px-2 py-1.5 rounded-xl border border-slate-600 transition flex items-center gap-1">
+                🌅 <span id="labelTimeOfDay" class="hidden 2xl:inline">Tự động</span>
+            </button>
+            <button onclick="cycleWeather()" id="btnWeather" title="Đổi thời tiết" class="bg-slate-800 hover:bg-slate-700 text-pink-300 text-xs font-bold px-2 py-1.5 rounded-xl border border-slate-600 transition flex items-center gap-1">
+                🌸 <span id="labelWeather" class="hidden 2xl:inline">Hoa anh đào</span>
+            </button>
+            <select id="filterModeSelect" onchange="changeFilterMode(this.value)" class="bg-slate-800 text-[11px] sm:text-xs font-bold text-amber-300 rounded-xl px-2 py-1.5 border border-slate-600 focus:outline-none max-w-[115px] sm:max-w-none">
+                <option value="ALL">🎯 9 Trợ từ</option>
+                <option value="NI_DE">⚡ に vs で</option>
+                <option value="WA_GA">⚡ は vs が</option>
+                <option value="NI_HE_WO">⚡ に/へ/を</option>
+                <option value="KARA_MADE_TO">⚡ から/まで/と</option>
+            </select>
+            <button onclick="toggleModal('guideModal', true)" title="Sổ tay trợ từ" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 shadow">
+                📘 <span class="hidden lg:inline">Sổ tay</span>
+            </button>
+            <button onclick="toggleModal('questListModal', true)" title="Danh sách 128 Nhiệm vụ" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 shadow">
+                📋 <span class="hidden lg:inline">128 NV</span>
+            </button>
+            <button onclick="toggleModal('fullMapModal', true)" title="Bản đồ lớn" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 shadow">
+                🗺️ <span class="hidden xl:inline">Bản đồ</span>
+            </button>
+            <button onclick="toggleFullScreen()" title="Toàn màn hình" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-600 transition">
+                ⛶
+            </button>
+        </div>
+    </div>
+
+    <!-- BOTTOM-RIGHT: COMPACT MINIMAP & ERGONOMIC ACTION BUTTON -->
+    <div class="fixed bottom-3 right-3 z-20 pointer-events-auto flex items-end gap-2.5">
+        <!-- Context Action Prompt when near a building/NPC -->
+        <div id="proximityPrompt" class="hidden hud-glass rounded-2xl p-2.5 sm:p-3 border-2 border-amber-400 quest-pulse max-w-[220px] sm:max-w-xs text-center shadow-2xl">
+            <div id="proximityTitle" class="text-[11px] font-bold text-amber-300 uppercase truncate">Đang ở: Nhà hàng</div>
+            <div id="proximityDesc" class="text-xs font-extrabold text-white mt-0.5 line-clamp-2">Thực hiện nhiệm vụ tại đây</div>
+            <button onclick="triggerLocationAction()" class="mt-2 w-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black py-2 px-3 rounded-xl text-xs sm:text-sm shadow-lg transition transform active:scale-95">
+                ⚡ HÀNH ĐỘNG
+            </button>
+        </div>
+
+        <!-- Compact Responsive Radar Minimap -->
+        <div class="hud-glass p-1.5 rounded-2xl border border-slate-700 shadow-2xl relative flex flex-col items-center">
+            <div class="w-full flex items-center justify-between text-[10px] text-slate-300 font-bold mb-1 px-1 gap-1">
+                <span>🗺️ RADAR</span>
+                <button onclick="toggleVehicleQuick()" id="quickCarBtn" class="text-amber-300 hover:underline font-extrabold">🚗 Xe</button>
+            </div>
+            <canvas id="minimapCanvas" width="160" height="160" onclick="toggleModal('fullMapModal', true)" class="w-24 h-24 sm:w-32 sm:h-32 lg:w-36 lg:h-36 rounded-xl border border-slate-600 cursor-pointer bg-slate-900"></canvas>
+        </div>
+    </div>
+
+    <!-- BOTTOM-LEFT: ERGONOMIC VIRTUAL ANALOG JOYSTICK + QUICK CAR/ACTION (FOR TABLET & MOBILE LANDSCAPE) -->
+    <div class="fixed bottom-3 left-3 z-20 pointer-events-auto flex items-end gap-2.5 select-none">
+        <!-- Smooth Multi-Angle Touch Joystick -->
+        <div id="joystickZone" class="hud-glass w-28 h-28 sm:w-32 sm:h-32 rounded-full border border-slate-600/80 relative flex items-center justify-center touch-none shadow-2xl">
+            <div class="absolute inset-2 rounded-full border border-dashed border-slate-600/50 pointer-events-none"></div>
+            <span class="absolute top-1.5 text-[9px] text-slate-400 font-bold pointer-events-none">▲</span>
+            <span class="absolute bottom-1.5 text-[9px] text-slate-400 font-bold pointer-events-none">▼</span>
+            <span class="absolute left-2 text-[9px] text-slate-400 font-bold pointer-events-none">◀</span>
+            <span class="absolute right-2 text-[9px] text-slate-400 font-bold pointer-events-none">▶</span>
+            <div id="joystickKnob" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 border-2 border-white shadow-lg flex items-center justify-center text-slate-950 font-black text-xs pointer-events-none transition-transform duration-75">
+                ✥
+            </div>
+        </div>
+        <!-- Quick Thumb Buttons for Mobile/Tablet -->
+        <div class="flex flex-col gap-1.5">
+            <button onclick="toggleVehicleQuick()" class="hud-glass active:scale-95 hover:border-amber-400 w-11 h-11 rounded-2xl flex items-center justify-center text-lg border border-slate-600 shadow-lg" title="Lên/Xuống Siêu Xe">
+                🏎️
+            </button>
+            <button onclick="triggerLocationAction()" class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 w-11 h-11 rounded-2xl flex items-center justify-center text-xs font-black border-2 border-amber-200 shadow-lg" title="Thực hiện hành động">
+                A
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: PARTICLE CHALLENGE MODAL (JRPG ANIME DIALOG + PORTRAIT)      -->
+    <!-- ===================================================================== -->
+    <div id="particleModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-2 sm:p-4 z-40">
+        <div class="bg-slate-900 border-2 border-amber-400/90 rounded-3xl max-w-2xl w-full max-h-[95vh] overflow-y-auto landscape-modal p-4 sm:p-6 shadow-2xl relative">
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-amber-400/10 rounded-full blur-2xl pointer-events-none"></div>
+
+            <!-- Warning top bar -->
+            <div class="flex items-center justify-between bg-rose-950/80 border border-rose-500/50 rounded-2xl px-3 py-1.5 mb-2.5">
+                <div class="flex items-center gap-1.5 text-rose-300 text-[11px] sm:text-xs font-bold">
+                    <span class="text-base animate-bounce">💣</span>
+                    <span>CẢNH BÁO: Chọn sai trợ từ sẽ bị BOM RƠI TRÚNG ĐẦU!</span>
+                </div>
+                <span id="modalLocationBadge" class="bg-amber-400 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-lg shrink-0">📍 Nhà hàng</span>
+            </div>
+
+            <!-- JRPG Character Portrait + Action Scenario Header -->
+            <div class="flex items-center gap-3 mb-3 bg-slate-950/70 p-2.5 sm:p-3.5 rounded-2xl border border-slate-800">
+                <!-- Animated SVG Anime Portrait -->
+                <div class="relative w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-b from-indigo-900 to-slate-900 border-2 border-amber-400/70 flex items-center justify-center shrink-0 shadow-lg overflow-hidden">
+                    <svg id="jrpgPortraitSvg" viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="45" fill="rgba(250,204,21,0.12)" />
+                        <path d="M18,98 Q50,78 82,98" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+                        <path d="M40,82 L50,95 L60,82" fill="#ef4444"/>
+                        <rect x="44" y="66" width="12" height="14" rx="4" fill="#fde68a"/>
+                        <ellipse cx="50" cy="48" rx="22" ry="24" fill="#fef3c7"/>
+                        <path d="M26,46 Q24,18 50,18 Q76,18 74,46 Q70,30 60,28 Q50,36 38,28 Q30,32 26,46 Z" fill="#0f172a"/>
+                        <ellipse cx="41" cy="49" rx="3.8" ry="4.5" fill="#0f172a"/>
+                        <ellipse cx="59" cy="49" rx="3.8" ry="4.5" fill="#0f172a"/>
+                        <circle cx="42.2" cy="47.5" r="1.4" fill="#ffffff"/>
+                        <circle cx="60.2" cy="47.5" r="1.4" fill="#ffffff"/>
+                        <path d="M35,41 Q41,39 46,42" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <path d="M54,42 Q59,39 65,41" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="35" cy="55" rx="4" ry="2" fill="#fb7185" opacity="0.55"/>
+                        <ellipse cx="65" cy="55" rx="4" ry="2" fill="#fb7185" opacity="0.55"/>
+                        <path d="M45,59 Q50,64 55,59" stroke="#be123c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <div id="modalActionEmoji" class="absolute -bottom-1 -right-1 w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-900 border border-amber-400 flex items-center justify-center text-base sm:text-lg shadow">
+                        🍱
+                    </div>
+                </div>
+
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] sm:text-[11px] bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 px-2 py-0.5 rounded-md font-bold">🗣️ Nhập vai</span>
+                        <span class="text-[11px] text-amber-400 font-bold truncate">Chọn trợ từ đúng cho câu!</span>
+                    </div>
+                    <h2 id="modalActionVi" class="text-base sm:text-xl font-black text-white mt-0.5 truncate">
+                        Ăn cơm trưa tại nhà hàng
+                    </h2>
+                    <p id="modalReading" class="text-xs text-slate-400 mt-0.5 font-medium truncate">
+                        Resutoran [ ? ] hiru-gohan [ ? ] tabemasu.
+                    </p>
+                </div>
+                <button onclick="speakCurrentQuestion()" title="Nghe phát âm tiếng Nhật" class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white flex items-center justify-center text-lg sm:text-xl shadow shrink-0 transition">
+                    🔊
+                </button>
+            </div>
+
+            <!-- Japanese Sentence Display Box with Interactive Blank Slots -->
+            <div class="bg-slate-950 border-2 border-slate-700 rounded-2xl p-3 sm:p-4 text-center mb-3 shadow-inner">
+                <div id="modalSentenceJP" class="jp-font text-xl sm:text-3xl font-black tracking-wide leading-relaxed flex flex-wrap items-center justify-center gap-1.5">
+                    <!-- Rendered dynamically -->
+                </div>
+                <div id="modalMultiSlotHint" class="text-[11px] text-amber-300 mt-1.5 font-semibold landscape-hide">
+                    Hãy chọn trợ từ bên dưới để điền vào ô trống <span class="underline">[ ? ]</span>
+                </div>
+            </div>
+
+            <!-- Optional Grammar Hint Toggle -->
+            <div class="flex items-center justify-between mb-2.5">
+                <button onclick="toggleHintBox()" class="text-xs text-sky-400 hover:text-sky-300 font-bold flex items-center gap-1">
+                    💡 Xem gợi ý ngữ pháp
+                </button>
+                <button onclick="resetSelectedSlots()" id="btnClearSlots" class="hidden text-xs text-slate-400 hover:text-white font-semibold">
+                    ↺ Chọn lại
+                </button>
+            </div>
+            <div id="modalHintBox" class="hidden bg-indigo-950/60 border border-indigo-500/40 rounded-xl p-2.5 text-xs text-indigo-200 mb-3">
+                <!-- Hint text -->
+            </div>
+
+            <!-- 9 PARTICLE BUTTONS GRID (FITS 1 ROW ON LANDSCAPE & DESKTOP) -->
+            <div class="grid grid-cols-3 sm:grid-cols-9 gap-2 mb-3">
+                <button onclick="selectParticle('は')" class="particle-btn landscape-btn-p bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 rounded-2xl py-2 sm:py-2.5 flex flex-col items-center justify-center border border-amber-200">
+                    <span class="jp-font text-xl sm:text-2xl font-black">は</span>
+                    <span class="text-[9px] sm:text-[10px] font-extrabold opacity-80">wa (Chủ đề)</span>
+                </button>
+                <button onclick="selectParticle('が')" class="particle-btn landscape-btn-p bg-gradient-to-b from-orange-400 to-orange-500 hover:from-orange-300 hover:to-orange-400 text-slate-950 rounded-2xl py-2 sm:py-2.5 flex flex-col items-center justify-center border border-orange-200">
+                    <span class="jp-font text-xl sm:text-2xl font-black">が</span>
+                    <span class="text-[9px] sm:text-[10px] font-extrabold opacity-80">ga (Chủ ngữ)</span>
+                </button>
+                <button onclick="selectParticle('を')" class="particle-btn landscape-btn-p bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 rounded-2xl py-2 sm:py-2.5 flex flex-col items-center justify-center border border-emerald-200">
+                    <span class="jp-font text-xl sm:text-2xl font-black">を</span>
+                    <span class="text-[9px] sm:text-[10px] font-extrabold opacity-80">wo (Tân ngữ)</span>
+                </button>
+                <button onclick="selectParticle('に')" class="particle-btn landscape-btn-p bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-slate-950 rounded-2xl py-2 sm:py-2.5 flex flex-col items-center justify-center border border-sky-200">
+                    <span class="jp-font text-xl sm:text-2xl font-black">に</span>
+                    <span class="text-[9px] sm:text-[10px] font-extrabold opacity-80">ni (Đích/TG)</span>
+                </button>
+                <button onclick="selectParticle('で')" class="particle-btn landscape-btn-p bg-gradient-to-b from-cyan-400 to-cyan-500 hover:from-cyan-300 hover:to-cyan-400 text-slate-950 rounded-2xl py-2 sm:py-2.5 flex flex-col items-center justify-center border border-cyan-200">
+                    <span class="jp-font text-xl sm:text-2xl font-black">で</span>
+                    <span class="text-[9px] sm:text-[10px] font-extrabold opacity-80">de (Nơi/PT)</span>
+                </button>
+                <button onclick="selectParticle('へ')" class="particle-btn landscape-btn-p bg-gradient-to-b from-violet-400 to-violet-500 hover:from-violet-300 hover:to-violet-400 text-slate-950 rounded-2xl py-2 sm:py-2.5 flex flex-col items-center justify-center border border-violet-200">
+                    <span class="jp-font text-xl sm:text-2xl font-black">へ</span>
+                    <span class="text-[9px] sm:text-[10px] font-extrabold opacity-80">e (Hướng)</span>
+                </button>
+                <button onclick="selectParticle('と')" class="particle-btn landscape-btn-p bg-gradient-to-b from-pink-400 to-pink-500 hover:from-pink-300 hover:to-pink-400 text-slate-950 rounded-2xl py-2 sm:py-2.5 flex flex-col items-center justify-center border border-pink-200">
+                    <span class="jp-font text-xl sm:text-2xl font-black">と</span>
+                    <span class="text-[9px] sm:text-[10px] font-extrabold opacity-80">to (Cùng)</span>
+                </button>
+                <button onclick="selectParticle('から')" class="particle-btn landscape-btn-p bg-gradient-to-b from-lime-400 to-lime-500 hover:from-lime-300 hover:to-lime-400 text-slate-950 rounded-2xl py-2 sm:py-2.5 flex flex-col items-center justify-center border border-lime-200">
+                    <span class="jp-font text-lg sm:text-xl font-black">から</span>
+                    <span class="text-[9px] sm:text-[10px] font-extrabold opacity-80">kara (Từ...)</span>
+                </button>
+                <button onclick="selectParticle('まで')" class="particle-btn landscape-btn-p bg-gradient-to-b from-rose-400 to-rose-500 hover:from-rose-300 hover:to-rose-400 text-slate-950 rounded-2xl py-2 sm:py-2.5 flex flex-col items-center justify-center border border-rose-200">
+                    <span class="jp-font text-lg sm:text-xl font-black">まで</span>
+                    <span class="text-[9px] sm:text-[10px] font-extrabold opacity-80">made (Đến...)</span>
+                </button>
+            </div>
+
+            <div class="flex justify-between items-center pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+                <span>Bấm lần lượt từng trợ từ theo thứ tự ô trống.</span>
+                <button onclick="closeParticleModal()" class="text-slate-300 hover:text-white px-3 py-1 rounded-lg bg-slate-800 font-semibold">Đóng (ESC)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: SUCCESS FEEDBACK TOAST / BANNER                              -->
+    <!-- ===================================================================== -->
+    <div id="successBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none hidden">
+        <div class="hud-glass border-2 border-emerald-400 rounded-2xl px-6 py-4 shadow-2xl max-w-xl text-center">
+            <div class="text-emerald-400 font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2">
+                <span>🎉 CHÍNH XÁC! HÀNH ĐỘNG THÀNH CÔNG</span>
+            </div>
+            <div id="successJP" class="jp-font text-xl sm:text-2xl font-black text-white mt-1"></div>
+            <div id="successExplain" class="text-xs sm:text-sm text-amber-300 font-semibold mt-1"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: GAME OVER MODAL (SAU KHI BOM RƠI TRÚNG ĐẦU)                  -->
+    <!-- ===================================================================== -->
+    <div id="gameOverModal" class="fixed inset-0 bg-red-950/90 backdrop-blur-lg hidden items-center justify-center p-2 sm:p-4 z-50">
+        <div class="bg-slate-900 border-4 border-rose-500 rounded-3xl max-w-xl w-full max-h-[95vh] overflow-y-auto landscape-modal p-5 sm:p-7 text-center shadow-2xl relative">
+            <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-rose-600/30 border-2 border-rose-500 flex items-center justify-center text-3xl sm:text-5xl mx-auto mb-2 animate-bounce">
+                💥
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black text-rose-500 tracking-tight">BÙM! GAME OVER</h1>
+            <p class="text-slate-300 text-xs sm:text-sm mt-0.5">Bạn đã chọn sai trợ từ và bị một quả bom rơi trúng đầu!</p>
+
+            <!-- Detailed Mistake Breakdown -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 my-4 text-left space-y-2.5">
+                <div class="text-xs font-bold text-slate-400 uppercase">Câu vừa gặp:</div>
+                <div id="goSentenceFull" class="jp-font text-xl sm:text-2xl font-black text-white"></div>
+                <div id="goMeaning" class="text-sm text-slate-300 italic"></div>
+                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-sm">
+                    <div class="bg-rose-950/60 border border-rose-600/40 rounded-xl p-2.5">
+                        <span class="text-xs text-rose-300 block">Bạn đã điền:</span>
+                        <span id="goWrongChoice" class="jp-font text-lg font-black text-rose-400"></span>
+                    </div>
+                    <div class="bg-emerald-950/60 border border-emerald-600/40 rounded-xl p-2.5">
+                        <span class="text-xs text-emerald-300 block">Đáp án đúng:</span>
+                        <span id="goRightChoice" class="jp-font text-lg font-black text-emerald-400"></span>
+                    </div>
+                </div>
+                <div class="bg-amber-500/10 border border-amber-400/30 rounded-xl p-3 text-xs sm:text-sm text-amber-200 leading-relaxed">
+                    <strong class="text-amber-400">💡 Giải thích nhớ lâu:</strong> <span id="goExplanation"></span>
+                </div>
+            </div>
+
+            <!-- Final Stats -->
+            <div class="flex justify-center gap-6 mb-5 text-sm">
+                <div>
+                    <span class="text-slate-400 block text-xs">Nhiệm vụ hoàn thành</span>
+                    <span id="goStatQuests" class="text-xl font-black text-sky-400">0</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block text-xs">Chuỗi đúng cao nhất</span>
+                    <span id="goStatStreak" class="text-xl font-black text-orange-400">0</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="restartFullGame()" class="flex-1 bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white font-black py-3.5 px-6 rounded-2xl shadow-lg text-base transition transform active:scale-95">
+                    🔄 CHƠI LẠI TỪ ĐẦU
+                </button>
+                <button onclick="reviveAtSpot()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/40 font-bold py-3.5 px-6 rounded-2xl text-sm transition">
+                    🩹 Hồi sinh tại chỗ & Thử lại câu này
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: SỔ TAY BÍ KÍP 9 TRỢ TỪ (PARTICLE CHEAT SHEET)                -->
+    <!-- ===================================================================== -->
+    <div id="guideModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-40">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-black text-amber-400">📘 Sổ Tay Bí Kíp Phân Biệt 9 Trợ Từ Tiếng Nhật</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Nắm vững quy tắc cốt lõi để không bao giờ bị bom rơi trúng đầu!</p>
+                </div>
+                <button onclick="toggleModal('guideModal', false)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <div class="bg-slate-950 p-4 rounded-2xl border border-amber-500/30">
+                    <div class="text-lg font-black text-amber-400 jp-font">1. は (wa) — Chủ đề câu</div>
+                    <p class="text-slate-300 mt-1">Đánh dấu chủ đề chính đang nói tới ("Thì, là, về phía...").</p>
+                    <p class="text-amber-200 mt-2 font-mono text-xs">VD: 私<strong class="text-amber-400">は</strong>学生です (Tôi là học sinh).</p>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-2xl border border-orange-500/30">
+                    <div class="text-lg font-black text-orange-400 jp-font">2. が (ga) — Chủ ngữ / Tồn tại / Thích</div>
+                    <p class="text-slate-300 mt-1">Đi với: あります/います (có), 好き/嫌い (thích/ghét), 欲しい (muốn), わかります/できます, hoặc hiện tượng tự nhiên (mưa rơi).</p>
+                    <p class="text-orange-200 mt-2 font-mono text-xs">VD: 車<strong class="text-orange-400">が</strong>欲しいです (Tôi muốn có xe).</p>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-2xl border border-emerald-500/30">
+                    <div class="text-lg font-black text-emerald-400 jp-font">3. を (wo) — Tân ngữ trực tiếp / Rời khỏi</div>
+                    <p class="text-slate-300 mt-1">1) Tác động trực tiếp lên vật (ăn cơm, uống nước, mua xe).<br>2) Đi qua/rời khỏi nơi chốn (散歩する, 出る, 降りる).</p>
+                    <p class="text-emerald-200 mt-2 font-mono text-xs">VD: ご飯<strong class="text-emerald-400">を</strong>食べます / 公園<strong class="text-emerald-400">を</strong>散歩します.</p>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-2xl border border-sky-500/30">
+                    <div class="text-lg font-black text-sky-400 jp-font">4. に (ni) — Điểm đến / Thời gian / Tồn tại</div>
+                    <p class="text-slate-300 mt-1">1) Thời gian cụ thể (7時に).<br>2) Đích đến (行きます/来ます/帰ります).<br>3) Nơi tồn tại của vật/người (に あります/います).<br>4) Gặp ai (友だちに会う), lên xe (車に乗る), vào đâu (に入る).</p>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-2xl border border-cyan-500/30">
+                    <div class="text-lg font-black text-cyan-400 jp-font">5. で (de) — Nơi diễn ra hành động / Phương tiện</div>
+                    <p class="text-slate-300 mt-1">1) Nơi thực hiện hành động (ăn ở nhà hàng, mua ở siêu thị).<br>2) Phương tiện/Công cụ (đi bằng xe hơi 車で, ăn bằng đũa 箸で).</p>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-2xl border border-violet-500/30">
+                    <div class="text-lg font-black text-violet-400 jp-font">6. へ (e) — Phương hướng di chuyển</div>
+                    <p class="text-slate-300 mt-1">Nhấn mạnh hướng di chuyển tới một địa điểm (với 行く、来る、帰る). Thường câu nhấn mạnh "hướng về phía...".</p>
+                    <p class="text-violet-200 mt-2 font-mono text-xs">VD: 空港<strong class="text-violet-400">へ</strong>行きます (Hướng tới sân bay).</p>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-2xl border border-pink-500/30">
+                    <div class="text-lg font-black text-pink-400 jp-font">7. と (to) — Cùng với ai / Và</div>
+                    <p class="text-slate-300 mt-1">Thực hiện hành động cùng với người khác hoặc nối hai danh từ.</p>
+                    <p class="text-pink-200 mt-2 font-mono text-xs">VD: 友だち<strong class="text-pink-400">と</strong>映画を見ます (Xem phim cùng bạn).</p>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-2xl border border-lime-500/30">
+                    <div class="text-lg font-black text-lime-400 jp-font">8. から (kara) — Điểm bắt đầu (Từ...)</div>
+                    <p class="text-slate-300 mt-1">Chỉ điểm xuất phát về thời gian hoặc không gian ("Từ lúc...", "Từ nơi...").</p>
+                    <p class="text-lime-200 mt-2 font-mono text-xs">VD: 家<strong class="text-lime-400">から</strong>学校まで (Từ nhà đến trường).</p>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-2xl border border-rose-500/30">
+                    <div class="text-lg font-black text-rose-400 jp-font">9. まで (made) — Điểm kết thúc (Đến...)</div>
+                    <p class="text-slate-300 mt-1">Chỉ giới hạn kết thúc về thời gian hoặc địa điểm ("Cho đến tận...").</p>
+                    <p class="text-rose-200 mt-2 font-mono text-xs">VD: 9時<strong class="text-rose-400">から</strong>5時<strong class="text-rose-400">まで</strong>働きます.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: DANH SÁCH 128 NHIỆM VỤ & CHỌN NHANH                         -->
+    <!-- ===================================================================== -->
+    <div id="questListModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-40">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl">
+            <div class="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-xl font-black text-emerald-400">📋 Ngân Hàng 128 Nhiệm Vụ Cuộc Sống Trong Thành Phố</h2>
+                    <p class="text-xs text-slate-400">Bạn có thể chọn bất kỳ nhiệm vụ nào để nhận chỉ đường hoặc đi tự do vào bất kỳ tòa nhà nào!</p>
+                </div>
+                <button onclick="toggleModal('questListModal', false)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+            </div>
+            <div id="questListContainer" class="p-4 overflow-y-auto space-y-2 text-xs sm:text-sm">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 6: FULL INTERACTIVE CITY MAP (PHÍM M)                           -->
+    <!-- ===================================================================== -->
+    <div id="fullMapModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4 z-40">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-black text-sky-400">🗺️ Bản Đồ Vệ Tinh Thành Phố Trợ Từ (Chạm vào địa điểm để Dịch chuyển nhanh)</h2>
+                    <p class="text-xs text-slate-400">20 Khu vực thực tế • Chấm vàng nhấp nháy là Nhiệm vụ hiện tại</p>
+                </div>
+                <button onclick="toggleModal('fullMapModal', false)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+            </div>
+            <div class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="fullMapLocationsGrid">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+<script>
+// ============================================================================
+// 1. WEB AUDIO API SOUND SYNTHESIZER & JAPANESE TTS VOICE
+// ============================================================================
+const AudioEngine = {
+    ctx: null,
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    },
+    playSuccess() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.18, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.36);
+        });
+    },
+    playDoorChime() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [659.25, 523.25].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.14);
+            gain.gain.setValueAtTime(0.07, now + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.25);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.14);
+            osc.stop(now + i * 0.14 + 0.26);
+        });
+    },
+    playTrainBell() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(740, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.23);
+    },
+    playBombWhistle() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(1100, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.95);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.95);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.95);
+    },
+    playExplosion() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 1.1;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.28));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(650, now);
+        filter.frequency.exponentialRampToValueAtTime(60, now + 1.0);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.8, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 1.05);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+    },
+    speakJP(text) {
+        try {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'ja-JP';
+                utter.rate = 0.95;
+                window.speechSynthesis.speak(utter);
+            }
+        } catch (e) {}
+    }
+};
+
+// ============================================================================
+// 2. WORLD MAP ARCHITECTURE: 20 REALISTIC BUILDINGS & DISTRICTS (3600x3600)
+// ============================================================================
+const WORLD_SIZE = 3600;
+
+const BUILDINGS = [
+    { id: 'home', name: 'Nhà riêng', jp: 'マイホーム (家)', neon: '自宅', icon: '🏠', x: 450, y: 450, w: 240, h: 200, depth: 36, color: '#3b82f6', roof: '#1d4ed8', desc: 'Nghỉ ngơi, uống nước, xuất phát đi học/đi làm', doorOpen: 0 },
+    { id: 'konbini', name: 'Cửa hàng tiện lợi 24h', jp: 'コンビニ', neon: '24時間営業', icon: '🏪', x: 1120, y: 450, w: 250, h: 200, depth: 38, color: '#06b6d4', roof: '#0e7490', awning: '#10b981', desc: 'Mua cơm nắm, nước suối, bánh mì', doorOpen: 0 },
+    { id: 'restaurant', name: 'Nhà hàng Sakura', jp: 'レストラン', neon: '焼肉・寿司', icon: '🍱', x: 1780, y: 450, w: 270, h: 210, depth: 42, color: '#ef4444', roof: '#b91c1c', awning: '#f97316', desc: 'Ăn cơm, ăn sushi, dùng bữa cùng bạn bè', doorOpen: 0 },
+    { id: 'cafe', name: 'Quán Cà Phê Tokyo', jp: 'カフェ (喫茶店)', neon: '珈琲・茶', icon: '☕', x: 2450, y: 450, w: 240, h: 200, depth: 36, color: '#d97706', roof: '#92400e', awning: '#fbbf24', desc: 'Uống cà phê, trò chuyện với bạn, nghe nhạc', doorOpen: 0 },
+    { id: 'car_dealer', name: 'Showroom Siêu Xe', jp: '車屋 (カーディーラー)', neon: '新車販売', icon: '🚗', x: 3080, y: 450, w: 290, h: 220, depth: 45, color: '#eab308', roof: '#a16207', desc: 'Mua xe ô tô để lái quanh thành phố!', doorOpen: 0 },
+
+    { id: 'school', name: 'Trường Nhật Ngữ', jp: '学校', neon: '日本語学校', icon: '🏫', x: 450, y: 1120, w: 280, h: 220, depth: 48, color: '#8b5cf6', roof: '#5b21b6', desc: 'Học tiếng Nhật, gặp thầy cô, thi cử', doorOpen: 0 },
+    { id: 'library', name: 'Thư viện Thành phố', jp: '図書館', neon: '市立図書館', icon: '📚', x: 1120, y: 1120, w: 260, h: 210, depth: 44, color: '#6366f1', roof: '#4338ca', desc: 'Đọc sách, mượn sách, viết báo cáo', doorOpen: 0 },
+    { id: 'park', name: 'Công viên Trung tâm', jp: '中央公園', neon: '神社・公園', icon: '⛩️', x: 1750, y: 1100, w: 340, h: 280, depth: 24, color: '#15803d', roof: '#166534', desc: 'Đi dạo qua cổng Torii, ngắm hồ cá Koi, gặp bạn bè', doorOpen: 0 },
+    { id: 'gym', name: 'Phòng Tập Gym', jp: 'スポーツジム', neon: '筋肉・運動', icon: '🏋️', x: 2450, y: 1120, w: 250, h: 210, depth: 40, color: '#f97716', roof: '#c2410c', desc: 'Tập thể hình, bơi lội, rèn luyện sức khỏe', doorOpen: 0 },
+    { id: 'cinema', name: 'Rạp Chiếu Phim', jp: '映画館', neon: 'シネマ劇場', icon: '🎬', x: 3080, y: 1120, w: 280, h: 220, depth: 48, color: '#ec4899', roof: '#be185d', desc: 'Xem phim hành động/anime cùng bạn bè', doorOpen: 0 },
+
+    { id: 'supermarket', name: 'Siêu thị Aeon', jp: 'スーパー', neon: '新鮮市場', icon: '🛒', x: 450, y: 1760, w: 280, h: 210, depth: 42, color: '#10b981', roof: '#047857', awning: '#34d399', desc: 'Mua thịt, cá, rau củ và trái cây tươi', doorOpen: 0 },
+    { id: 'bank', name: 'Ngân hàng Trung ương', jp: '銀行', neon: '東京銀行', icon: '🏦', x: 1120, y: 1760, w: 260, h: 210, depth: 52, color: '#64748b', roof: '#334155', desc: 'Rút tiền, gửi tiền, đổi tiền Yên', doorOpen: 0 },
+    { id: 'station', name: 'Nhà Ga Tàu Điện', jp: '東京駅 (駅)', neon: '新幹線・駅', icon: '🚉', x: 1760, y: 1760, w: 310, h: 215, depth: 50, color: '#0ea5e9', roof: '#0369a1', desc: 'Lên tàu Shinkansen, xuống tàu, đón bạn ở nhà ga', doorOpen: 0 },
+    { id: 'hospital', name: 'Bệnh viện Quốc tế', jp: '病院', neon: '救急病院➕', icon: '🏥', x: 2450, y: 1760, w: 270, h: 210, depth: 50, color: '#14b8a6', roof: '#0f766e', desc: 'Khám bệnh, nhận thuốc từ bác sĩ', doorOpen: 0 },
+    { id: 'post_office', name: 'Bưu điện Thành phố', jp: '郵便局', neon: '〒郵便・宅配', icon: '📮', x: 3080, y: 1760, w: 260, h: 210, depth: 40, color: '#f43f5e', roof: '#be123c', desc: 'Gửi thư, gửi bưu phẩm về Việt Nam', doorOpen: 0 },
+
+    { id: 'bookstore', name: 'Hiệu Sách Kinokuniya', jp: '本屋', neon: '書籍・漫画', icon: '📖', x: 450, y: 2520, w: 250, h: 210, depth: 40, color: '#a855f7', roof: '#6b21a8', awning: '#c084fc', desc: 'Mua từ điển, truyện tranh Manga, tạp chí', doorOpen: 0 },
+    { id: 'police', name: 'Đồn Cảnh Sát (Koban)', jp: '交番', neon: '警察・交番', icon: '🚓', x: 1120, y: 2520, w: 240, h: 200, depth: 36, color: '#38bdf8', roof: '#0284c7', desc: 'Hỏi đường, tìm đồ thất lạc', doorOpen: 0 },
+    { id: 'department', name: 'Trung tâm Thương mại', jp: 'デパート', neon: '百貨店・服', icon: '🏬', x: 1760, y: 2520, w: 300, h: 230, depth: 56, color: '#e879f9', roof: '#a21caf', desc: 'Mua quần áo, đồng hồ, quà tặng', doorOpen: 0 },
+    { id: 'onsen', name: 'Suối Nước Nóng Onsen', jp: '温泉', neon: '天然温泉♨', icon: '♨️', x: 2450, y: 2520, w: 270, h: 220, depth: 38, color: '#fb923c', roof: '#9a3412', desc: 'Vào bồn tắm suối nước nóng thư giãn', doorOpen: 0 },
+    { id: 'airport', name: 'Sân Bay Quốc Tế', jp: '国際空港', neon: '国際線空港', icon: '✈️', x: 3060, y: 2520, w: 320, h: 240, depth: 54, color: '#38bdf8', roof: '#1e40af', desc: 'Bay đi Nhật Bản / Việt Nam bằng máy bay', doorOpen: 0 }
+];
+
+// ============================================================================
+// 3. DATABASE OF 128 LIFE QUESTS COVERING ALL 9 PARTICLES
+// ============================================================================
+const ALL_QUESTS = [
+    // --- QUÁN ĂN SAKURA (restaurant) ---
+    { id: 1, loc: 'restaurant', emoji: '🍱', vi: 'Ăn cơm trưa tại nhà hàng', jp: ['レストラン', '昼ご飯', '食べます。'], blanks: ['で', 'を'], romaji: 'Resutoran [de] hiru-gohan [wo] tabemasu.', explain: '「で」chỉ nơi diễn ra hành động ăn; 「を」đánh dấu tân ngữ trực tiếp (ăn cơm trưa).', cat: 'NI_DE' },
+    { id: 2, loc: 'restaurant', emoji: '🍣', vi: 'Ăn món Sushi bằng đũa', jp: ['箸 (はし)', '寿司 (すし)', '食べます。'], blanks: ['で', 'を'], romaji: 'Hashi [de] sushi [wo] tabemasu.', explain: '「で」chỉ công cụ/phương tiện (bằng đũa); 「を」chỉ đối tượng được ăn (Sushi).', cat: 'NI_DE' },
+    { id: 3, loc: 'restaurant', emoji: '🍜', vi: 'Ăn mì Ramen cùng với bạn bè', jp: ['友だち', 'ラーメン', '食べます。'], blanks: ['と', 'を'], romaji: 'Tomodachi [to] raamen [wo] tabemasu.', explain: '「と」nghĩa là "cùng với ai"; 「を」đánh dấu món ăn.', cat: 'KARA_MADE_TO' },
+    { id: 4, loc: 'restaurant', emoji: '🍛', vi: 'Tôi thích món cơm cà ri Nhật Bản', jp: ['私', 'カレーライス', '好きです。'], blanks: ['は', 'が'], romaji: 'Watashi [wa] kareeraisu [ga] suki desu.', explain: '「は」nêu chủ đề (Tôi); tính từ chỉ sở thích「好き」luôn đi với trợ từ「が」.', cat: 'WA_GA' },
+    { id: 5, loc: 'restaurant', emoji: '🍵', vi: 'Uống trà xanh tại nhà hàng', jp: ['レストラン', 'お茶', '飲みます。'], blanks: ['で', 'を'], romaji: 'Resutoran [de] ocha [wo] nomimasu.', explain: '「で」chỉ địa điểm thực hiện hành động; 「を」chỉ thức uống.', cat: 'NI_DE' },
+    { id: 6, loc: 'restaurant', emoji: '🏢', vi: 'Đi vào trong nhà hàng để dùng bữa', jp: ['レストラン', '入ります。'], blanks: ['に'], romaji: 'Resutoran [ni] hairimasu.', explain: 'Động từ「入ります」(bước vào trong một không gian) luôn dùng trợ từ「に」.', cat: 'NI_DE' },
+    { id: 7, loc: 'restaurant', emoji: '🔪', vi: 'Cắt thịt bò bít tết bằng dao', jp: ['ナイフ', '肉 (にく)', '切ります。'], blanks: ['で', 'を'], romaji: 'Naifu [de] niku [wo] kirimasu.', explain: '「で」chỉ dụng cụ (bằng dao); 「を」chỉ vật bị tác động (thịt).', cat: 'NI_DE' },
+
+    // --- SHOWROOM SIÊU XE (car_dealer) ---
+    { id: 8, loc: 'car_dealer', emoji: '🏎️', vi: 'Mua một chiếc siêu xe mới (Mở khóa lái xe!)', jp: ['新しい車 (くるま)', '買います。'], blanks: ['を'], romaji: 'Atarashii kuruma [wo] kaimasu.', explain: 'Mua cái gì đó tác động trực tiếp lên vật nên dùng「を」買います.', cat: 'NI_HE_WO', unlockCar: true },
+    { id: 9, loc: 'car_dealer', emoji: '🚗', vi: 'Tôi rất muốn có một chiếc xe hơi thể thao', jp: ['私', 'スポーツカー', '欲しいです。'], blanks: ['は', 'が'], romaji: 'Watashi [wa] supootsukaa [ga] hoshii desu.', explain: 'Tính từ「欲しい」(muốn có cái gì) luôn đi với trợ từ「が」.', cat: 'WA_GA', unlockCar: true },
+    { id: 10, loc: 'car_dealer', emoji: '🔑', vi: 'Leo lên xe ô tô mới mua để lái thử', jp: ['新しい車', '乗ります。'], blanks: ['に'], romaji: 'Atarashii kuruma [ni] norimasu.', explain: 'Lên tàu, xe, máy bay (乗ります) luôn dùng trợ từ「に」!', cat: 'NI_DE', unlockCar: true },
+    { id: 11, loc: 'car_dealer', emoji: '🏪', vi: 'Mua xe hơi tại cửa hàng xe', jp: ['車屋 (くるまや)', '車', '買います。'], blanks: ['で', 'を'], romaji: 'Kurumaya [de] kuruma [wo] kaimasu.', explain: 'Mua ở đâu dùng「で」; mua cái gì dùng「を」.', cat: 'NI_DE', unlockCar: true },
+    { id: 12, loc: 'car_dealer', emoji: '👨‍💼', vi: 'Nói chuyện với nhân viên bán xe', jp: ['店員 (てんいん)', '話します。'], blanks: ['と'], romaji: 'Ten-in [to] hanashimasu.', explain: 'Trò chuyện/nói chuyện qua lại với ai dùng trợ từ「と」.', cat: 'KARA_MADE_TO', unlockCar: true },
+    { id: 13, loc: 'car_dealer', emoji: '✨', vi: 'Ở đằng kia có một chiếc xe hơi màu đỏ', jp: ['あそこ', '赤い車', 'あります。'], blanks: ['に', 'が'], romaji: 'Asoko [ni] akai kuruma [ga] arimasu.', explain: 'Nơi tồn tại dùng「に」; vật vô tri tồn tại với「あります」dùng「が」.', cat: 'WA_GA', unlockCar: true },
+
+    // --- NHÀ RIÊNG (home) ---
+    { id: 14, loc: 'home', emoji: '💧', vi: 'Uống nước mát ở nhà', jp: ['家 (いえ)', '水 (みず)', '飲みます。'], blanks: ['で', 'を'], romaji: 'Ie [de] mizu [wo] nomimasu.', explain: 'Uống nước ở nhà là hành động diễn ra tại địa điểm nên dùng「で」, uống nước dùng「を」.', cat: 'NI_DE' },
+    { id: 15, loc: 'home', emoji: '⏰', vi: 'Thức dậy lúc 6 giờ sáng mỗi ngày', jp: ['毎朝、6時', '起きます。'], blanks: ['に'], romaji: 'Maiasa, roku-ji [ni] okimasu.', explain: 'Mốc thời gian cụ thể có con số (6 giờ) phải đi với trợ từ「に」.', cat: 'NI_DE' },
+    { id: 16, loc: 'home', emoji: '🏠', vi: 'Trở về nhà sau một ngày dài', jp: ['家 (うち)', '帰ります。'], blanks: ['へ'], romaji: 'Uchi [e] kaerimasu.', explain: 'Hướng trở về địa điểm với「帰ります」dùng「へ」(hoặc に).', cat: 'NI_HE_WO' },
+    { id: 17, loc: 'home', emoji: '🚪', vi: 'Rời khỏi nhà lúc 8 giờ sáng để đi học', jp: ['8時', '家', '出ます。'], blanks: ['に', 'を'], romaji: 'Hachi-ji [ni] ie [wo] demasu.', explain: 'Rời khỏi/bước ra khỏi một nơi (出ます) bắt buộc dùng trợ từ「を」!', cat: 'NI_HE_WO' },
+    { id: 18, loc: 'home', emoji: '📺', vi: 'Xem tivi cùng với gia đình ở nhà', jp: ['家族 (かぞく)', 'テレビ', '見ます。'], blanks: ['と', 'を'], romaji: 'Kazoku [to] terebi [wo] mimasu.', explain: 'Làm cùng ai dùng「と」; xem cái gì dùng「を」.', cat: 'KARA_MADE_TO' },
+    { id: 19, loc: 'home', emoji: '🛏️', vi: 'Ngủ từ 11 giờ đêm đến 6 giờ sáng', jp: ['夜11時', '朝6時', '寝ます。'], blanks: ['から', 'まで'], romaji: 'Yoru juuichi-ji [kara] asa roku-ji [made] nemasu.', explain: '「から」là từ lúc bắt đầu, 「まで」là đến lúc kết thúc.', cat: 'KARA_MADE_TO' },
+    { id: 20, loc: 'home', emoji: '🐕', vi: 'Ở sân nhà có một chú chó nhỏ', jp: ['庭 (にわ)', '犬 (いぬ)', 'います。'], blanks: ['に', 'が'], romaji: 'Niwa [ni] inu [ga] imasu.', explain: 'Vị trí tồn tại dùng「に」; sinh vật sống đi với「います」dùng「が」.', cat: 'WA_GA' },
+
+    // --- CỬA HÀNG TIỆN LỢI 24H (konbini) ---
+    { id: 21, loc: 'konbini', emoji: '🍙', vi: 'Mua cơm nắm Onigiri ở cửa hàng tiện lợi', jp: ['コンビニ', 'おにぎり', '買います。'], blanks: ['で', 'を'], romaji: 'Konbini [de] onigiri [wo] kaimasu.', explain: 'Nơi diễn ra hành động mua bán dùng「で」; vật được mua dùng「を」.', cat: 'NI_DE' },
+    { id: 22, loc: 'konbini', emoji: '🥪', vi: 'Mua bánh mì và sữa tươi', jp: ['パン', '牛乳 (ぎゅうにゅう)', '買います。'], blanks: ['と', 'を'], romaji: 'Pan [to] gyuunyuu [wo] kaimasu.', explain: '「と」nối 2 danh từ (bánh mì VÀ sữa); 「を」đánh dấu tân ngữ của động từ mua.', cat: 'KARA_MADE_TO' },
+    { id: 23, loc: 'konbini', emoji: '💳', vi: 'Thanh toán tiền bằng thẻ tín dụng', jp: ['カード', 'お金', '払います。'], blanks: ['で', 'を'], romaji: 'Kaado [de] okane [wo] haraimasu.', explain: 'Phương thức thanh toán (bằng thẻ/tiền mặt) dùng「で」.', cat: 'NI_DE' },
+    { id: 24, loc: 'konbini', emoji: '🍱', vi: 'Đi đến cửa hàng tiện lợi để mua hộp cơm Bento', jp: ['コンビニ', '弁当 (べんとう)', '買いに行きます。'], blanks: ['へ', 'を'], romaji: 'Konbini [e] bentou [wo] kai ni ikimasu.', explain: 'Hướng di chuyển dùng「へ」; tân ngữ của hành động mua là hộp cơm dùng「を」.', cat: 'NI_HE_WO' },
+    { id: 25, loc: 'konbini', emoji: '🏧', vi: 'Ở trong cửa hàng tiện lợi có máy ATM', jp: ['コンビニの中', 'ATM', 'あります。'], blanks: ['に', 'が'], romaji: 'Konbini no naka [ni] ATM [ga] arimasu.', explain: 'Nơi chốn của sự tồn tại dùng「に」; chủ ngữ của「あります」dùng「が」.', cat: 'WA_GA' },
+    { id: 26, loc: 'konbini', emoji: '🕙', vi: 'Làm thêm ở Konbini từ 8 giờ đến 12 giờ', jp: ['8時', '12時', '働きます。'], blanks: ['から', 'まで'], romaji: 'Hachi-ji [kara] juuni-ji [made] hatarakimasu.', explain: '「から」(từ...) và「まで」(đến...) chỉ khoảng thời gian làm việc.', cat: 'KARA_MADE_TO' },
+
+    // --- QUÁN CÀ PHÊ TOKYO (cafe) ---
+    { id: 27, loc: 'cafe', emoji: '☕', vi: 'Uống cà phê nóng ở quán cà phê', jp: ['カフェ', 'コーヒー', '飲みます。'], blanks: ['で', 'を'], romaji: 'Kafe [de] koohii [wo] nomimasu.', explain: '「で」chỉ nơi diễn ra hành động uống; 「を」chỉ đồ uống.', cat: 'NI_DE' },
+    { id: 28, loc: 'cafe', emoji: '👫', vi: 'Gặp người bạn thân ở quán cà phê', jp: ['カフェ', '友だち', '会います。'], blanks: ['で', 'に'], romaji: 'Kafe [de] tomodachi [ni] aimasu.', explain: 'Diễn ra tại quán dùng「で」; gặp ai đó (会います) dùng trợ từ「に」.', cat: 'NI_DE' },
+    { id: 29, loc: 'cafe', emoji: '🍰', vi: 'Ăn bánh ngọt cùng với bạn gái', jp: ['彼女 (かのじょ)', 'ケーキ', '食べます。'], blanks: ['と', 'を'], romaji: 'Kanojo [to] keeki [wo] tabemasu.', explain: 'Cùng với ai dùng「と」; ăn bánh dùng「を」.', cat: 'KARA_MADE_TO' },
+    { id: 30, loc: 'cafe', emoji: '🎵', vi: 'Nghe nhạc Jazz tại quán cà phê', jp: ['喫茶店 (きっさてん)', '音楽', '聞きます。'], blanks: ['で', 'を'], romaji: 'Kissaten [de] ongaku [wo] kikimasu.', explain: 'Nghe nhạc ở đâu dùng「で」; nghe cái gì dùng「を」.', cat: 'NI_DE' },
+    { id: 31, loc: 'cafe', emoji: '🧊', vi: 'Cà phê đá này thì ngon tuyệt!', jp: ['このアイスコーヒー', 'おいしいです。'], blanks: ['は'], romaji: 'Kono aisu koohii [wa] oishii desu.', explain: 'Đưa "cà phê đá này" lên làm chủ đề của câu nhận xét nên dùng「は」.', cat: 'WA_GA' },
+    { id: 32, loc: 'cafe', emoji: '✨', vi: 'Quán cà phê này có hương thơm rất dễ chịu', jp: ['このカフェ', 'いい匂い (におい)', 'します。'], blanks: ['は', 'が'], romaji: 'Kono kafe [wa] ii nioi [ga] shimasu.', explain: 'Cảm nhận giác quan (mùi hương, âm thanh, vị: ～がします) luôn dùng trợ từ「が」.', cat: 'WA_GA' },
+
+    // --- CÔNG VIÊN TRUNG TÂM (park) ---
+    { id: 33, loc: 'park', emoji: '🌳', vi: 'Đi dạo quanh công viên mát mẻ', jp: ['公園 (こうえん)', '散歩 (さんぽ) します。'], blanks: ['を'], romaji: 'Kouen [wo] sanpo shimasu.', explain: 'Chú ý bẫy kinh điển: Đi dạo/băng qua một không gian (散歩します、渡ります) dùng「を」chứ không dùng で!', cat: 'NI_HE_WO' },
+    { id: 34, loc: 'park', emoji: '📸', vi: 'Chụp ảnh hoa anh đào ở công viên', jp: ['公園', '桜 (さくら) の写真', '撮ります。'], blanks: ['で', 'を'], romaji: 'Kouen [de] sakura no shashin [wo] torimasu.', explain: 'Hành động chụp ảnh diễn ra tại công viên dùng「で」; chụp cái gì dùng「を」.', cat: 'NI_DE' },
+    { id: 35, loc: 'park', emoji: '🤝', vi: 'Gặp bạn Tanaka lúc 3 giờ chiều', jp: ['3時', '田中さん', '会います。'], blanks: ['に', 'に'], romaji: 'San-ji [ni] Tanaka-san [ni] aimasu.', explain: 'Thời gian cụ thể (3 giờ) dùng「に」; gặp đối tượng nào (Tanaka) cũng dùng「に」.', cat: 'NI_DE' },
+    { id: 36, loc: 'park', emoji: '⚽', vi: 'Chơi đá bóng cùng bạn bè ở công viên', jp: ['公園', '友だち', 'サッカーをします。'], blanks: ['で', 'と'], romaji: 'Kouen [de] tomodachi [to] sakkaa wo shimasu.', explain: 'Nơi chơi thể thao dùng「で」; chơi cùng với ai dùng「と」.', cat: 'NI_DE' },
+    { id: 37, loc: 'park', emoji: '🐦', vi: 'Trên cây ở công viên có nhiều chim hót', jp: ['木の上', '鳥 (とり)', 'います。'], blanks: ['に', 'が'], romaji: 'Ki no ue [ni] tori [ga] imasu.', explain: 'Vị trí tồn tại dùng「に」; động vật sống đi với「います」dùng「が」.', cat: 'WA_GA' },
+    { id: 38, loc: 'park', emoji: '🏃', vi: 'Chạy bộ từ nhà đến công viên mỗi sáng', jp: ['家', '公園', '走ります。'], blanks: ['から', 'まで'], romaji: 'Ie [kara] kouen [made] hashirimasu.', explain: 'Điểm xuất phát dùng「から」, điểm đích kết thúc dùng「まで」.', cat: 'KARA_MADE_TO' },
+    { id: 39, loc: 'park', emoji: '🪑', vi: 'Ngồi nghỉ trên ghế đá công viên', jp: ['ベンチ', '座ります (すわります)。'], blanks: ['に'], romaji: 'Benchi [ni] suwarimasu.', explain: 'Ngồi xuống vị trí cố định nào (座ります) dùng trợ từ「に」.', cat: 'NI_DE' },
+
+    // --- TRƯỜNG NHẬT NGỮ (school) ---
+    { id: 40, loc: 'school', emoji: '🏫', vi: 'Đi đến trường bằng xe đạp', jp: ['自転車 (じてんしゃ)', '学校', '行きます。'], blanks: ['で', 'へ'], romaji: 'Jitensha [de] gakkou [e] ikimasu.', explain: 'Phương tiện đi lại dùng「で」; hướng di chuyển tới trường dùng「へ」.', cat: 'NI_DE' },
+    { id: 41, loc: 'school', emoji: '📝', vi: 'Học tiếng Nhật ở trường học', jp: ['学校', '日本語', '勉強します。'], blanks: ['で', 'を'], romaji: 'Gakkou [de] nihongo [wo] benkyou shimasu.', explain: 'Nơi diễn ra việc học dùng「で」; môn học dùng「を」.', cat: 'NI_DE' },
+    { id: 42, loc: 'school', emoji: '👩‍🏫', vi: 'Học tiếng Nhật từ cô giáo', jp: ['先生 (せんせい)', '日本語', '習います。'], blanks: ['に', 'を'], romaji: 'Sensei [ni] nihongo [wo] naraimasu.', explain: 'Học/nhận kiến thức từ ai (習います、もらいます) dùng「に」(hoặc から).', cat: 'NI_DE' },
+    { id: 43, loc: 'school', emoji: '🗣️', vi: 'Tôi đã hiểu rõ ngữ pháp tiếng Nhật rồi!', jp: ['私', '日本語の文法', 'わかります。'], blanks: ['は', 'が'], romaji: 'Watashi [wa] nihongo no bunpou [ga] wakarimasu.', explain: 'Động từ chỉ năng lực/hiểu biết「わかります」luôn đi với trợ từ「が」.', cat: 'WA_GA' },
+    { id: 44, loc: 'school', emoji: '🎓', vi: 'Tốt nghiệp trường đại học vào năm sau', jp: ['来年、大学', '卒業 (そつぎょう) します。'], blanks: ['を'], romaji: 'Rainen, daigaku [wo] sotsugyou shimasu.', explain: 'Rời khỏi/tốt nghiệp một ngôi trường (卒業します) dùng trợ từ「を」!', cat: 'NI_HE_WO' },
+    { id: 45, loc: 'school', emoji: '✏️', vi: 'Viết bài kiểm tra bằng bút chì', jp: ['鉛筆 (えんぴつ)', 'テスト', '書きます。'], blanks: ['で', 'を'], romaji: 'Enpitsu [de] tesuto [wo] kakimasu.', explain: 'Công cụ viết (bằng bút chì) dùng「で」; nội dung viết dùng「を」.', cat: 'NI_DE' },
+    { id: 46, loc: 'school', emoji: '🕘', vi: 'Lớp học bắt đầu từ 9 giờ sáng', jp: ['授業 (じゅぎょう)', '9時', '始まります。'], blanks: ['は', 'から'], romaji: 'Jugyou [wa] ku-ji [kara] hajimarimasu.', explain: 'Chủ đề là buổi học dùng「は」; bắt đầu từ mốc nào dùng「から」.', cat: 'KARA_MADE_TO' },
+
+    // --- THƯ VIỆN THÀNH PHỐ (library) ---
+    { id: 47, loc: 'library', emoji: '📚', vi: 'Đọc sách ở thư viện yên tĩnh', jp: ['図書館 (としょかん)', '本', '読みます。'], blanks: ['で', 'を'], romaji: 'Toshokan [de] hon [wo] yomimasu.', explain: 'Đọc sách tại thư viện dùng「で」; đọc cái gì dùng「を」.', cat: 'NI_DE' },
+    { id: 48, loc: 'library', emoji: '🪪', vi: 'Mượn sách từ thư viện thành phố', jp: ['図書館', '本', '借ります。'], blanks: ['から', 'を'], romaji: 'Toshokan [kara] hon [wo] karimasu.', explain: 'Mượn từ nguồn/cơ quan nào dùng「から」; mượn vật gì dùng「を」.', cat: 'KARA_MADE_TO' },
+    { id: 49, loc: 'library', emoji: '↩️', vi: 'Trả lại sách cho thư viện', jp: ['図書館', '本', '返します (かえします)。'], blanks: ['に', 'を'], romaji: 'Toshokan [ni] hon [wo] kaeshimasu.', explain: 'Trả lại cho ai/nơi nào đánh dấu điểm nhận bằng「に」.', cat: 'NI_DE' },
+    { id: 50, loc: 'library', emoji: '🤫', vi: 'Ở thư viện có rất nhiều sách tiếng Nhật', jp: ['図書館', '日本語の本', 'たくさんあります。'], blanks: ['に', 'が'], romaji: 'Toshokan [ni] nihongo no hon [ga] takusan arimasu.', explain: 'Nơi tồn tại của đồ vật dùng「に」; chủ ngữ của「あります」dùng「が」.', cat: 'WA_GA' },
+    { id: 51, loc: 'library', emoji: '💻', vi: 'Tra cứu tài liệu bằng máy tính ở thư viện', jp: ['パソコン', '資料 (しりょう)', '調べます。'], blanks: ['で', 'を'], romaji: 'Pasokon [de] shiryou [wo] shirabemasu.', explain: 'Phương tiện/công cụ (bằng máy tính) dùng「で」; tra cứu cái gì dùng「を」.', cat: 'NI_DE' },
+    { id: 52, loc: 'library', emoji: '🕔', vi: 'Thư viện mở cửa đến 5 giờ chiều', jp: ['図書館', '午後5時', '開いています。'], blanks: ['は', 'まで'], romaji: 'Toshokan [wa] gogo go-ji [made] aite imasu.', explain: 'Chủ đề là thư viện dùng「は」; giới hạn thời gian kết thúc dùng「まで」.', cat: 'KARA_MADE_TO' },
+
+    // --- SIÊU THỊ AEON (supermarket) ---
+    { id: 53, loc: 'supermarket', emoji: '🥩', vi: 'Mua thịt và cá tươi ở siêu thị', jp: ['スーパー', '肉と魚', '買います。'], blanks: ['で', 'を'], romaji: 'Suupaa [de] niku to sakana [wo] kaimasu.', explain: 'Mua tại siêu thị dùng「で」; tân ngữ được mua dùng「を」.', cat: 'NI_DE' },
+    { id: 54, loc: 'supermarket', emoji: '🍎', vi: 'Trong các loại trái cây, tôi thích táo nhất', jp: ['果物 (くだもの) の中', 'りんご', '一番好きです。'], blanks: ['で', 'が'], romaji: 'Kudamono no naka [de] ringo [ga] ichiban suki desu.', explain: 'Phạm vi so sánh (Trong số...) dùng「で」; đối tượng yêu thích nhất dùng「が」.', cat: 'NI_DE' },
+    { id: 55, loc: 'supermarket', emoji: '🚗', vi: 'Đi đến siêu thị bằng xe ô tô cùng mẹ', jp: ['母 (はは)', '車', 'スーパーへ行きます。'], blanks: ['と', 'で'], romaji: 'Haha [to] kuruma [de] suupaa e ikimasu.', explain: 'Đi cùng ai dùng「と」; đi bằng phương tiện gì dùng「で」.', cat: 'KARA_MADE_TO' },
+    { id: 56, loc: 'supermarket', emoji: '🥬', vi: 'Rau củ của siêu thị này thì rất rẻ', jp: ['このスーパーの野菜', 'とても安いです。'], blanks: ['は'], romaji: 'Kono suupaa no yasai [wa] totemo yasui desu.', explain: 'Đánh dấu chủ đề câu nhận xét bằng trợ từ「は」.', cat: 'WA_GA' },
+    { id: 57, loc: 'supermarket', emoji: '🛍️', vi: 'Cho táo vào trong túi mua hàng', jp: ['袋 (ふくろ)', 'りんご', '入れます。'], blanks: ['に', 'を'], romaji: 'Fukuro [ni] ringo [wo] iremasu.', explain: 'Đặt/bỏ vật gì vào trong đâu: nơi đích đến dùng「に」, vật được bỏ vào dùng「を」.', cat: 'NI_DE' },
+    { id: 58, loc: 'supermarket', emoji: '🍷', vi: 'Rượu vang này được làm từ nho Pháp', jp: ['このワイン', 'ぶどう', '作られます。'], blanks: ['は', 'から'], romaji: 'Kono wain [wa] budou [kara] tsukuraremasu.', explain: 'Làm từ nguyên liệu biến đổi chất (nho thành rượu) dùng「から」.', cat: 'KARA_MADE_TO' },
+
+    // --- NHÀ GA TÀU ĐIỆN (station) ---
+    { id: 59, loc: 'station', emoji: '🚆', vi: 'Lên tàu điện ngầm tại nhà ga', jp: ['駅 (えき)', '電車 (でんしゃ)', '乗ります。'], blanks: ['で', 'に'], romaji: 'Eki [de] densha [ni] norimasu.', explain: 'Diễn ra tại nhà ga dùng「で」; lên tàu điện (乗ります) bắt buộc dùng「に」.', cat: 'NI_DE' },
+    { id: 60, loc: 'station', emoji: '🚉', vi: 'Xuống tàu điện tại ga Tokyo', jp: ['東京駅', '電車', '降ります (おります)。'], blanks: ['で', 'を'], romaji: 'Toukyou-eki [de] densha [wo] orimasu.', explain: 'Xuống tại ga nào dùng「で」; rời khỏi phương tiện (降ります) bắt buộc dùng「を」!', cat: 'NI_HE_WO' },
+    { id: 61, loc: 'station', emoji: '🚄', vi: 'Đi từ Tokyo đến Osaka bằng tàu Shinkansen', jp: ['東京', '大阪', '新幹線で行きます。'], blanks: ['から', 'まで'], romaji: 'Toukyou [kara] Oosaka [made] shinkansen de ikimasu.', explain: 'Từ điểm xuất phát (から) đến điểm đích (まで).', cat: 'KARA_MADE_TO' },
+    { id: 62, loc: 'station', emoji: '👋', vi: 'Đón bạn tại trước cửa nhà ga', jp: ['駅の前', '友だち', '会います。'], blanks: ['で', 'に'], romaji: 'Eki no mae [de] tomodachi [ni] aimasu.', explain: 'Địa điểm diễn ra cuộc gặp dùng「で」; gặp ai dùng「に」.', cat: 'NI_DE' },
+    { id: 63, loc: 'station', emoji: '🎫', vi: 'Mua vé tàu bằng máy bán vé tự động', jp: ['券売機 (けんばいき)', '切符 (きっぷ)', '買います。'], blanks: ['で', 'を'], romaji: 'Kenbaiki [de] kippu [wo] kaimasu.', explain: 'Sử dụng máy móc/phương tiện dùng「で」; mua vé dùng「を」.', cat: 'NI_DE' },
+    { id: 64, loc: 'station', emoji: '🏃‍♂️', vi: 'Đi bộ từ nhà ga về đến nhà mất 10 phút', jp: ['駅', '家', '歩いて10分かかります。'], blanks: ['から', 'まで'], romaji: 'Eki [kara] ie [made] aruite juppun kakarimasu.', explain: 'Khoảng cách từ nhà ga (から) đến nhà (まで).', cat: 'KARA_MADE_TO' },
+    { id: 65, loc: 'station', emoji: '🔔', vi: 'Tàu điện đã đến nhà ga rồi!', jp: ['電車', '駅', '着きました (つきました)。'], blanks: ['が', 'に'], romaji: 'Densha [ga] eki [ni] tsukimashita.', explain: 'Chủ ngữ của động từ tự động từ「着く」dùng「が」; chạm tới đích nào dùng「に」.', cat: 'NI_DE' },
+
+    // --- NGÂN HÀNG TRUNG ƯƠNG (bank) ---
+    { id: 66, loc: 'bank', emoji: '💴', vi: 'Rút tiền mặt tại ngân hàng', jp: ['銀行 (ぎんこう)', 'お金', '下ろします。'], blanks: ['で', 'を'], romaji: 'Ginkou [de] okane [wo] oroshimasu.', explain: 'Thực hiện giao dịch tại ngân hàng dùng「で」; rút tiền dùng「を」.', cat: 'NI_DE' },
+    { id: 67, loc: 'bank', emoji: '🏦', vi: 'Ngân hàng làm việc từ 9 giờ đến 3 giờ chiều', jp: ['銀行は9時', '3時', 'です。'], blanks: ['から', 'まで'], romaji: 'Ginkou wa ku-ji [kara] san-ji [made] desu.', explain: 'Khung giờ mở cửa từ (から) đến (まで).', cat: 'KARA_MADE_TO' },
+    { id: 68, loc: 'bank', emoji: '💱', vi: 'Đổi tiền Đô-la sang tiền Yên Nhật', jp: ['ドル', '円 (えん)', '換えます。'], blanks: ['を', 'に'], romaji: 'Doru [wo] en [ni] kaemasu.', explain: 'Đổi A sang B: lấy A (を) chuyển thành kết quả B (に).', cat: 'NI_HE_WO' },
+    { id: 69, loc: 'bank', emoji: '🏧', vi: 'Gửi tiền vào tài khoản ngân hàng', jp: ['銀行の口座', 'お金', '入れます。'], blanks: ['に', 'を'], romaji: 'Ginkou no kouza [ni] okane [wo] iremasu.', explain: 'Nơi tiền đi vào dùng「に」; đối tượng tiền dùng「を」.', cat: 'NI_DE' },
+    { id: 70, loc: 'bank', emoji: '📍', vi: 'Ngân hàng nằm ở bên cạnh siêu thị', jp: ['銀行', 'スーパーの隣 (となり)', 'あります。'], blanks: ['は', 'に'], romaji: 'Ginkou [wa] suupaa no tonari [ni] arimasu.', explain: 'Chủ đề đang hỏi (Ngân hàng) dùng「は」; vị trí tồn tại dùng「に」.', cat: 'WA_GA' },
+
+    // --- BỆNH VIỆN QUỐC TẾ (hospital) ---
+    { id: 71, loc: 'hospital', emoji: '🏥', vi: 'Đi đến bệnh viện vì bị đau đầu', jp: ['頭 (あたま)', '痛いですから、病院', '行きます。'], blanks: ['が', 'へ'], romaji: 'Atama [ga] itai desu kara, byouin [e] ikimasu.', explain: 'Bộ phận cơ thể bị đau (頭が痛い) luôn dùng「が」; đi tới bệnh viện dùng「へ」.', cat: 'WA_GA' },
+    { id: 72, loc: 'hospital', emoji: '💊', vi: 'Nhận thuốc từ bác sĩ tại bệnh viện', jp: ['医者 (いしゃ)', '薬 (くすり)', 'もらいます。'], blanks: ['に', 'を'], romaji: 'Isha [ni] kusuri [wo] moraimasu.', explain: 'Nhận từ ai dùng「に」(hoặc から); nhận vật gì dùng「を」.', cat: 'NI_DE' },
+    { id: 73, loc: 'hospital', emoji: '🩺', vi: 'Gặp bác sĩ để khám sức khỏe', jp: ['病院', '医者', '会います。'], blanks: ['で', 'に'], romaji: 'Byouin [de] isha [ni] aimasu.', explain: 'Nơi gặp là bệnh viện dùng「で」; người mình gặp là bác sĩ dùng「に」.', cat: 'NI_DE' },
+    { id: 74, loc: 'hospital', emoji: '🤒', vi: 'Hôm nay tôi bị sốt nhẹ', jp: ['今日、私', '熱 (ねつ)', 'あります。'], blanks: ['は', 'が'], romaji: 'Kyou, watashi [wa] netsu [ga] arimasu.', explain: 'Có triệu chứng bệnh (熱があります) dùng trợ từ「が」.', cat: 'WA_GA' },
+    { id: 75, loc: 'hospital', emoji: '🚑', vi: 'Đến bệnh viện bằng xe cấp cứu', jp: ['救急車 (きゅうきゅうしゃ)', '病院', '行きます。'], blanks: ['で', 'へ'], romaji: 'Kyuukyuusha [de] byouin [e] ikimasu.', explain: 'Phương tiện di chuyển dùng「で」; hướng đến bệnh viện dùng「へ」.', cat: 'NI_DE' },
+
+    // --- BƯU ĐIỆN THÀNH PHỐ (post_office) ---
+    { id: 76, loc: 'post_office', emoji: '📮', vi: 'Gửi bức thư tại bưu điện', jp: ['郵便局 (ゆうびんきょく)', '手紙 (てがみ)', '出します。'], blanks: ['で', 'を'], romaji: 'Yuubinkyoku [de] tegami [wo] dashimasu.', explain: 'Gửi tại bưu điện dùng「で」; gửi cái gì (thư) dùng「を」.', cat: 'NI_DE' },
+    { id: 77, loc: 'post_office', emoji: '📦', vi: 'Gửi quà bằng đường hàng không cho mẹ ở Việt Nam', jp: ['航空便 (こうくうびん)', '母', '荷物を送ります。'], blanks: ['で', 'に'], romaji: 'Koukuubin [de] haha [ni] nimotsu wo okurimasu.', explain: 'Phương thức gửi (bằng đường bay) dùng「で」; người nhận (mẹ) dùng「に」.', cat: 'NI_DE' },
+    { id: 78, loc: 'post_office', emoji: '💌', vi: 'Nhận được một bức thư từ gia đình', jp: ['家族', '手紙', '届きました (とどきました)。'], blanks: ['から', 'が'], romaji: 'Kazoku [kara] tegami [ga] todokimashita.', explain: 'Gửi từ ai dùng「から」; chủ ngữ của tự động từ「届きます」(thư được chuyển tới) dùng「が」.', cat: 'KARA_MADE_TO' },
+    { id: 79, loc: 'post_office', emoji: '🏷️', vi: 'Đi đến bưu điện để mua tem thư', jp: ['郵便局', '切手 (きって)', '買いに行きます。'], blanks: ['へ', 'を'], romaji: 'Yuubinkyoku [e] kitte [wo] kai ni ikimasu.', explain: 'Hướng đi tới bưu điện dùng「へ」; mua tem dùng「を」.', cat: 'NI_HE_WO' },
+    { id: 80, loc: 'post_office', emoji: '🇻🇳', vi: 'Gửi bưu phẩm từ Nhật Bản về đến Việt Nam', jp: ['日本', 'ベトナム', '荷物を送ります。'], blanks: ['から', 'まで'], romaji: 'Nihon [kara] Betonamu [made] nimotsu wo okurimasu.', explain: 'Từ điểm xuất phát (から) đến điểm đích (まで).', cat: 'KARA_MADE_TO' },
+
+    // --- RẠP CHIẾU PHIM (cinema) ---
+    { id: 81, loc: 'cinema', emoji: '🎬', vi: 'Xem phim Anime tại rạp chiếu phim', jp: ['映画館 (えいがかん)', 'アニメの映画', '見ます。'], blanks: ['で', 'を'], romaji: 'Eigakan [de] anime no eiga [wo] mimasu.', explain: 'Nơi xem phim dùng「で」; bộ phim được xem dùng「を」.', cat: 'NI_DE' },
+    { id: 82, loc: 'cinema', emoji: '🍿', vi: 'Đi xem phim cùng với người yêu vào Chủ nhật', jp: ['日曜日、恋人 (こいびと)', '映画', '見ます。'], blanks: ['と', 'を'], romaji: 'Nichiyoubi, koibito [to] eiga [wo] mimasu.', explain: 'Cùng với ai dùng「と」; xem phim dùng「を」.', cat: 'KARA_MADE_TO' },
+    { id: 83, loc: 'cinema', emoji: '🎟️', vi: 'Bộ phim bắt đầu chiếu từ 7 giờ tối', jp: ['映画', '夜7時', '始まります。'], blanks: ['は', 'から'], romaji: 'Eiga [wa] yoru shichi-ji [kara] hajimarimasu.', explain: 'Chủ đề là bộ phim dùng「は」; bắt đầu từ lúc nào dùng「から」.', cat: 'KARA_MADE_TO' },
+    { id: 84, loc: 'cinema', emoji: '🤩', vi: 'Bộ phim Nhật Bản này rất thú vị!', jp: ['この日本の映画', 'とても面白いです。'], blanks: ['は'], romaji: 'Kono Nihon no eiga [wa] totemo omoshiroi desu.', explain: 'Nêu chủ đề nhận xét bằng trợ từ「は」.', cat: 'WA_GA' },
+    { id: 85, loc: 'cinema', emoji: '🚪', vi: 'Bước ra khỏi rạp chiếu phim sau khi hết phim', jp: ['映画館', '出ます (でます)。'], blanks: ['を'], romaji: 'Eigakan [wo] demasu.', explain: 'Bước ra khỏi một tòa nhà/phòng (出ます) luôn dùng trợ từ「を」.', cat: 'NI_HE_WO' },
+    { id: 86, loc: 'cinema', emoji: '🎭', vi: 'Trong các thể loại phim, tôi thích phim hành động nhất', jp: ['映画の中', 'アクション映画', '一番好きです。'], blanks: ['で', 'が'], romaji: 'Eiga no naka [de] akushon eiga [ga] ichiban suki desu.', explain: 'Phạm vi lựa chọn dùng「で」; thích cái gì dùng「が」.', cat: 'NI_DE' },
+
+    // --- PHÒNG TẬP GYM (gym) ---
+    { id: 87, loc: 'gym', emoji: '🏋️', vi: 'Tập thể dục tại phòng Gym mỗi chiều', jp: ['スポーツジム', '運動 (うんどう)', 'します。'], blanks: ['で', 'を'], romaji: 'Supootsu jimu [de] undou [wo] shimasu.', explain: 'Tập luyện tại phòng Gym dùng「で」; thực hiện vận động dùng「を」.', cat: 'NI_DE' },
+    { id: 88, loc: 'gym', emoji: '🏊', vi: 'Bơi lội ở hồ bơi trong phòng Gym', jp: ['ジムのプール', '泳ぎます (およぎます)。'], blanks: ['で'], romaji: 'Jimu no puuru [de] oyogimasu.', explain: 'Nơi diễn ra hoạt động bơi lội dùng trợ từ「で」.', cat: 'NI_DE' },
+    { id: 89, loc: 'gym', emoji: '🎾', vi: 'Chơi quần vợt cùng với bạn Minh', jp: ['ミンさん', 'テニス', 'します。'], blanks: ['と', 'を'], romaji: 'Min-san [to] tenisu [wo] shimasu.', explain: 'Chơi cùng với ai dùng「と」; chơi môn gì dùng「を」.', cat: 'KARA_MADE_TO' },
+    { id: 90, loc: 'gym', emoji: '💪', vi: 'Tôi có thể bơi được 500 mét', jp: ['私', '500メートル泳ぐこと', 'できます。'], blanks: ['は', 'が'], romaji: 'Watashi [wa] gohyaku meetoru oyogu koto [ga] dekimasu.', explain: 'Cấu trúc chỉ khả năng「～ことができます」luôn đi với trợ từ「が」.', cat: 'WA_GA' },
+    { id: 91, loc: 'gym', emoji: '🚿', vi: 'Tắm vòi sen sau khi tập thể hình', jp: ['運動の後、シャワー', '浴びます。'], blanks: ['を'], romaji: 'Undou no ato, shawaa [wo] abimasu.', explain: 'Cụm cố định: tắm vòi sen là「シャワーを浴びます」.', cat: 'NI_HE_WO' },
+    { id: 92, loc: 'gym', emoji: '⏱️', vi: 'Tập luyện từ 5 giờ đến 6 giờ rưỡi chiều', jp: ['5時', '6時半', 'トレーニングします。'], blanks: ['から', 'まで'], romaji: 'Go-ji [kara] roku-ji han [made] toreeningu shimasu.', explain: 'Từ mốc giờ bắt đầu (から) đến mốc giờ kết thúc (まで).', cat: 'KARA_MADE_TO' },
+
+    // --- HIỆU SÁCH KINOKUNIYA (bookstore) ---
+    { id: 93, loc: 'bookstore', emoji: '📖', vi: 'Mua truyện tranh Manga ở hiệu sách', jp: ['本屋 (ほんや)', '漫画 (まんが)', '買います。'], blanks: ['で', 'を'], romaji: 'Hon-ya [de] manga [wo] kaimasu.', explain: 'Mua ở hiệu sách dùng「で」; mua quyển truyện dùng「を」.', cat: 'NI_DE' },
+    { id: 94, loc: 'bookstore', emoji: '📕', vi: 'Tôi muốn mua một cuốn từ điển tiếng Nhật', jp: ['私', '日本語の辞書 (じしょ)', '欲しいです。'], blanks: ['は', 'が'], romaji: 'Watashi [wa] nihongo no jisho [ga] hoshii desu.', explain: 'Muốn có vật gì (欲しいです) luôn dùng trợ từ「が」.', cat: 'WA_GA' },
+    { id: 95, loc: 'bookstore', emoji: '🎁', vi: 'Tặng cuốn sách hay cho người bạn', jp: ['友だち', 'いい本', 'あげます。'], blanks: ['に', 'を'], romaji: 'Tomodachi [ni] ii hon [wo] agemasu.', explain: 'Tặng cho ai dùng「に」; vật đem tặng dùng「を」.', cat: 'NI_DE' },
+    { id: 96, loc: 'bookstore', emoji: '📚', vi: 'Trên kệ sách có rất nhiều tạp chí mới', jp: ['本棚 (ほんだな)', '新しい雑誌', 'あります。'], blanks: ['に', 'が'], romaji: 'Hondana [ni] atarashii zasshi [ga] arimasu.', explain: 'Vị trí tồn tại trên kệ dùng「に」; vật tồn tại dùng「が」.', cat: 'WA_GA' },
+    { id: 97, loc: 'bookstore', emoji: '🚶', vi: 'Đi bộ từ trường học đến hiệu sách', jp: ['学校', '本屋', '歩いて行きます。'], blanks: ['から', 'まで'], romaji: 'Gakkou [kara] hon-ya [made] aruite ikimasu.', explain: 'Từ trường (から) đến hiệu sách (まで).', cat: 'KARA_MADE_TO' },
+    { id: 98, loc: 'bookstore', emoji: '🔍', vi: 'Đi vào hiệu sách để tìm sách luyện thi JLPT', jp: ['本屋', 'JLPTの本', '探しに行きます。'], blanks: ['へ', 'を'], romaji: 'Hon-ya [e] JLPT no hon [wo] sagashi ni ikimasu.', explain: 'Hướng đi tới hiệu sách dùng「へ」; tìm kiếm cái gì dùng「を」.', cat: 'NI_HE_WO' },
+
+    // --- ĐỒN CẢNH SÁT KOBAN (police) ---
+    { id: 99, loc: 'police', emoji: '🚓', vi: 'Hỏi đường chú cảnh sát ở bốt Koban', jp: ['交番 (こうばん) で警官', '道 (みち)', '聞きます。'], blanks: ['に', 'を'], romaji: 'Kouban de keikan [ni] michi [wo] kikimasu.', explain: 'Hỏi ai đó dùng「に」; hỏi nội dung gì (đường đi) dùng「を」.', cat: 'NI_DE' },
+    { id: 100, loc: 'police', emoji: '👛', vi: 'Tìm lại chiếc ví bị đánh rơi ở công viên', jp: ['公園', '落とした財布 (さいふ)', '探します。'], blanks: ['で', 'を'], romaji: 'Kouen [de] otoshita saifu [wo] sagashimasu.', explain: 'Nơi đánh rơi dùng「で」; tìm kiếm chiếc ví dùng「を」.', cat: 'NI_DE' },
+    { id: 101, loc: 'police', emoji: '👮', vi: 'Ở trước đồn cảnh sát có một chú cảnh sát đang đứng', jp: ['交番の前', 'お巡りさん', 'います。'], blanks: ['に', 'が'], romaji: 'Kouban no mae [ni] omawarisan [ga] imasu.', explain: 'Vị trí tồn tại dùng「に」; người tồn tại với「います」dùng「が」.', cat: 'WA_GA' },
+    { id: 102, loc: 'police', emoji: '🗺️', vi: 'Vẽ bản đồ chỉ đường bằng bút bi', jp: ['ボールペン', '地図 (ちず)', '描きます。'], blanks: ['で', 'を'], romaji: 'Boorupen [de] chizu [wo] kakimasu.', explain: 'Công cụ vẽ (bằng bút bi) dùng「で」; vẽ bản đồ dùng「を」.', cat: 'NI_DE' },
+    { id: 103, loc: 'police', emoji: '🙏', vi: 'Nhận lại chiếc ví từ chú cảnh sát', jp: ['お巡りさん', '財布', 'もらいました。'], blanks: ['から', 'を'], romaji: 'Omawarisan [kara] saifu [wo] moraimashita.', explain: 'Nhận từ ai dùng「から」(hoặc に); nhận vật gì dùng「を」.', cat: 'KARA_MADE_TO' },
+
+    // --- TRUNG TÂM THƯƠNG MẠI (department) ---
+    { id: 104, loc: 'department', emoji: '🏬', vi: 'Mua chiếc áo khoác mới ở trung tâm thương mại', jp: ['デパート', '新しいコート', '買います。'], blanks: ['で', 'を'], romaji: 'Depaato [de] atarashii kooto [wo] kaimasu.', explain: 'Mua sắm tại デパート dùng「で」; mua món đồ gì dùng「を」.', cat: 'NI_DE' },
+    { id: 105, loc: 'department', emoji: '⌚', vi: 'Mua đồng hồ đeo tay tặng bố nhân dịp sinh nhật', jp: ['父 (ちち)', '腕時計 (うでどけい)', 'プレゼントします。'], blanks: ['に', 'を'], romaji: 'Chichi [ni] udedokei [wo] purezento shimasu.', explain: 'Người nhận quà dùng「に」; món quà tặng dùng「を」.', cat: 'NI_DE' },
+    { id: 106, loc: 'department', emoji: '👗', vi: 'Đi mua sắm cùng với bạn bè vào cuối tuần', jp: ['週末、友だち', 'デパート', '買い物します。'], blanks: ['と', 'で'], romaji: 'Shuumatsu, tomodachi [to] depaato [de] kaimono shimasu.', explain: 'Đi cùng ai dùng「と」; mua sắm tại đâu dùng「で」.', cat: 'KARA_MADE_TO' },
+    { id: 107, loc: 'department', emoji: '🛗', vi: 'Đi lên tầng 5 bằng thang máy', jp: ['エレベーター', '5階 (ごかい)', '行きます。'], blanks: ['で', 'へ'], romaji: 'Erebeetaa [de] go-kai [e] ikimasu.', explain: 'Phương tiện di chuyển (thang máy) dùng「で」; hướng tới tầng 5 dùng「へ」.', cat: 'NI_DE' },
+    { id: 108, loc: 'department', emoji: '👜', vi: 'Chiếc túi xách này vừa đẹp vừa tiện lợi', jp: ['このかばん', 'きれいで便利です。'], blanks: ['は'], romaji: 'Kono kaban [wa] kirei de benri desu.', explain: 'Chủ đề được đem ra miêu tả đánh dấu bằng「は」.', cat: 'WA_GA' },
+    { id: 109, loc: 'department', emoji: '🕙', vi: 'Trung tâm thương mại mở cửa từ 10 giờ sáng đến 9 giờ tối', jp: ['デパートは朝10時', '夜9時', 'です。'], blanks: ['から', 'まで'], romaji: 'Depaato wa asa juu-ji [kara] yoru ku-ji [made] desu.', explain: 'Từ mốc giờ mở cửa (から) đến giờ đóng cửa (まで).', cat: 'KARA_MADE_TO' },
+
+    // --- SUỐI NƯỚC NÓNG ONSEN (onsen) ---
+    { id: 110, loc: 'onsen', emoji: '♨️', vi: 'Ngâm mình bước vào bồn tắm suối nước nóng Onsen', jp: ['温泉 (おんせん)', 'ゆっくり入ります。'], blanks: ['に'], romaji: 'Onsen [ni] yukkuri hairimasu.', explain: 'Bước vào bồn tắm/suối nước nóng (温泉に入る / お風呂に入る) luôn dùng trợ từ「に」!', cat: 'NI_DE' },
+    { id: 111, loc: 'onsen', emoji: '🚌', vi: 'Đi đến khu suối nước nóng bằng xe buýt du lịch', jp: ['バス', '温泉', '行きます。'], blanks: ['で', 'へ'], romaji: 'Basu [de] onsen [e] ikimasu.', explain: 'Đi bằng xe buýt dùng「で」; hướng đến Onsen dùng「へ」.', cat: 'NI_DE' },
+    { id: 112, loc: 'onsen', emoji: '🥛', vi: 'Uống sữa tươi mát lạnh sau khi tắm Onsen', jp: ['温泉の後、冷たい牛乳', '飲みます。'], blanks: ['を'], romaji: 'Onsen no ato, tsumetai gyuunyuu [wo] nomimasu.', explain: 'Uống sữa tác động trực tiếp lên đồ uống nên dùng「を」.', cat: 'NI_HE_WO' },
+    { id: 113, loc: 'onsen', emoji: '🗾', vi: 'Suối nước nóng này rất nổi tiếng ở Nhật Bản', jp: ['この温泉', '日本', '有名です。'], blanks: ['は', 'で'], romaji: 'Kono onsen [wa] Nihon [de] yuumei desu.', explain: 'Chủ đề là suối nước nóng dùng「は」; nổi tiếng trong phạm vi Nhật Bản dùng「で」.', cat: 'NI_DE' },
+    { id: 114, loc: 'onsen', emoji: '👨‍👩‍👧‍👦', vi: 'Đi du lịch suối nước nóng cùng với gia đình', jp: ['家族', '温泉旅行', '行きます。'], blanks: ['と', 'へ'], romaji: 'Kazoku [to] onsen ryokou [e] ikimasu.', explain: 'Cùng với gia đình dùng「と」; đi du lịch dùng「へ」(hoặc に).', cat: 'KARA_MADE_TO' },
+    { id: 115, loc: 'onsen', emoji: '🏔️', vi: 'Từ bồn tắm Onsen có thể nhìn thấy núi Phú Sĩ', jp: ['温泉', '富士山 (ふじさん)', '見えます。'], blanks: ['から', 'が'], romaji: 'Onsen [kara] Fujisan [ga] miemasu.', explain: 'Nhìn từ vị trí nào dùng「から」; tự động từ chỉ khả năng nhìn thấy「見えます」luôn đi với「が」.', cat: 'WA_GA' },
+
+    // --- SÂN BAY QUỐC TẾ (airport) ---
+    { id: 116, loc: 'airport', emoji: '✈️', vi: 'Bay đến Nhật Bản bằng máy bay', jp: ['飛行機 (ひこうき)', '日本', '行きます。'], blanks: ['で', 'へ'], romaji: 'Hikouki [de] Nihon [e] ikimasu.', explain: 'Phương tiện máy bay dùng「で」; phương hướng đến Nhật Bản dùng「へ」.', cat: 'NI_DE' },
+    { id: 117, loc: 'airport', emoji: '🛫', vi: 'Lên máy bay tại sân bay quốc tế lúc 10 giờ', jp: ['10時', '飛行機', '乗ります。'], blanks: ['に', 'に'], romaji: 'Juu-ji [ni] hikouki [ni] norimasu.', explain: 'Mốc giờ (10 giờ) dùng「に」; lên phương tiện (飛行機に乗る) cũng dùng「に」.', cat: 'NI_DE' },
+    { id: 118, loc: 'airport', emoji: '🛬', vi: 'Xuống máy bay tại sân bay Narita', jp: ['成田空港 (なりたくうこう)', '飛行機', '降ります。'], blanks: ['で', 'を'], romaji: 'Narita kuukou [de] hikouki [wo] orimasu.', explain: 'Nơi diễn ra hành động là sân bay dùng「で」; bước xuống khỏi máy bay (降ります) dùng「を」!', cat: 'NI_HE_WO' },
+    { id: 119, loc: 'airport', emoji: '🇻🇳', vi: 'Bay từ Hà Nội đến Tokyo mất khoảng 5 tiếng', jp: ['ハノイ', '東京', '飛行機で5時間かかります。'], blanks: ['から', 'まで'], romaji: 'Hanoi [kara] Toukyou [made] hikouki de go-jikan kakarimasu.', explain: 'Điểm xuất phát dùng「から」, điểm đến cuối dùng「まで」.', cat: 'KARA_MADE_TO' },
+    { id: 120, loc: 'airport', emoji: '🛂', vi: 'Cho nhân viên sân bay xem hộ chiếu (Passport)', jp: ['係員 (かかりいん)', 'パスポート', '見せます。'], blanks: ['に', 'を'], romaji: 'Kakariin [ni] pasupooto [wo] misemasu.', explain: 'Cho ai xem dùng「に」; xem vật gì (hộ chiếu) dùng「を」.', cat: 'NI_DE' },
+    { id: 121, loc: 'airport', emoji: '🛍️', vi: 'Mua quà lưu niệm ở cửa hàng miễn thuế tại sân bay', jp: ['空港 (くうこう)', 'お土産 (みやげ)', '買います。'], blanks: ['で', 'を'], romaji: 'Kuukou [de] omiyage [wo] kaimasu.', explain: 'Mua tại sân bay dùng「で」; mua quà lưu niệm dùng「を」.', cat: 'NI_DE' },
+    { id: 122, loc: 'airport', emoji: '👋', vi: 'Ra sân bay đón người bạn từ Nhật Bản sang', jp: ['空港', '友だち', '迎えに行きます。'], blanks: ['へ', 'を'], romaji: 'Kuukou [e] tomodachi [wo] mukae ni ikimasu.', explain: 'Đi tới sân bay dùng「へ」; đón ai đó (迎えます) lấy người đó làm tân ngữ dùng「を」.', cat: 'NI_HE_WO' },
+
+    // --- NHIỆM VỤ TỔNG HỢP NÂNG CAO PHÂN BIỆT NHANH ---
+    { id: 123, loc: 'cafe', emoji: '📱', vi: 'Nói chuyện điện thoại bằng tiếng Nhật với bạn', jp: ['日本語', '友だち', '話します。'], blanks: ['で', 'と'], romaji: 'Nihongo [de] tomodachi [to] hanashimasu.', explain: 'Bằng ngôn ngữ nào (tiếng Nhật) dùng「で」; nói chuyện với ai dùng「と」.', cat: 'NI_DE' },
+    { id: 124, loc: 'park', emoji: '🌧️', vi: 'Bầu trời tối sầm và cơn mưa bắt đầu rơi', jp: ['空', '暗くなって、雨', '降っています。'], blanks: ['が', 'が'], romaji: 'Sora [ga] kuraku natte, ame [ga] futte imasu.', explain: 'Hiện tượng tự nhiên (trời tối, mưa rơi, tuyết rơi) chủ ngữ luôn đi với trợ từ「が」!', cat: 'WA_GA' },
+    { id: 125, loc: 'school', emoji: '🎸', vi: 'Tôi có thể chơi đàn Guitar một chút', jp: ['私', 'ギター', '少し弾けます。'], blanks: ['は', 'が'], romaji: 'Watashi [wa] gitaa [ga] sukoshi hikemasu.', explain: 'Động từ thể khả năng (弾けます - có thể đàn) đi với trợ từ「が」.', cat: 'WA_GA' },
+    { id: 126, loc: 'home', emoji: '🧹', vi: 'Dọn dẹp phòng ngủ sạch sẽ vào sáng Chủ nhật', jp: ['日曜日、自分の部屋', '掃除 (そうじ) します。'], blanks: ['を'], romaji: 'Nichiyoubi, jibun no heya [wo] souji shimasu.', explain: 'Dọn dẹp cái gì (phòng của mình) tác động lên căn phòng nên dùng「を」.', cat: 'NI_HE_WO' },
+    { id: 127, loc: 'station', emoji: '🔄', vi: 'Chuyển sang tuyến tàu Yamanote tại ga Shinjuku', jp: ['新宿駅', '山手線 (やまのてせん)', '乗り換えます。'], blanks: ['で', 'に'], romaji: 'Shinjuku-eki [de] Yamanote-sen [ni] norikaemasu.', explain: 'Chuyển tàu tại ga nào dùng「で」; chuyển sang tuyến tàu nào (乗り換える) dùng「に」.', cat: 'NI_DE' },
+    { id: 128, loc: 'restaurant', emoji: '🍻', vi: 'Cạn ly chúc mừng chiến thắng cùng tất cả mọi người!', jp: ['レストラン', 'みんな', '乾杯 (かんぱい) します！'], blanks: ['で', 'と'], romaji: 'Resutoran [de] minna [to] kanpai shimasu!', explain: 'Tại nhà hàng dùng「で」; cùng với mọi người dùng「と」.', cat: 'KARA_MADE_TO' }
+];
+
+// ============================================================================
+// 4. PLAYER, VEHICLES, SHINKANSEN, ENVIRONMENT & HD-2D JAPANESE PROPS STATE
+// ============================================================================
+const player = {
+    x: 780,
+    y: 780,
+    vx: 0,
+    vy: 0,
+    radius: 18,
+    angle: Math.PI / 2,
+    inCar: false,
+    hasUnlockedCar: false,
+    yen: 15000,
+    completedCount: 0,
+    streak: 0,
+    bestStreak: 0,
+    stepFrame: 0,
+    isMoving: false
+};
+
+const parkedSportsCar = {
+    x: 3220,
+    y: 740,
+    angle: Math.PI
+};
+
+const envState = {
+    timeMode: 'AUTO',
+    clock: 0.25,
+    weather: 'SAKURA',
+    particles: [],
+    rainRipples: [],
+    lightningAlpha: 0
+};
+
+for (let i = 0; i < 110; i++) {
+    envState.particles.push({
+        x: Math.random() * 2000,
+        y: Math.random() * 1200,
+        vx: -1.2 - Math.random() * 1.5,
+        vy: 1.4 + Math.random() * 1.8,
+        size: 4 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.08
+    });
+}
+
+const RAILWAY_Y = 2035;
+const shinkansen = {
+    x: -1200,
+    y: RAILWAY_Y,
+    vx: 19,
+    length: 560,
+    crossingClosed: false,
+    warningTimer: 0,
+    bellTick: 0
+};
+
+const streetLamps = [];
+const vendingMachines = [];
+const roadCenters = [750, 1450, 2150, 2850];
+
+roadCenters.forEach(rx => {
+    for (let y = 320; y < WORLD_SIZE - 350; y += 340) {
+        if (Math.abs(y - RAILWAY_Y) > 70) {
+            streetLamps.push({ x: rx - 78, y });
+            streetLamps.push({ x: rx + 78, y: y + 170 });
+        }
+    }
+});
+
+BUILDINGS.forEach((b, i) => {
+    if (b.id !== 'park') {
+        vendingMachines.push({
+            x: b.x - 16,
+            y: b.y + b.h - 24,
+            color: i % 2 === 0 ? '#ef4444' : '#0284c7'
+        });
+    }
+});
+
+const keys = { up: false, down: false, left: false, right: false };
+const joystickInput = { active: false, dx: 0, dy: 0 };
+const pointerTarget = { active: false, x: 0, y: 0, autoOpenAction: false };
+let filterMode = 'ALL';
+let completedQuestIds = new Set();
+let currentQuest = ALL_QUESTS[0];
+let activeQuestion = null;
+let selectedBlankAnswers = [];
+let floatingTexts = [];
+let actionEffectParticles = [];
+let tireAndDustParticles = [];
+let scorchedCraters = [];
+
+const bombState = {
+    active: false,
+    phase: 'none',
+    bombY: 0,
+    targetX: 0,
+    targetY: 0,
+    timer: 0,
+    shockwaveRadius: 0,
+    particles: [],
+    wrongChoiceStr: '',
+    rightChoiceStr: ''
+};
+
+const aiCars = [];
+const carColors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#e2e8f0'];
+for (let i = 0; i < 22; i++) {
+    const isHorizontal = i % 2 === 0;
+    const roadCoord = roadCenters[i % roadCenters.length];
+    const dir = (i % 4 < 2) ? 1 : -1;
+    const laneOffset = dir === 1 ? 26 : -26;
+    aiCars.push({
+        x: isHorizontal ? Math.random() * WORLD_SIZE : roadCoord + laneOffset,
+        y: isHorizontal ? roadCoord - laneOffset : Math.random() * WORLD_SIZE,
+        vx: isHorizontal ? dir * (2.2 + Math.random() * 1.2) : 0,
+        vy: isHorizontal ? 0 : dir * (2.2 + Math.random() * 1.2),
+        color: carColors[i % carColors.length],
+        isHorizontal
+    });
+}
+
+const aiPedestrians = [];
+const pedNames = ['Bạn Lan', 'Bạn Minh', 'Tanaka-san', 'Yuki-san', 'Sato-san', 'Hương', 'Kenji', 'Sakura'];
+const pedOutfits = ['#f43f5e', '#3b82f6', '#10b981', '#a855f7', '#f59e0b', '#06b6d4', '#ec4899', '#6366f1'];
+const pedPhrases = [
+    'こんにちは！ (Xin chào!)',
+    'いい天気ですね (Trời đẹp nhỉ!)',
+    'お腹がすいた… (Đói bụng quá)',
+    '日本語は楽しい！ (Tiếng Nhật thật thú vị!)',
+    '駅はどこですか？ (Nhà ga ở đâu nhỉ?)',
+    'コーヒーを飲みたい (Muốn uống cà phê quá)',
+    '気をつけてね！ (Đi đường cẩn thận nhé!)',
+    'ラーメンが大好き！ (Mình rất thích mì Ramen!)'
+];
+
+BUILDINGS.forEach((b, idx) => {
+    aiPedestrians.push({
+        name: pedNames[idx % pedNames.length],
+        outfit: pedOutfits[idx % pedOutfits.length],
+        phrase: pedPhrases[idx % pedPhrases.length],
+        x: b.x + b.w / 2 + (Math.random() * 80 - 40),
+        y: b.y + b.h + 44,
+        baseX: b.x + b.w / 2,
+        baseY: b.y + b.h + 44,
+        dir: Math.random() < 0.5 ? 1 : -1,
+        step: Math.random() * 10,
+        buildingId: b.id
+    });
+});
+
+const cityTrees = [];
+for (let gx = 200; gx < WORLD_SIZE - 200; gx += 155) {
+    for (let gy = 200; gy < WORLD_SIZE - 200; gy += 155) {
+        const nearRoadX = roadCenters.some(r => Math.abs(gx - r) < 115);
+        const nearRoadY = roadCenters.some(r => Math.abs(gy - r) < 115);
+        const nearRail = Math.abs(gy - RAILWAY_Y) < 65;
+        const insideBuilding = BUILDINGS.some(b => gx > b.x - 45 && gx < b.x + b.w + 45 && gy > b.y - 45 && gy < b.y + b.h + 65);
+        if (!nearRoadX && !nearRoadY && !nearRail && !insideBuilding && Math.random() < 0.58) {
+            cityTrees.push({
+                x: gx + (Math.random() * 30 - 15),
+                y: gy + (Math.random() * 30 - 15),
+                r: 19 + Math.random() * 9,
+                isSakura: Math.random() < 0.42
+            });
+        }
+    }
+}
+
+// ============================================================================
+// 5. CANVAS SETUP & PANORAMIC CAMERA TRACKING
+// ============================================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const miniCanvas = document.getElementById('minimapCanvas');
+const miniCtx = miniCanvas.getContext('2d');
+
+const camera = {
+    x: 0,
+    y: 0,
+    zoom: 0.55,
+    targetZoom: 0.55,
+    presetIndex: 0
+};
+
+const ZOOM_PRESETS = [
+    { name: 'Toàn cảnh', factor: 1.0 },
+    { name: 'Siêu rộng', factor: 0.72 },
+    { name: 'Toàn TP', factor: 0.46 },
+    { name: 'Cận cảnh', factor: 1.38 }
+];
+
+function computeResponsiveBaseZoom() {
+    const minDim = Math.min(window.innerWidth, window.innerHeight);
+    const maxDim = Math.max(window.innerWidth, window.innerHeight);
+    if (minDim <= 450) return 0.42;
+    if (maxDim <= 1024) return 0.52;
+    return 0.64;
+}
+
+function updateTargetZoomFromPreset() {
+    const base = computeResponsiveBaseZoom();
+    const mult = ZOOM_PRESETS[camera.presetIndex].factor;
+    camera.targetZoom = Math.max(0.24, Math.min(1.15, base * mult));
+}
+
+function cycleZoomPreset() {
+    camera.presetIndex = (camera.presetIndex + 1) % ZOOM_PRESETS.length;
+    updateTargetZoomFromPreset();
+    const preset = ZOOM_PRESETS[camera.presetIndex];
+    const lbl = document.getElementById('labelZoomPreset');
+    if (lbl) lbl.textContent = preset.name;
+    spawnFloatingText(player.x, player.y - 45, `🔍 Góc nhìn: ${preset.name}`, '#38bdf8');
+}
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    updateTargetZoomFromPreset();
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+camera.zoom = camera.targetZoom;
+
+canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.06 : 0.06;
+    camera.targetZoom = Math.max(0.24, Math.min(1.15, camera.targetZoom + delta));
+}, { passive: false });
+
+// ============================================================================
+// 6. QUEST & PARTICLE CHALLENGE LOGIC
+// ============================================================================
+function getBuildingById(id) {
+    return BUILDINGS.find(b => b.id === id) || BUILDINGS[0];
+}
+
+function getFilteredQuests() {
+    if (filterMode === 'ALL') return ALL_QUESTS;
+    return ALL_QUESTS.filter(q => q.cat === filterMode);
+}
+
+function pickNextQuest() {
+    const pool = getFilteredQuests();
+    const uncompleted = pool.filter(q => !completedQuestIds.has(q.id));
+    if (uncompleted.length > 0) {
+        currentQuest = uncompleted[Math.floor(Math.random() * uncompleted.length)];
+    } else {
+        currentQuest = pool[Math.floor(Math.random() * pool.length)];
+    }
+    updateHUD();
+}
+
+function changeFilterMode(mode) {
+    filterMode = mode;
+    pickNextQuest();
+}
+
+function skipCurrentQuest() {
+    pickNextQuest();
+    spawnFloatingText(player.x, player.y - 30, '🔄 Đã đổi nhiệm vụ mới!', '#38bdf8');
+}
+
+function teleportToQuestTarget() {
+    if (!currentQuest || bombState.active) return;
+    const b = getBuildingById(currentQuest.loc);
+    player.x = b.x + b.w / 2;
+    player.y = b.y + b.h + 34;
+    pointerTarget.active = false;
+    if (player.inCar) {
+        parkedSportsCar.x = player.x;
+        parkedSportsCar.y = player.y;
+    }
+    spawnFloatingText(player.x, player.y - 35, `⚡ Đã tới ${b.name}!`, '#facc15');
+}
+
+function teleportToBuilding(buildingId) {
+    const b = getBuildingById(buildingId);
+    player.x = b.x + b.w / 2;
+    player.y = b.y + b.h + 34;
+    pointerTarget.active = false;
+    toggleModal('fullMapModal', false);
+    spawnFloatingText(player.x, player.y - 35, `⚡ Đã dịch chuyển tới ${b.name}!`, '#38bdf8');
+}
+
+function updateHUD() {
+    document.getElementById('statYen').textContent = player.yen.toLocaleString('en-US');
+    document.getElementById('statCompleted').textContent = completedQuestIds.size;
+    document.getElementById('statTotalQuests').textContent = ALL_QUESTS.length;
+    document.getElementById('statStreak').textContent = player.streak;
+
+    const b = getBuildingById(currentQuest.loc);
+    document.getElementById('hudQuestTarget').textContent = `📍 Đích: ${b.name} (${b.jp})`;
+    document.getElementById('hudQuestTitle').textContent = `${currentQuest.emoji} ${currentQuest.vi}`;
+
+    const badge = document.getElementById('vehicleBadge');
+    const avatar = document.getElementById('avatarIcon');
+    if (player.inCar) {
+        badge.textContent = '🏎️ Đang lái Siêu Xe';
+        badge.className = 'text-[10px] sm:text-[11px] bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full font-black cursor-pointer';
+        avatar.textContent = '🏎️';
+    } else {
+        badge.textContent = player.hasUnlockedCar ? '🚶 Đi bộ (Bấm để lên xe)' : '🚶 Đi bộ';
+        badge.className = 'text-[10px] sm:text-[11px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2 py-0.5 rounded-full font-semibold cursor-pointer';
+        avatar.textContent = '🧑‍🎓';
+    }
+}
+
+function getNearbyBuilding() {
+    for (const b of BUILDINGS) {
+        const doorX = b.x + b.w / 2;
+        const doorY = b.y + b.h + 20;
+        const dist = Math.hypot(player.x - doorX, player.y - doorY);
+        if (dist < 115) return b;
+    }
+    return null;
+}
+
+function triggerLocationAction() {
+    if (bombState.active) return;
+    if (!document.getElementById('particleModal').classList.contains('hidden')) return;
+
+    const nearB = getNearbyBuilding();
+    if (!nearB) {
+        spawnFloatingText(player.x, player.y - 30, '⚠️ Hãy lại gần cửa một tòa nhà!', '#fbbf24');
+        return;
+    }
+
+    let questionToAsk = null;
+    if (currentQuest && currentQuest.loc === nearB.id) {
+        questionToAsk = currentQuest;
+    } else {
+        const locQuests = ALL_QUESTS.filter(q => q.loc === nearB.id);
+        const uncompletedLoc = locQuests.filter(q => !completedQuestIds.has(q.id));
+        questionToAsk = uncompletedLoc.length > 0
+            ? uncompletedLoc[Math.floor(Math.random() * uncompletedLoc.length)]
+            : locQuests[Math.floor(Math.random() * locQuests.length)];
+    }
+
+    openParticleModal(questionToAsk, nearB);
+}
+
+function openParticleModal(quest, building) {
+    activeQuestion = quest;
+    selectedBlankAnswers = [];
+    document.getElementById('modalLocationBadge').textContent = `${building.icon} ${building.name}`;
+    document.getElementById('modalActionEmoji').textContent = quest.emoji;
+    document.getElementById('modalActionVi').textContent = quest.vi;
+
+    const maskedRomaji = quest.romaji.replace(/\[.*?\]/g, '[ ? ]');
+    document.getElementById('modalReading').textContent = maskedRomaji;
+    document.getElementById('modalHintBox').classList.add('hidden');
+    document.getElementById('modalHintBox').innerHTML = `<strong>💡 Gợi ý:</strong> ${quest.explain}`;
+
+    renderSentenceSlots();
+    const modal = document.getElementById('particleModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeParticleModal() {
+    const modal = document.getElementById('particleModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+function toggleHintBox() {
+    document.getElementById('modalHintBox').classList.toggle('hidden');
+}
+
+function resetSelectedSlots() {
+    selectedBlankAnswers = [];
+    renderSentenceSlots();
+}
+
+function renderSentenceSlots() {
+    const container = document.getElementById('modalSentenceJP');
+    container.innerHTML = '';
+    const q = activeQuestion;
+    if (!q) return;
+
+    for (let i = 0; i < q.jp.length; i++) {
+        const span = document.createElement('span');
+        span.textContent = q.jp[i];
+        container.appendChild(span);
+
+        if (i < q.blanks.length) {
+            const slot = document.createElement('span');
+            const filledVal = selectedBlankAnswers[i];
+            const isCurrentActive = (i === selectedBlankAnswers.length);
+
+            if (filledVal) {
+                slot.className = 'inline-flex items-center justify-center min-w-[52px] px-3 py-1 mx-1 rounded-xl bg-amber-400 text-slate-950 font-black border-2 border-white shadow';
+                slot.textContent = filledVal;
+            } else if (isCurrentActive) {
+                slot.className = 'inline-flex items-center justify-center min-w-[52px] px-3 py-1 mx-1 rounded-xl bg-sky-500/20 text-sky-300 font-black border-2 border-dashed border-sky-400 animate-pulse';
+                slot.textContent = '？';
+            } else {
+                slot.className = 'inline-flex items-center justify-center min-w-[52px] px-3 py-1 mx-1 rounded-xl bg-slate-800 text-slate-500 font-black border-2 border-slate-700';
+                slot.textContent = '？';
+            }
+            container.appendChild(slot);
+        }
+    }
+
+    const clearBtn = document.getElementById('btnClearSlots');
+    if (selectedBlankAnswers.length > 0) {
+        clearBtn.classList.remove('hidden');
+    } else {
+        clearBtn.classList.add('hidden');
+    }
+}
+
+function buildFullJapaneseSentence(quest, answersArray) {
+    let result = '';
+    for (let i = 0; i < quest.jp.length; i++) {
+        result += quest.jp[i].replace(/\s*\(.*?\)/g, '');
+        if (i < quest.blanks.length) {
+            result += (answersArray[i] || quest.blanks[i]);
+        }
+    }
+    return result;
+}
+
+function speakCurrentQuestion() {
+    if (!activeQuestion) return;
+    const cleanSentence = buildFullJapaneseSentence(activeQuestion, activeQuestion.blanks);
+    AudioEngine.speakJP(cleanSentence);
+}
+
+function selectParticle(p) {
+    if (!activeQuestion || bombState.active) return;
+
+    selectedBlankAnswers.push(p);
+    renderSentenceSlots();
+
+    if (selectedBlankAnswers.length === activeQuestion.blanks.length) {
+        const isAllCorrect = activeQuestion.blanks.every((ans, idx) => ans === selectedBlankAnswers[idx]);
+        setTimeout(() => {
+            if (isAllCorrect) {
+                handleCorrectParticle();
+            } else {
+                handleWrongParticleAndDropBomb();
+            }
+        }, 160);
+    }
+}
+
+function handleCorrectParticle() {
+    closeParticleModal();
+    AudioEngine.playSuccess();
+
+    const fullJP = buildFullJapaneseSentence(activeQuestion, activeQuestion.blanks);
+    AudioEngine.speakJP(fullJP);
+
+    completedQuestIds.add(activeQuestion.id);
+    player.completedCount++;
+    player.streak++;
+    if (player.streak > player.bestStreak) player.bestStreak = player.streak;
+    const reward = 2500 + (player.streak * 300);
+    player.yen += reward;
+
+    if (activeQuestion.unlockCar || activeQuestion.loc === 'car_dealer') {
+        player.hasUnlockedCar = true;
+        player.inCar = true;
+        spawnFloatingText(player.x, player.y - 60, '🏎️ ĐÃ MỞ KHÓA & LÊN SIÊU XE!', '#facc15');
+    }
+
+    const banner = document.getElementById('successBanner');
+    document.getElementById('successJP').textContent = `${activeQuestion.emoji} ${fullJP}`;
+    document.getElementById('successExplain').textContent = `💡 ${activeQuestion.explain} (+${reward.toLocaleString()}¥)`;
+    banner.classList.remove('hidden');
+    setTimeout(() => {
+        banner.classList.add('hidden');
+    }, 4200);
+
+    spawnActionParticles(player.x, player.y, activeQuestion.emoji);
+    spawnFloatingText(player.x, player.y - 30, `✅ ${activeQuestion.vi} (+${reward}¥)`, '#34d399');
+
+    if (currentQuest && currentQuest.id === activeQuestion.id) {
+        pickNextQuest();
+    } else {
+        updateHUD();
+    }
+}
+
+// ============================================================================
+// 7. BOMB DROP & EXPLOSION GAME OVER SEQUENCE (KHI CHỌN SAI TRỢ TỪ)
+// ============================================================================
+function handleWrongParticleAndDropBomb() {
+    closeParticleModal();
+    player.streak = 0;
+    pointerTarget.active = false;
+    updateHUD();
+
+    bombState.active = true;
+    bombState.phase = 'falling';
+    bombState.targetX = player.x;
+    bombState.targetY = player.y;
+    bombState.bombY = player.y - 680;
+    bombState.timer = 0;
+    bombState.shockwaveRadius = 10;
+    bombState.particles = [];
+    bombState.wrongChoiceStr = selectedBlankAnswers.join(' , ');
+    bombState.rightChoiceStr = activeQuestion.blanks.join(' , ');
+
+    AudioEngine.playBombWhistle();
+    spawnFloatingText(player.x, player.y - 50, '😱 SAI TRỢ TỪ RỒI! COI CHỪNG BOM RƠI!', '#f43f5e');
+}
+
+function updateBombAnimation() {
+    if (!bombState.active) return;
+
+    if (bombState.phase === 'falling') {
+        bombState.bombY += 16;
+        if (bombState.bombY >= bombState.targetY - 12) {
+            bombState.phase = 'exploding';
+            bombState.timer = 0;
+            bombState.shockwaveRadius = 12;
+            AudioEngine.playExplosion();
+
+            scorchedCraters.push({
+                x: bombState.targetX,
+                y: bombState.targetY,
+                r: 58
+            });
+            if (scorchedCraters.length > 10) scorchedCraters.shift();
+
+            document.body.classList.add('screen-shake');
+            const flash = document.getElementById('explosionFlash');
+            flash.style.opacity = '0.75';
+            setTimeout(() => { flash.style.opacity = '0'; }, 320);
+            setTimeout(() => { document.body.classList.remove('screen-shake'); }, 700);
+
+            for (let i = 0; i < 85; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 13;
+                const colors = ['#ef4444', '#f97316', '#facc15', '#ffffff', '#475569'];
+                bombState.particles.push({
+                    x: bombState.targetX,
+                    y: bombState.targetY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: 6 + Math.random() * 18,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1
+                });
+            }
+        }
+    } else if (bombState.phase === 'exploding') {
+        bombState.timer++;
+        bombState.shockwaveRadius += 14;
+        bombState.particles.forEach(pt => {
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            pt.vx *= 0.94;
+            pt.vy *= 0.94;
+            pt.alpha = Math.max(0, pt.alpha - 0.018);
+        });
+
+        if (bombState.timer > 56) {
+            bombState.phase = 'done';
+            showGameOverModal();
+        }
+    }
+}
+
+function showGameOverModal() {
+    if (!activeQuestion) return;
+    const fullJP = buildFullJapaneseSentence(activeQuestion, activeQuestion.blanks);
+    document.getElementById('goSentenceFull').textContent = fullJP;
+    document.getElementById('goMeaning').textContent = `Nghĩa: "${activeQuestion.vi}"`;
+    document.getElementById('goWrongChoice').textContent = bombState.wrongChoiceStr;
+    document.getElementById('goRightChoice').textContent = bombState.rightChoiceStr;
+    document.getElementById('goExplanation').textContent = activeQuestion.explain;
+    document.getElementById('goStatQuests').textContent = completedQuestIds.size;
+    document.getElementById('goStatStreak').textContent = player.bestStreak;
+
+    const modal = document.getElementById('gameOverModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function restartFullGame() {
+    document.getElementById('gameOverModal').classList.add('hidden');
+    document.getElementById('gameOverModal').classList.remove('flex');
+
+    bombState.active = false;
+    bombState.phase = 'none';
+    player.x = 780;
+    player.y = 780;
+    player.inCar = false;
+    player.yen = 15000;
+    player.streak = 0;
+    completedQuestIds.clear();
+    pickNextQuest();
+    spawnFloatingText(player.x, player.y - 30, '🌟 Bắt đầu cuộc sống mới tại Thành Phố Trợ Từ!', '#38bdf8');
+}
+
+function reviveAtSpot() {
+    document.getElementById('gameOverModal').classList.add('hidden');
+    document.getElementById('gameOverModal').classList.remove('flex');
+    bombState.active = false;
+    bombState.phase = 'none';
+    if (activeQuestion) {
+        const b = getBuildingById(activeQuestion.loc);
+        openParticleModal(activeQuestion, b);
+    }
+}
+
+// ============================================================================
+// 8. ENVIRONMENT & MULTI-DEVICE CONTROLS (PC, TABLET, MOBILE LANDSCAPE)
+// ============================================================================
+function cycleTimeOfDay() {
+    const order = ['AUTO', 'DAY', 'SUNSET', 'NIGHT'];
+    const labels = {
+        AUTO: '🌅 <span id="labelTimeOfDay" class="hidden 2xl:inline">Tự động</span>',
+        DAY: '☀️ <span id="labelTimeOfDay" class="hidden 2xl:inline">Ban ngày</span>',
+        SUNSET: '🌇 <span id="labelTimeOfDay" class="hidden 2xl:inline">Hoàng hôn</span>',
+        NIGHT: '🌙 <span id="labelTimeOfDay" class="hidden 2xl:inline">Ban đêm</span>'
+    };
+    const nextIdx = (order.indexOf(envState.timeMode) + 1) % order.length;
+    envState.timeMode = order[nextIdx];
+    document.getElementById('btnTimeOfDay').innerHTML = labels[envState.timeMode];
+}
+
+function cycleWeather() {
+    const order = ['SAKURA', 'RAIN', 'CLEAR'];
+    const labels = {
+        SAKURA: '🌸 <span id="labelWeather" class="hidden 2xl:inline">Hoa anh đào</span>',
+        RAIN: '🌧️ <span id="labelWeather" class="hidden 2xl:inline">Mưa & Sấm</span>',
+        CLEAR: '☀️ <span id="labelWeather" class="hidden 2xl:inline">Quang đãng</span>'
+    };
+    const nextIdx = (order.indexOf(envState.weather) + 1) % order.length;
+    envState.weather = order[nextIdx];
+    document.getElementById('btnWeather').innerHTML = labels[envState.weather];
+}
+
+function toggleFullScreen() {
+    try {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        } else {
+            document.exitFullscreen();
+        }
+    } catch (e) {}
+}
+
+function isAnyModalOpen() {
+    const modalIds = ['particleModal', 'gameOverModal', 'guideModal', 'questListModal', 'fullMapModal'];
+    return modalIds.some(id => !document.getElementById(id).classList.contains('hidden'));
+}
+
+window.addEventListener('keydown', (e) => {
+    const code = e.code;
+    if (code === 'KeyW' || code === 'ArrowUp') { keys.up = true; pointerTarget.active = false; }
+    if (code === 'KeyS' || code === 'ArrowDown') { keys.down = true; pointerTarget.active = false; }
+    if (code === 'KeyA' || code === 'ArrowLeft') { keys.left = true; pointerTarget.active = false; }
+    if (code === 'KeyD' || code === 'ArrowRight') { keys.right = true; pointerTarget.active = false; }
+
+    if (code === 'Space' || code === 'Enter') {
+        if (!isAnyModalOpen()) {
+            e.preventDefault();
+            triggerLocationAction();
+        }
+    }
+    if (code === 'KeyV') {
+        if (!isAnyModalOpen()) toggleVehicleQuick();
+    }
+    if (code === 'KeyM') {
+        const mapModal = document.getElementById('fullMapModal');
+        toggleModal('fullMapModal', mapModal.classList.contains('hidden'));
+    }
+    if (code === 'Escape') {
+        closeParticleModal();
+        toggleModal('guideModal', false);
+        toggleModal('questListModal', false);
+        toggleModal('fullMapModal', false);
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    const code = e.code;
+    if (code === 'KeyW' || code === 'ArrowUp') keys.up = false;
+    if (code === 'KeyS' || code === 'ArrowDown') keys.down = false;
+    if (code === 'KeyA' || code === 'ArrowLeft') keys.left = false;
+    if (code === 'KeyD' || code === 'ArrowRight') keys.right = false;
+});
+
+// Initialize Virtual Analog Joystick & Direct Tap/Click-to-Move
+(function initMultiDeviceControls() {
+    const zone = document.getElementById('joystickZone');
+    const knob = document.getElementById('joystickKnob');
+    const maxRadius = 38;
+
+    function handleJoystickMove(clientX, clientY) {
+        const rect = zone.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        let dx = clientX - centerX;
+        let dy = clientY - centerY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxRadius) {
+            dx = (dx / dist) * maxRadius;
+            dy = (dy / dist) * maxRadius;
+        }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joystickInput.active = dist > 5;
+        joystickInput.dx = dx / maxRadius;
+        joystickInput.dy = dy / maxRadius;
+        if (joystickInput.active) pointerTarget.active = false;
+    }
+
+    function resetJoystick() {
+        joystickInput.active = false;
+        joystickInput.dx = 0;
+        joystickInput.dy = 0;
+        knob.style.transform = 'translate(0px, 0px)';
+    }
+
+    zone.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        zone.setPointerCapture(e.pointerId);
+        handleJoystickMove(e.clientX, e.clientY);
+    });
+    zone.addEventListener('pointermove', (e) => {
+        if (zone.hasPointerCapture(e.pointerId)) {
+            handleJoystickMove(e.clientX, e.clientY);
+        }
+    });
+    zone.addEventListener('pointerup', resetJoystick);
+    zone.addEventListener('pointercancel', resetJoystick);
+
+    // Direct Tap / Click on Canvas to Move or Interact with Building
+    canvas.addEventListener('pointerdown', (e) => {
+        if (isAnyModalOpen() || bombState.active) return;
+        const worldX = (e.clientX / camera.zoom) + camera.x;
+        const worldY = (e.clientY / camera.zoom) + camera.y;
+
+        const tappedBuilding = BUILDINGS.find(b =>
+            worldX >= b.x - 35 && worldX <= b.x + b.w + 35 &&
+            worldY >= b.y - 35 && worldY <= b.y + b.h + 75
+        );
+
+        if (tappedBuilding) {
+            const doorX = tappedBuilding.x + tappedBuilding.w / 2;
+            const doorY = tappedBuilding.y + tappedBuilding.h + 28;
+            if (Math.hypot(player.x - doorX, player.y - doorY) < 155) {
+                triggerLocationAction();
+                return;
+            }
+            pointerTarget.x = doorX;
+            pointerTarget.y = doorY;
+            pointerTarget.active = true;
+            pointerTarget.autoOpenAction = true;
+            spawnFloatingText(doorX, doorY - 20, `🏃 Đang chạy tới ${tappedBuilding.name}...`, '#facc15');
+        } else {
+            pointerTarget.x = Math.max(80, Math.min(WORLD_SIZE - 80, worldX));
+            pointerTarget.y = Math.max(80, Math.min(WORLD_SIZE - 80, worldY));
+            pointerTarget.active = true;
+            pointerTarget.autoOpenAction = false;
+        }
+    });
+})();
+
+function toggleVehicleQuick() {
+    if (bombState.active) return;
+    const distToParked = Math.hypot(player.x - parkedSportsCar.x, player.y - parkedSportsCar.y);
+
+    if (player.inCar) {
+        player.inCar = false;
+        parkedSportsCar.x = player.x + 42;
+        parkedSportsCar.y = player.y;
+        parkedSportsCar.angle = player.angle;
+        spawnFloatingText(player.x, player.y - 30, '🚶 Đã xuống xe đi bộ', '#cbd5e1');
+    } else if (player.hasUnlockedCar || distToParked < 140) {
+        player.hasUnlockedCar = true;
+        player.inCar = true;
+        spawnFloatingText(player.x, player.y - 30, '🏎️ Đã lên Siêu Xe Thể Thao!', '#facc15');
+    } else {
+        spawnFloatingText(player.x, player.y - 35, '💡 Hãy tới Showroom Siêu Xe (車屋) hoặc làm nhiệm vụ mua xe!', '#fbbf24');
+    }
+    updateHUD();
+}
+
+function toggleModal(modalId, show) {
+    const el = document.getElementById(modalId);
+    if (show) {
+        if (modalId === 'questListModal') renderQuestListModal();
+        if (modalId === 'fullMapModal') renderFullMapModal();
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+    } else {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+    }
+}
+
+function renderQuestListModal() {
+    const container = document.getElementById('questListContainer');
+    container.innerHTML = '';
+    ALL_QUESTS.forEach(q => {
+        const b = getBuildingById(q.loc);
+        const done = completedQuestIds.has(q.id);
+        const row = document.createElement('div');
+        row.className = `flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl border ${done ? 'bg-emerald-950/30 border-emerald-600/40' : 'bg-slate-950 border-slate-800'}`;
+        row.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">${q.emoji}</span>
+                <div>
+                    <div class="font-bold text-white flex items-center gap-2">
+                        <span>#${q.id}. ${q.vi}</span>
+                        ${done ? '<span class="text-[10px] bg-emerald-500 text-slate-950 font-black px-2 py-0.5 rounded-full">ĐÃ XONG</span>' : ''}
+                    </div>
+                    <div class="text-xs text-slate-400">📍 ${b.name} (${b.jp}) • Trợ từ cần điền: <span class="text-amber-300 font-bold">${q.blanks.length} ô</span></div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="selectQuestFromList(${q.id}, false)" class="bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">🎯 Chọn NV</button>
+                <button onclick="selectQuestFromList(${q.id}, true)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black px-3 py-1.5 rounded-xl">⚡ Tới làm ngay</button>
+            </div>
+        `;
+        container.appendChild(row);
+    });
+}
+
+function selectQuestFromList(questId, teleportNow) {
+    const found = ALL_QUESTS.find(q => q.id === questId);
+    if (!found) return;
+    currentQuest = found;
+    updateHUD();
+    toggleModal('questListModal', false);
+    if (teleportNow) {
+        teleportToQuestTarget();
+    }
+}
+
+function renderFullMapModal() {
+    const grid = document.getElementById('fullMapLocationsGrid');
+    grid.innerHTML = '';
+    BUILDINGS.forEach(b => {
+        const isTarget = currentQuest && currentQuest.loc === b.id;
+        const locQuests = ALL_QUESTS.filter(q => q.loc === b.id);
+        const doneCount = locQuests.filter(q => completedQuestIds.has(q.id)).length;
+
+        const card = document.createElement('div');
+        card.onclick = () => teleportToBuilding(b.id);
+        card.className = `cursor-pointer p-3 rounded-2xl border transition transform hover:-translate-y-1 ${isTarget ? 'bg-amber-500/20 border-2 border-amber-400 shadow-lg' : 'bg-slate-950 hover:bg-slate-800/80 border-slate-800'}`;
+        card.innerHTML = `
+            <div class="flex items-center justify-between">
+                <span class="text-2xl">${b.icon}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isTarget ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">
+                    ${doneCount}/${locQuests.length} NV
+                </span>
+            </div>
+            <div class="font-extrabold text-sm text-white mt-1.5">${b.name}</div>
+            <div class="jp-font text-xs text-amber-300 font-bold">${b.jp}</div>
+            <div class="text-[11px] text-slate-400 mt-1 line-clamp-2">${b.desc}</div>
+            <div class="mt-2 text-[11px] text-sky-400 font-bold">⚡ Chạm để tới ngay →</div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+// ============================================================================
+// 9. GAME LOOP: UPDATE PHYSICS, SHINKANSEN, SLIDING DOORS & WEATHER
+// ============================================================================
+function spawnFloatingText(x, y, text, color = '#ffffff') {
+    floatingTexts.push({ x, y, text, color, alpha: 1, vy: -1.2 });
+}
+
+function spawnActionParticles(x, y, emoji) {
+    for (let i = 0; i < 18; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 4.5;
+        actionEffectParticles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.5,
+            emoji: i % 3 === 0 ? emoji : '✨',
+            alpha: 1
+        });
+    }
+}
+
+function isCollidingWithBuilding(nx, ny, radius) {
+    for (const b of BUILDINGS) {
+        if (nx + radius > b.x && nx - radius < b.x + b.w &&
+            ny + radius > b.y && ny - radius < b.y + b.h) {
+            return true;
+        }
+    }
+    if (shinkansen.crossingClosed && Math.abs(ny - RAILWAY_Y) < 28) {
+        return true;
+    }
+    return false;
+}
+
+function updateGame() {
+    updateBombAnimation();
+
+    if (envState.timeMode === 'AUTO') {
+        envState.clock = (envState.clock + 0.00018) % 1;
+    } else if (envState.timeMode === 'DAY') {
+        envState.clock = 0.2;
+    } else if (envState.timeMode === 'SUNSET') {
+        envState.clock = 0.54;
+    } else if (envState.timeMode === 'NIGHT') {
+        envState.clock = 0.82;
+    }
+
+    shinkansen.x += shinkansen.vx;
+    if (shinkansen.x > WORLD_SIZE + 1600) {
+        shinkansen.x = -1400;
+    }
+    shinkansen.crossingClosed = (shinkansen.x > -750 && shinkansen.x < WORLD_SIZE + 450);
+    if (shinkansen.crossingClosed) {
+        shinkansen.bellTick++;
+        if (shinkansen.bellTick % 32 === 0 && Math.abs(player.y - RAILWAY_Y) < 900) {
+            AudioEngine.playTrainBell();
+        }
+    }
+
+    player.isMoving = false;
+    if (!bombState.active && !isAnyModalOpen()) {
+        const speed = player.inCar ? 9.5 : 4.8;
+        let dx = 0;
+        let dy = 0;
+
+        if (keys.up) dy -= 1;
+        if (keys.down) dy += 1;
+        if (keys.left) dx -= 1;
+        if (keys.right) dx += 1;
+
+        if (dx === 0 && dy === 0 && joystickInput.active) {
+            dx = joystickInput.dx;
+            dy = joystickInput.dy;
+        }
+
+        if (dx === 0 && dy === 0 && pointerTarget.active) {
+            const distToTarget = Math.hypot(pointerTarget.x - player.x, pointerTarget.y - player.y);
+            if (distToTarget > 14) {
+                dx = (pointerTarget.x - player.x) / distToTarget;
+                dy = (pointerTarget.y - player.y) / distToTarget;
+            } else {
+                pointerTarget.active = false;
+                if (pointerTarget.autoOpenAction) {
+                    pointerTarget.autoOpenAction = false;
+                    triggerLocationAction();
+                }
+            }
+        }
+
+        if (dx !== 0 || dy !== 0) {
+            player.isMoving = true;
+            player.stepFrame += player.inCar ? 0.35 : 0.22;
+            const len = Math.hypot(dx, dy) || 1;
+            const normX = dx / Math.max(1, len);
+            const normY = dy / Math.max(1, len);
+            player.angle = Math.atan2(normY, normX);
+
+            const nextX = Math.max(60, Math.min(WORLD_SIZE - 60, player.x + normX * speed));
+            const nextY = Math.max(60, Math.min(WORLD_SIZE - 60, player.y + normY * speed));
+
+            if (!isCollidingWithBuilding(nextX, player.y, player.radius)) player.x = nextX;
+            if (!isCollidingWithBuilding(player.x, nextY, player.radius)) player.y = nextY;
+
+            if (player.inCar) {
+                parkedSportsCar.x = player.x;
+                parkedSportsCar.y = player.y;
+                parkedSportsCar.angle = player.angle;
+                if (Math.random() < 0.65) {
+                    tireAndDustParticles.push({
+                        x: player.x - Math.cos(player.angle) * 26 + (Math.random() * 8 - 4),
+                        y: player.y - Math.sin(player.angle) * 26 + (Math.random() * 8 - 4),
+                        r: 4 + Math.random() * 5,
+                        alpha: 0.55
+                    });
+                }
+            } else if (Math.random() < 0.25) {
+                tireAndDustParticles.push({
+                    x: player.x,
+                    y: player.y + 12,
+                    r: 3 + Math.random() * 3,
+                    alpha: 0.35
+                });
+            }
+        }
+    }
+
+    BUILDINGS.forEach(b => {
+        const doorX = b.x + b.w / 2;
+        const doorY = b.y + b.h + 15;
+        const dist = Math.hypot(player.x - doorX, player.y - doorY);
+        const shouldOpen = dist < 125;
+        if (shouldOpen && b.doorOpen === 0) {
+            AudioEngine.playDoorChime();
+        }
+        const targetRatio = shouldOpen ? 1 : 0;
+        b.doorOpen += (targetRatio - b.doorOpen) * 0.18;
+        if (Math.abs(b.doorOpen - targetRatio) < 0.01) b.doorOpen = targetRatio;
+    });
+
+    // Smooth Panoramic Camera Zoom & Tracking
+    camera.zoom += (camera.targetZoom - camera.zoom) * 0.14;
+    const viewW = canvas.width / camera.zoom;
+    const viewH = canvas.height / camera.zoom;
+
+    const targetCamX = viewW >= WORLD_SIZE
+        ? (WORLD_SIZE - viewW) / 2
+        : Math.max(0, Math.min(WORLD_SIZE - viewW, player.x - viewW / 2));
+    const targetCamY = viewH >= WORLD_SIZE
+        ? (WORLD_SIZE - viewH) / 2
+        : Math.max(0, Math.min(WORLD_SIZE - viewH, player.y - viewH / 2));
+
+    camera.x += (targetCamX - camera.x) * 0.16;
+    camera.y += (targetCamY - camera.y) * 0.16;
+
+    aiCars.forEach(car => {
+        if (!car.isHorizontal && shinkansen.crossingClosed) {
+            const distToTrack = RAILWAY_Y - car.y;
+            if (car.vy > 0 && distToTrack > 35 && distToTrack < 110) return;
+            if (car.vy < 0 && distToTrack < -35 && distToTrack > -110) return;
+        }
+        car.x += car.vx;
+        car.y += car.vy;
+        if (car.x > WORLD_SIZE + 100) car.x = -100;
+        if (car.x < -100) car.x = WORLD_SIZE + 100;
+        if (car.y > WORLD_SIZE + 100) car.y = -100;
+        if (car.y < -100) car.y = WORLD_SIZE + 100;
+    });
+
+    aiPedestrians.forEach(ped => {
+        ped.x += ped.dir * 0.65;
+        ped.step += 0.12;
+        if (Math.abs(ped.x - ped.baseX) > 65) ped.dir *= -1;
+    });
+
+    if (envState.weather !== 'CLEAR') {
+        envState.particles.forEach(p => {
+            if (envState.weather === 'SAKURA') {
+                p.x += p.vx + Math.sin(Date.now() * 0.002 + p.rot) * 0.5;
+                p.y += p.vy;
+                p.rot += p.rotSpeed;
+            } else {
+                p.x -= 3.5;
+                p.y += 14;
+            }
+            if (p.y > canvas.height + 20) {
+                p.y = -20;
+                p.x = Math.random() * canvas.width;
+            }
+            if (p.x < -20) {
+                p.x = canvas.width + 20;
+            }
+        });
+
+        if (envState.weather === 'RAIN' && Math.random() < 0.004) {
+            envState.lightningAlpha = 0.65;
+        }
+    }
+    if (envState.lightningAlpha > 0) {
+        envState.lightningAlpha = Math.max(0, envState.lightningAlpha - 0.04);
+    }
+
+    floatingTexts.forEach(ft => {
+        ft.y += ft.vy;
+        ft.alpha -= 0.014;
+    });
+    floatingTexts = floatingTexts.filter(ft => ft.alpha > 0);
+
+    actionEffectParticles.forEach(pt => {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.alpha -= 0.02;
+    });
+    actionEffectParticles = actionEffectParticles.filter(pt => pt.alpha > 0);
+
+    tireAndDustParticles.forEach(tp => {
+        tp.alpha -= 0.022;
+        tp.r += 0.12;
+    });
+    tireAndDustParticles = tireAndDustParticles.filter(tp => tp.alpha > 0);
+
+    if (currentQuest) {
+        const tb = getBuildingById(currentQuest.loc);
+        const distMeters = Math.round(Math.hypot(player.x - (tb.x + tb.w / 2), player.y - (tb.y + tb.h)) / 8);
+        document.getElementById('hudQuestDistance').textContent = `(${distMeters}m)`;
+    }
+
+    const nearB = getNearbyBuilding();
+    const promptEl = document.getElementById('proximityPrompt');
+    if (nearB && !bombState.active) {
+        promptEl.classList.remove('hidden');
+        document.getElementById('proximityTitle').textContent = `${nearB.icon} ${nearB.name} (${nearB.jp})`;
+        if (currentQuest && currentQuest.loc === nearB.id) {
+            document.getElementById('proximityDesc').textContent = `🎯 Nhiệm vụ: ${currentQuest.vi}`;
+        } else {
+            document.getElementById('proximityDesc').textContent = nearB.desc;
+        }
+    } else {
+        promptEl.classList.add('hidden');
+    }
+}
+
+// ============================================================================
+// 10. 2.5D + HD-2D JAPANESE STREET RENDERING ENGINE
+// ============================================================================
+function drawWorld() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const nightFactor = envState.clock >= 0.65 ? 1 : (envState.clock >= 0.45 ? (envState.clock - 0.45) / 0.2 : 0);
+
+    ctx.save();
+    ctx.scale(camera.zoom, camera.zoom);
+    ctx.translate(-camera.x, -camera.y);
+
+    // 1. Lush City Grass Background & Subtle Tile Pattern
+    ctx.fillStyle = '#14532d';
+    ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+    ctx.lineWidth = 2;
+    const startGridX = Math.floor(camera.x / 120) * 120;
+    const startGridY = Math.floor(camera.y / 120) * 120;
+    const viewW = canvas.width / camera.zoom;
+    const viewH = canvas.height / camera.zoom;
+    for (let x = startGridX; x < camera.x + viewW + 120; x += 120) {
+        ctx.beginPath(); ctx.moveTo(x, camera.y); ctx.lineTo(x, camera.y + viewH); ctx.stroke();
+    }
+    for (let y = startGridY; y < camera.y + viewH + 120; y += 120) {
+        ctx.beginPath(); ctx.moveTo(camera.x, y); ctx.lineTo(camera.x + viewW, y); ctx.stroke();
+    }
+
+    // 2. City Sidewalks & Asphalt Roads
+    const roadWidth = 110;
+    const sidewalkWidth = 146;
+
+    ctx.fillStyle = '#475569';
+    roadCenters.forEach(rc => {
+        ctx.fillRect(rc - sidewalkWidth / 2, 0, sidewalkWidth, WORLD_SIZE);
+        ctx.fillRect(0, rc - sidewalkWidth / 2, WORLD_SIZE, sidewalkWidth);
+    });
+
+    ctx.fillStyle = '#1e293b';
+    roadCenters.forEach(rc => {
+        ctx.fillRect(rc - roadWidth / 2, 0, roadWidth, WORLD_SIZE);
+        ctx.fillRect(0, rc - roadWidth / 2, WORLD_SIZE, roadWidth);
+    });
+
+    // Shibuya-Style Diagonal & Standard Crosswalks
+    ctx.fillStyle = '#e2e8f0';
+    roadCenters.forEach(rx => {
+        roadCenters.forEach(ry => {
+            for (let s = -40; s <= 35; s += 16) {
+                ctx.fillRect(rx + s, ry - 68, 8, 16);
+                ctx.fillRect(rx + s, ry + 52, 8, 16);
+                ctx.fillRect(rx - 68, ry + s, 16, 8);
+                ctx.fillRect(rx + 52, ry + s, 16, 8);
+            }
+        });
+    });
+
+    // Dashed Center Road Lines
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([24, 24]);
+    roadCenters.forEach(rc => {
+        ctx.beginPath(); ctx.moveTo(rc, 0); ctx.lineTo(rc, WORLD_SIZE); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, rc); ctx.lineTo(WORLD_SIZE, rc); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    // Scorched Bomb Craters on the ground
+    scorchedCraters.forEach(cr => {
+        const grad = ctx.createRadialGradient(cr.x, cr.y, 4, cr.x, cr.y, cr.r);
+        grad.addColorStop(0, 'rgba(15, 23, 42, 0.92)');
+        grad.addColorStop(0.6, 'rgba(30, 41, 59, 0.65)');
+        grad.addColorStop(1, 'rgba(30, 41, 59, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cr.x, cr.y, cr.r, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // 3. Authentic Japanese Shinkansen Railway Track & Crossing (踏切)
+    drawRailwayAndShinkansen(nightFactor);
+
+    // 4. Decorative Trees & Sakura Blossoms with 2.5D Drop Shadows
+    cityTrees.forEach(t => {
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath(); ctx.ellipse(t.x + 10, t.y + 12, t.r, t.r * 0.75, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(t.x - 4, t.y - 2, 8, 12);
+        ctx.fillStyle = t.isSakura ? '#f472b6' : '#16a34a';
+        ctx.beginPath(); ctx.arc(t.x, t.y - 4, t.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = t.isSakura ? '#fbcfe8' : '#22c55e';
+        ctx.beginPath(); ctx.arc(t.x - 5, t.y - 9, t.r * 0.65, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 5. Japanese Vending Machines (自動販売機)
+    vendingMachines.forEach(vm => {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fillRect(vm.x + 4, vm.y + 4, 16, 24);
+        ctx.fillStyle = vm.color;
+        ctx.fillRect(vm.x, vm.y, 16, 24);
+        ctx.fillStyle = nightFactor > 0.2 ? '#fef08a' : '#e0f2fe';
+        ctx.fillRect(vm.x + 2, vm.y + 3, 12, 11);
+        if (nightFactor > 0.2) {
+            ctx.fillStyle = `rgba(254, 240, 138, ${0.28 * nightFactor})`;
+            ctx.beginPath(); ctx.arc(vm.x + 8, vm.y + 12, 26, 0, Math.PI * 2); ctx.fill();
+        }
+    });
+
+    // 6. 2.5D Buildings with Extruded Roofs, Sliding Glass Doors & Neon Kanji Signs
+    BUILDINGS.forEach(b => {
+        draw25DBuilding(b, nightFactor);
+    });
+
+    // 7. Tire Tracks & Footstep Dust
+    tireAndDustParticles.forEach(tp => {
+        ctx.fillStyle = `rgba(203, 213, 225, ${tp.alpha})`;
+        ctx.beginPath(); ctx.arc(tp.x, tp.y, tp.r, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 8. Parked Sports Car (If Player is Walking)
+    if (!player.inCar) {
+        drawSportsCar(parkedSportsCar.x, parkedSportsCar.y, parkedSportsCar.angle, false, nightFactor);
+    }
+
+    // 9. AI Traffic Cars with Night Headlight Beams
+    aiCars.forEach(car => {
+        ctx.save();
+        ctx.translate(car.x, car.y);
+        const ang = car.isHorizontal ? (car.vx > 0 ? 0 : Math.PI) : (car.vy > 0 ? Math.PI / 2 : -Math.PI / 2);
+        ctx.rotate(ang);
+
+        if (nightFactor > 0.15) {
+            const beamGrad = ctx.createLinearGradient(22, 0, 150, 0);
+            beamGrad.addColorStop(0, `rgba(254, 240, 138, ${0.42 * nightFactor})`);
+            beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = beamGrad;
+            ctx.beginPath();
+            ctx.moveTo(22, -12);
+            ctx.lineTo(150, -44);
+            ctx.lineTo(150, 44);
+            ctx.lineTo(22, 12);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        ctx.fillStyle = 'rgba(0,0,0,0.38)';
+        ctx.fillRect(-20, -10, 48, 28);
+        ctx.fillStyle = car.color;
+        ctx.beginPath(); ctx.roundRect(-24, -14, 48, 28, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(-10, -11, 22, 22);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(4, -11, 12, 22);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(21, -11, 3, 6);
+        ctx.fillRect(21, 5, 3, 6);
+        ctx.restore();
+    });
+
+    // 10. 2.5D Pedestrians / Friends with Animated Limbs & Speech Bubbles
+    aiPedestrians.forEach(ped => {
+        const swing = Math.sin(ped.step) * 5;
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath(); ctx.ellipse(ped.x, ped.y + 11, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(ped.x - 4, ped.y + 8 + swing * 0.5, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ped.x + 4, ped.y + 8 - swing * 0.5, 3.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = ped.outfit;
+        ctx.beginPath(); ctx.roundRect(ped.x - 10, ped.y - 6, 20, 15, 6); ctx.fill();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.arc(ped.x, ped.y - 11, 9, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(ped.x, ped.y - 13, 9, Math.PI, Math.PI * 2); ctx.fill();
+
+        ctx.font = 'bold 11px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(ped.name, ped.x, ped.y - 25);
+
+        const distToPlayer = Math.hypot(player.x - ped.x, player.y - ped.y);
+        if (distToPlayer < 165) {
+            ctx.font = 'bold 11px "Noto Sans JP", "Be Vietnam Pro", sans-serif';
+            const textW = ctx.measureText(ped.phrase).width + 16;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+            ctx.beginPath();
+            ctx.roundRect(ped.x - textW / 2, ped.y - 54, textW, 22, 8);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(ped.phrase, ped.x, ped.y - 39);
+        }
+    });
+
+    // 10.5 Visual Destination Indicator for Tap/Click-to-Move
+    if (pointerTarget.active && !bombState.active) {
+        const pulseR = 14 + Math.sin(Date.now() * 0.012) * 5;
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(pointerTarget.x, pointerTarget.y, pulseR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+        ctx.beginPath();
+        ctx.arc(pointerTarget.x, pointerTarget.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // 11. Draw Player (Walking 2.5D Character or Driving Sports Car)
+    if (player.inCar) {
+        drawSportsCar(player.x, player.y, player.angle, true, nightFactor);
+    } else {
+        drawPlayerAvatar(player.x, player.y, player.angle, nightFactor);
+    }
+
+    // 12. Streetlamp Posts & Night Glow Halos
+    streetLamps.forEach(lamp => {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(lamp.x - 2, lamp.y - 18, 4, 18);
+        ctx.fillStyle = nightFactor > 0.2 ? '#fef08a' : '#cbd5e1';
+        ctx.beginPath(); ctx.arc(lamp.x, lamp.y - 18, 4.5, 0, Math.PI * 2); ctx.fill();
+        if (nightFactor > 0.15) {
+            const glow = ctx.createRadialGradient(lamp.x, lamp.y - 10, 4, lamp.x, lamp.y - 10, 68);
+            glow.addColorStop(0, `rgba(254, 240, 138, ${0.38 * nightFactor})`);
+            glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(lamp.x, lamp.y - 10, 68, 0, Math.PI * 2); ctx.fill();
+        }
+    });
+
+    // 13. Panoramic GPS Guide Line & Directional Pointer to Active Quest
+    if (currentQuest && !bombState.active) {
+        const tb = getBuildingById(currentQuest.loc);
+        const doorX = tb.x + tb.w / 2;
+        const doorY = tb.y + tb.h + 25;
+        const dist = Math.hypot(doorX - player.x, doorY - player.y);
+
+        if (dist > 80) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+            ctx.lineWidth = 6;
+            ctx.setLineDash([18, 14]);
+            ctx.lineDashOffset = -(Date.now() * 0.06) % 32;
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y);
+            ctx.lineTo(doorX, doorY);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        if (dist > 110) {
+            const ang = Math.atan2(doorY - player.y, doorX - player.x);
+            const arrowDist = 58;
+            const ax = player.x + Math.cos(ang) * arrowDist;
+            const ay = player.y + Math.sin(ang) * arrowDist;
+
+            ctx.save();
+            ctx.translate(ax, ay);
+            ctx.rotate(ang);
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(18, 0);
+            ctx.lineTo(-9, -10);
+            ctx.lineTo(-4, 0);
+            ctx.lineTo(-9, 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+
+    // 14. Action Celebration Particles & Floating Texts
+    actionEffectParticles.forEach(pt => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.alpha);
+        ctx.font = '20px sans-serif';
+        ctx.fillText(pt.emoji, pt.x, pt.y);
+        ctx.restore();
+    });
+
+    floatingTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.font = 'bold 15px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+    });
+
+    // 15. Bomb Drop, Growing Shadow & 2.5D Shockwave Ring
+    if (bombState.active) {
+        if (bombState.phase === 'falling') {
+            const heightRatio = Math.max(0, Math.min(1, 1 - (bombState.targetY - bombState.bombY) / 680));
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(bombState.targetX, bombState.targetY, 40 + Math.sin(Date.now() * 0.03) * 8, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = `rgba(0, 0, 0, ${0.2 + heightRatio * 0.55})`;
+            ctx.beginPath();
+            ctx.ellipse(bombState.targetX, bombState.targetY, 10 + heightRatio * 28, 6 + heightRatio * 16, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(bombState.targetX, bombState.bombY);
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.arc(0, -28, 7 + Math.random() * 5, 0, Math.PI * 2); ctx.fill();
+            ctx.font = '32px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('💣', 0, 2);
+            ctx.restore();
+        } else if (bombState.phase === 'exploding') {
+            ctx.save();
+            ctx.strokeStyle = `rgba(251, 191, 36, ${Math.max(0, 1 - bombState.timer / 45)})`;
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.arc(bombState.targetX, bombState.targetY, bombState.shockwaveRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            bombState.particles.forEach(pt => {
+                ctx.save();
+                ctx.globalAlpha = pt.alpha;
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+    }
+
+    ctx.restore();
+
+    // 16. Screen-Space Ambient Lighting (Sunset / Night) & Weather (Sakura / Rain)
+    drawScreenAtmosphereAndWeather();
+}
+
+function draw25DBuilding(b, nightFactor) {
+    const isQuestTarget = currentQuest && currentQuest.loc === b.id;
+    const doorX = b.x + b.w / 2;
+    const doorY = b.y + b.h;
+    const depth = b.depth || 40;
+
+    if (b.id === 'park') {
+        drawJapanesePark(b, isQuestTarget, doorX, doorY, nightFactor);
+        return;
+    }
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+    ctx.beginPath();
+    ctx.roundRect(b.x + 16, b.y + 18, b.w, b.h, 16);
+    ctx.fill();
+
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(b.x, b.y + b.h - 38, b.w, 38);
+
+    const windowCols = Math.floor((b.w - 40) / 38);
+    for (let i = 0; i < windowCols; i++) {
+        const wx = b.x + 20 + i * 38;
+        if (Math.abs(wx + 12 - doorX) > 36) {
+            ctx.fillStyle = nightFactor > 0.25 ? '#fef08a' : '#38bdf8';
+            ctx.fillRect(wx, b.y + b.h - 30, 22, 18);
+        }
+    }
+
+    const slideOffset = (b.doorOpen || 0) * 16;
+    ctx.fillStyle = nightFactor > 0.2 ? '#fef9c3' : '#0f172a';
+    ctx.fillRect(doorX - 26, doorY - 32, 52, 32);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(doorX - 25 - slideOffset, doorY - 31, 25, 30);
+    ctx.strokeRect(doorX - 25 - slideOffset, doorY - 31, 25, 30);
+    ctx.fillRect(doorX + slideOffset, doorY - 31, 25, 30);
+    ctx.strokeRect(doorX + slideOffset, doorY - 31, 25, 30);
+
+    if (b.awning) {
+        for (let ax = b.x + 10; ax < b.x + b.w - 18; ax += 20) {
+            ctx.fillStyle = ((ax / 20) % 2 === 0) ? b.awning : '#ffffff';
+            ctx.fillRect(ax, b.y + b.h - 42, 10, 9);
+        }
+    }
+
+    ctx.fillStyle = b.color;
+    ctx.strokeStyle = isQuestTarget ? '#facc15' : '#0f172a';
+    ctx.lineWidth = isQuestTarget ? 5 : 3;
+    ctx.beginPath();
+    ctx.roundRect(b.x, b.y - depth * 0.35, b.w, b.h - 24, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = b.roof || '#334155';
+    ctx.beginPath();
+    ctx.roundRect(b.x + 14, b.y - depth * 0.35 + 14, b.w - 28, b.h - 56, 12);
+    ctx.fill();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(b.x + 26, b.y - depth * 0.35 + 24, 24, 16);
+    ctx.fillStyle = '#475569';
+    ctx.beginPath(); ctx.arc(b.x + 34, b.y - depth * 0.35 + 32, 5, 0, Math.PI * 2); ctx.fill();
+
+    if (b.neon) {
+        const signX = b.x + b.w - 26;
+        const signY = b.y + 10;
+        ctx.fillStyle = nightFactor > 0.2 ? '#f43f5e' : '#1e293b';
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(signX, signY, 22, 66, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        const chars = b.neon.slice(0, 4).split('');
+        chars.forEach((ch, idx) => {
+            ctx.fillText(ch, signX + 11, signY + 16 + idx * 14);
+        });
+    }
+
+    if (isQuestTarget) {
+        const pulse = 14 + Math.sin(Date.now() * 0.008) * 6;
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(doorX, doorY + 18, pulse + 16, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+
+    ctx.textAlign = 'center';
+    ctx.font = '34px sans-serif';
+    ctx.fillText(b.icon, doorX - 14, b.y + 24);
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(b.x + 16, b.y + 34, b.w - 48, 44, 10);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 14px "Be Vietnam Pro", sans-serif';
+    ctx.fillText(b.name, doorX - 14, b.y + 52);
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 13px "Noto Sans JP", sans-serif';
+    ctx.fillText(b.jp, doorX - 14, b.y + 68);
+
+    // Floating High-Visibility Panoramic Badge when zoomed out
+    if (camera.zoom < 0.58 || isQuestTarget) {
+        const badgeY = b.y - 26 + (isQuestTarget ? Math.sin(Date.now() * 0.007) * 8 : 0);
+        ctx.save();
+        ctx.font = 'bold 18px "Be Vietnam Pro", sans-serif';
+        const labelStr = `${b.icon} ${b.name}`;
+        const bw = ctx.measureText(labelStr).width + 24;
+        ctx.fillStyle = isQuestTarget ? '#facc15' : 'rgba(15, 23, 42, 0.88)';
+        ctx.strokeStyle = isQuestTarget ? '#ffffff' : '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(doorX - bw / 2, badgeY - 18, bw, 32, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isQuestTarget ? '#0f172a' : '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(labelStr, doorX, badgeY + 4);
+        ctx.restore();
+    }
+}
+
+function drawJapanesePark(b, isQuestTarget, doorX, doorY, nightFactor) {
+    ctx.fillStyle = '#166534';
+    ctx.strokeStyle = isQuestTarget ? '#facc15' : '#86efac';
+    ctx.lineWidth = isQuestTarget ? 5 : 3;
+    ctx.beginPath();
+    ctx.roundRect(b.x, b.y, b.w, b.h, 24);
+    ctx.fill();
+    ctx.stroke();
+
+    const pondX = b.x + b.w * 0.52;
+    const pondY = b.y + b.h * 0.48;
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath();
+    ctx.ellipse(pondX, pondY, 85, 52, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#bae6fd';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const t = Date.now() * 0.002;
+    for (let k = 0; k < 4; k++) {
+        const kx = pondX + Math.cos(t + k * 1.6) * 42;
+        const ky = pondY + Math.sin(t * 1.3 + k * 1.6) * 24;
+        ctx.fillStyle = k % 2 === 0 ? '#f97316' : '#f43f5e';
+        ctx.beginPath(); ctx.ellipse(kx, ky, 6, 3, t + k, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(pondX - 18, pondY - 56, 36, 112);
+    ctx.strokeStyle = '#7f1d1d';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(pondX - 18, pondY - 56, 36, 112);
+
+    const tx = doorX;
+    const ty = doorY - 12;
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(tx - 32, ty - 42, 8, 44);
+    ctx.fillRect(tx + 24, ty - 42, 8, 44);
+    ctx.fillRect(tx - 44, ty - 46, 88, 9);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(tx - 46, ty - 50, 92, 5);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(tx - 36, ty - 31, 72, 6);
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.beginPath(); ctx.roundRect(b.x + 40, b.y + 18, b.w - 80, 42, 10); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = '800 14px "Be Vietnam Pro", sans-serif';
+    ctx.fillText(`⛩️ ${b.name}`, doorX, b.y + 36);
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 13px "Noto Sans JP", sans-serif';
+    ctx.fillText(b.jp, doorX, b.y + 52);
+
+    if (camera.zoom < 0.58 || isQuestTarget) {
+        const badgeY = b.y - 26 + (isQuestTarget ? Math.sin(Date.now() * 0.007) * 8 : 0);
+        ctx.save();
+        ctx.font = 'bold 18px "Be Vietnam Pro", sans-serif';
+        const labelStr = `⛩️ ${b.name}`;
+        const bw = ctx.measureText(labelStr).width + 24;
+        ctx.fillStyle = isQuestTarget ? '#facc15' : 'rgba(15, 23, 42, 0.88)';
+        ctx.strokeStyle = isQuestTarget ? '#ffffff' : '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(doorX - bw / 2, badgeY - 18, bw, 32, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isQuestTarget ? '#0f172a' : '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(labelStr, doorX, badgeY + 4);
+        ctx.restore();
+    }
+}
+
+function drawRailwayAndShinkansen(nightFactor) {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(0, RAILWAY_Y - 22, WORLD_SIZE, 44);
+
+    ctx.fillStyle = '#475569';
+    for (let x = 0; x < WORLD_SIZE; x += 28) {
+        ctx.fillRect(x, RAILWAY_Y - 18, 10, 36);
+    }
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, RAILWAY_Y - 10); ctx.lineTo(WORLD_SIZE, RAILWAY_Y - 10);
+    ctx.moveTo(0, RAILWAY_Y + 10); ctx.lineTo(WORLD_SIZE, RAILWAY_Y + 10);
+    ctx.stroke();
+
+    roadCenters.forEach(rx => {
+        const blink = Math.floor(Date.now() / 250) % 2 === 0;
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(rx - 68, RAILWAY_Y - 38, 8, 22);
+        ctx.fillStyle = (shinkansen.crossingClosed && blink) ? '#ef4444' : '#450a0a';
+        ctx.beginPath(); ctx.arc(rx - 64, RAILWAY_Y - 40, 6, 0, Math.PI * 2); ctx.fill();
+
+        if (shinkansen.crossingClosed) {
+            for (let gx = rx - 56; gx < rx + 56; gx += 16) {
+                ctx.fillStyle = ((gx / 16) % 2 === 0) ? '#facc15' : '#0f172a';
+                ctx.fillRect(gx, RAILWAY_Y - 30, 8, 6);
+                ctx.fillRect(gx, RAILWAY_Y + 24, 8, 6);
+            }
+        }
+    });
+
+    const sx = shinkansen.x;
+    const sy = shinkansen.y;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath();
+    ctx.roundRect(sx - shinkansen.length, sy - 12, shinkansen.length + 45, 34, 16);
+    ctx.fill();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(sx - shinkansen.length, sy - 16, shinkansen.length, 32, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(sx - 10, sy - 16);
+    ctx.quadraticCurveTo(sx + 55, sy, sx - 10, sy + 16);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(sx - shinkansen.length + 10, sy - 4, shinkansen.length - 15, 5);
+    ctx.fillRect(sx - shinkansen.length + 10, sy + 4, shinkansen.length - 15, 3);
+
+    for (let wx = sx - shinkansen.length + 28; wx < sx - 30; wx += 26) {
+        ctx.fillStyle = nightFactor > 0.2 ? '#fef08a' : '#0f172a';
+        ctx.fillRect(wx, sy - 12, 14, 6);
+    }
+
+    if (nightFactor > 0.15) {
+        const beam = ctx.createLinearGradient(sx + 25, sy, sx + 280, sy);
+        beam.addColorStop(0, `rgba(254, 240, 138, ${0.55 * nightFactor})`);
+        beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(sx + 25, sy - 10);
+        ctx.lineTo(sx + 280, sy - 60);
+        ctx.lineTo(sx + 280, sy + 60);
+        ctx.lineTo(sx + 25, sy + 10);
+        ctx.closePath();
+        ctx.fill();
+    }
+    ctx.restore();
+}
+
+function drawScreenAtmosphereAndWeather() {
+    if (envState.clock >= 0.45 && envState.clock < 0.65) {
+        const t = (envState.clock - 0.45) / 0.2;
+        ctx.fillStyle = `rgba(154, 52, 18, ${0.26 * Math.sin(t * Math.PI)})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else if (envState.clock >= 0.65) {
+        ctx.save();
+        const px = (player.x - camera.x) * camera.zoom;
+        const py = (player.y - camera.y) * camera.zoom;
+        const nightGrad = ctx.createRadialGradient(px, py, 60 * camera.zoom, px, py, 520 * camera.zoom);
+        nightGrad.addColorStop(0, 'rgba(2, 6, 23, 0.12)');
+        nightGrad.addColorStop(1, 'rgba(2, 6, 23, 0.56)');
+        ctx.fillStyle = nightGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+    }
+
+    if (envState.weather === 'SAKURA') {
+        ctx.save();
+        envState.particles.forEach(p => {
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = 'rgba(251, 207, 232, 0.85)';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+        });
+        ctx.restore();
+    } else if (envState.weather === 'RAIN') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        envState.particles.forEach(p => {
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - 5, p.y + 18);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        if (envState.lightningAlpha > 0) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${envState.lightningAlpha})`;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+}
+
+function drawPlayerAvatar(x, y, angle, nightFactor) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    if (nightFactor > 0.2) {
+        const aura = ctx.createRadialGradient(0, 0, 5, 0, 0, 55);
+        aura.addColorStop(0, `rgba(250, 204, 21, ${0.3 * nightFactor})`);
+        aura.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath(); ctx.arc(0, 0, 55, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.beginPath();
+    ctx.ellipse(0, 14, 16, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const swing = player.isMoving ? Math.sin(player.stepFrame) * 6 : 0;
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(-6, 10 + swing, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(6, 10 - swing, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.roundRect(-11, -6, 22, 14, 5);
+    ctx.fill();
+
+    ctx.fillStyle = '#f59e0b';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-13, -4, 26, 16, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath(); ctx.arc(-14, 2 - swing * 0.6, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(14, 2 + swing * 0.6, 4, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    ctx.arc(0, -10, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(0, -13, 12, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    const eyeOffsetX = Math.cos(angle) * 3;
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(-4 + eyeOffsetX, -9, 2.2, 0, Math.PI * 2);
+    ctx.arc(4 + eyeOffsetX, -9, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = 'bold 12px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fef08a';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.strokeText('BẠN', 0, -28);
+    ctx.fillText('BẠN', 0, -28);
+
+    ctx.restore();
+}
+
+function drawSportsCar(x, y, angle, isDriven, nightFactor) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    if (isDriven || nightFactor > 0.15) {
+        const beamGrad = ctx.createLinearGradient(28, 0, 210, 0);
+        beamGrad.addColorStop(0, `rgba(254, 240, 138, ${0.28 + nightFactor * 0.35})`);
+        beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(28, -14);
+        ctx.lineTo(210, -64);
+        ctx.lineTo(210, 64);
+        ctx.lineTo(28, 14);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath();
+    ctx.roundRect(-26, -15, 60, 36, 10);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-22, -20, 14, 5);
+    ctx.fillRect(10, -20, 14, 5);
+    ctx.fillRect(-22, 15, 14, 5);
+    ctx.fillRect(10, 15, 14, 5);
+
+    ctx.fillStyle = '#facc15';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-30, -17, 60, 34, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-30, -4, 60, 8);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.roundRect(-10, -13, 24, 26, 5);
+    ctx.fill();
+
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(26, -14, 4, 7);
+    ctx.fillRect(26, 7, 4, 7);
+
+    ctx.restore();
+
+    if (!isDriven) {
+        ctx.save();
+        ctx.font = 'bold 11px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.strokeText('🏎️ Siêu Xe', x, y - 26);
+        ctx.fillText('🏎️ Siêu Xe', x, y - 26);
+        ctx.restore();
+    }
+}
+
+// ============================================================================
+// 11. MINIMAP RADAR RENDERER
+// ============================================================================
+function drawMinimap() {
+    const mw = miniCanvas.width;
+    const mh = miniCanvas.height;
+    const scale = mw / WORLD_SIZE;
+
+    miniCtx.fillStyle = '#0f172a';
+    miniCtx.fillRect(0, 0, mw, mh);
+
+    miniCtx.strokeStyle = '#334155';
+    miniCtx.lineWidth = 3;
+    roadCenters.forEach(rc => {
+        const pos = rc * scale;
+        miniCtx.beginPath(); miniCtx.moveTo(pos, 0); miniCtx.lineTo(pos, mh); miniCtx.stroke();
+        miniCtx.beginPath(); miniCtx.moveTo(0, pos); miniCtx.lineTo(mw, pos); miniCtx.stroke();
+    });
+
+    BUILDINGS.forEach(b => {
+        const isTarget = currentQuest && currentQuest.loc === b.id;
+        miniCtx.fillStyle = isTarget ? '#facc15' : b.color;
+        miniCtx.fillRect(b.x * scale, b.y * scale, Math.max(6, b.w * scale), Math.max(6, b.h * scale));
+    });
+
+    if (currentQuest) {
+        const tb = getBuildingById(currentQuest.loc);
+        const tx = (tb.x + tb.w / 2) * scale;
+        const ty = (tb.y + tb.h / 2) * scale;
+        miniCtx.strokeStyle = '#facc15';
+        miniCtx.lineWidth = 2;
+        miniCtx.beginPath();
+        miniCtx.arc(tx, ty, 6 + (Date.now() % 600) / 100, 0, Math.PI * 2);
+        miniCtx.stroke();
+    }
+
+    miniCtx.fillStyle = '#38bdf8';
+    miniCtx.strokeStyle = '#ffffff';
+    miniCtx.lineWidth = 1.5;
+    miniCtx.beginPath();
+    miniCtx.arc(player.x * scale, player.y * scale, 4.5, 0, Math.PI * 2);
+    miniCtx.fill();
+    miniCtx.stroke();
+}
+
+// ============================================================================
+// 12. INITIALIZATION & MAIN ANIMATION LOOP
+// ============================================================================
+function gameLoop() {
+    updateGame();
+    drawWorld();
+    drawMinimap();
+    requestAnimationFrame(gameLoop);
+}
+
+window.onload = function () {
+    pickNextQuest();
+    gameLoop();
+};
+</script>
+</body>
+</html>

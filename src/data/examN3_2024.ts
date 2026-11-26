@@ -25,9 +25,9 @@ export const EXAM_DATA_N3_2024: N3ExamData = {
     { id: 'g2', question: 'ピアノを<b>基本</b>から習いたい。', options: ['ぎほん', 'しほん', 'きほん', 'じほん'], correct: 2, explanation: '基本 (きほん): Cơ bản.' },
     { id: 'g3', question: 'かばんは<b>横</b>においてください。', options: ['よこ', 'そば', 'となり', 'ゆか'], correct: 0, explanation: '横 (よこ): Chiều ngang, bên cạnh.' },
     { id: 'g4', question: 'この仕事は今日が<b>最初</b>です。', options: ['さいしょ', 'さいしゅう', 'さいしょう', 'さいしゅ'], correct: 0, explanation: '最初 (さいしょ): Đầu tiên, lúc đầu.' },
-    { id: 'g5', question: '昨日、山田さん日本を<b>返しました</b>。', options: ['わかしました', 'もđしました', 'かしました', 'かえしました'], correct: 3, explanation: '返しました (かえしました): Trả lại.' },
+    { id: 'g5', question: '昨日、山田さんに本を<b>返しました</b>。', options: ['わかしました', 'もどしました', 'かしました', 'かえしました'], correct: 3, explanation: '返しました (かえしました): Trả lại.' },
     { id: 'g6', question: 'この<b>包丁</b>は使いやすい。', options: ['ぼうちょう', 'ほうちょう', 'ほうちょ', 'ぼうちょ'], correct: 1, explanation: '包丁 (ほうちょう): Con dao thái (nhà bếp).' },
-    { id: 'g7', question: '<b>適当な</b>やり方を教えてください。', options: ['てきどう', 'てきとう', 'ていどう', 'ていとう'], correct: 1, explanation: '適当 (てきとう): Thích hợp, phù hợp.' },
+    { id: 'g7', question: '<b>適当</b>なやり方を教えてください。', options: ['てきどう', 'てきとう', 'ていどう', 'ていとう'], correct: 1, explanation: '適当 (てきとう): Thích hợp, phù hợp.' },
     { id: 'g8', question: '部屋が狭いので、大きな<b>家具</b>は置けません。', options: ['やぐう', 'かぐう', 'やぐ', 'かぐ'], correct: 3, explanation: '家具 (かぐ): Đồ nội thất.' },
     
     { id: 'g9', instruction: '問題2 ______のことばを漢字で書くとき、最もよいものを、1・2・3・4から一つえらびなさい。', question: 'この質問を<b>といて</b>ください。', options: ['試いて', '答いて', '解いて', '調いて'], correct: 2, explanation: '解く (とく): Giải đáp (câu hỏi, vấn đề).' },
@@ -51,11 +51,11 @@ export const EXAM_DATA_N3_2024: N3ExamData = {
 
     { id: 'g26', instruction: '問題4 ＿＿に意味が最も近いものを、1・2・3・4から一つえらびなさい。', question: 'この商品は<u>売り切れました</u>。', options: ['ほとんど売れました', '全部売れました', 'あまり売れませんでした', '全然売れませんでした'], correct: 1, explanation: '売り切れ = 全部売れる (Bán hết sạch).' },
     { id: 'g27', question: 'あそこは道が<u>カーブして</u>いますので、気をつけてください。', options: ['狭くなって', '曲がって', '込んで', '暗くなった'], correct: 1, explanation: 'カーブする (Curve) = 曲がる (Uốn cong, quanh co).' },
-    { id: 'g28', question: '今夜 là nhà không ai có nên <u>退屈だ</u>。', options: ['つまらない', '怖い', 'さびしい', '忙しい'], correct: 0, explanation: '退屈 (たいくつ) = つまらない (Chán nản, tẻ nhạt).' },
+    { id: 'g28', question: '今夜は家に誰もいないので<u>退屈だ</u>。', options: ['つまらない', '怖い', 'さびしい', '忙しい'], correct: 0, explanation: '退屈 (たいくつ) = つまらない (Chán nản, tẻ nhạt).' },
     { id: 'g29', question: 'テレビで紹介された店に<u>さっそく</u>行った。', options: ['初めて', 'やっと', 'たまに', 'すぐに'], correct: 3, explanation: 'さっそく = すぐに (Ngay lập tức).' },
     { id: 'g30', question: 'このズボンは<u>ゆるい</u>ので、別のズボンが欲しい。', options: ['古い', '小さい', '大きい', '薄い'], correct: 2, explanation: 'ゆるい (Lỏng lẻo) tương đương với việc quần áo bị Rộng (大きい).' },
 
-    { id: 'g31', instruction: '問題5 つぎのことばの使い方として最もよいものを、1・2・3・4から一つえらびなさい。', question: '知識', options: ['いつ財布を落としたか知識がありません。', 'はさみどこにあるか知識がありますか。', 'パーティーには私の知識のある人も大勢来ていた。', 'その仕事は医学の知識がないとできない。'], correct: 3, explanation: '知識 (ちしき): Kiến thức. "Công việc đó nếu không có kiến thức y học thì không thể làm được."' },
+    { id: 'g31', instruction: '問題5 つぎのことばの使い方として最もよいものを、1・2・3・4から一つえらびなさい。', question: '知識', options: ['いつ財布を落としたか知識がありません。', 'はさみがどこにあるか知識がありますか。', 'パーティーには私の知識のある人も大勢来ていた。', 'その仕事は医学の知識がないとできない。'], correct: 3, explanation: '知識 (ちしき): Kiến thức. "Công việc đó nếu không có kiến thức y học thì không thể làm được."' },
     { id: 'g32', question: 'ひびく', options: ['台所からおいしそうなにおいがひびいている。', 'この技術は100年くらい前に外国からひびいたものだ。', 'この広場で歌を歌うと声がよくひびく。', '社長が代わるといううわさが会社中でひびいている。'], correct: 2, explanation: '響く (ひびく): Vang vọng. "Hát ở quảng trường này tiếng rất vang."' },
     { id: 'g33', question: '完成', options: ['みんなの意見が一つに完成したので、これから発表します。', '娘は子どものころからの夢が完成して医者になった。', '親戚の結婚が完成したので、お祝いを贈ろうと思います。', '今建てている家が完成したら、ぜひ遊びに来てください。'], correct: 3, explanation: '完成 (かんせい): Hoàn thành (công trình, tác phẩm). "Căn nhà đang xây khi nào hoàn thành..."' },
     { id: 'g34', question: 'あわてる', options: ['昨日大雨が降ったので、今日は川の水があわてて流れている。', '寝坊をして、あわてて家を出たので、携帯電話を忘れてきてしまった。', 'マラソン大会で優勝するため、私はゴールまであわてて走り続けた。', 'あのレストランは人気があるので、お店の人はいつもあわてて働いている。'], correct: 1, explanation: '慌てる (あわてる): Luống cuống, vội vàng. "Vì ngủ quên nên vội vã ra khỏi nhà..."' },
@@ -71,29 +71,29 @@ export const EXAM_DATA_N3_2024: N3ExamData = {
     { id: 'b7', question: 'インターネットで買ったセーターが届いた。サイズが少し大きいかもしれないと心配していたが、実際に（　　）ぴったりだった。', options: ['着てみると', '着たのだから', '着るとしたら', '着ていることで'], correct: 0, explanation: 'Vてみると: Thử làm V thì thấy (kết quả ở vế sau).' },
     { id: 'b8', question: 'A「今日、授業の後、晩ご飯食べに行かない？」<br>B「ごめん、あしたレポートを（　　）まだ終わってなくて。」', options: ['出したほうがよくても', '出さなくてもいいのに', '出してはいけなくても', '出さないといけないのに'], correct: 3, explanation: '～ないといけないのに: Mặc dù ngày mai phải nộp báo cáo nhưng vẫn chưa làm xong.' },
     { id: 'b9', question: 'この夏祭りは、100年以上前から、この町に住む人々によって（　　）。', options: ['続けてもらえる', '続けさせられる', '続けられている', '続けてくれている'], correct: 2, explanation: 'Thể bị động tiếp diễn: Đang được tiếp tục.' },
-    { id: 'b10', question: 'A「このクッキー、おいしいね。とこで（　　）？」<br>B「さくらデパートだよ。」', options: ['買ったの', '買ったよね', '買ったことある', '買ったんじゃない'], correct: 0, explanation: '買ったの？: Câu hỏi xác nhận thân mật.' },
+    { id: 'b10', question: 'A「このクッキー、おいしいね。どこで（　　）？」<br>B「さくらデパートだよ。」', options: ['買ったの', '買ったよね', '買ったことある', '買ったんじゃない'], correct: 0, explanation: '買ったの？: Câu hỏi xác nhận thân mật.' },
     { id: 'b11', question: 'A「この会議室、あとでまた使うので、エアコンはつけたままに（　　）。」<br>B「はい、わかりました。」', options: ['していませんか', 'なっていませんか', 'しておいてください', 'なっておいてください'], correct: 2, explanation: 'Vておく: Giữ nguyên trạng thái (Làm sẵn để đó).' },
     { id: 'b12', question: '昨日読んだ雑誌に、「忘れることは、必ずしも（　　）」と書いてあった。', options: ['悪いことなのだ', '悪いことではない', '悪いことのはずだ', '悪いことかもしれない'], correct: 1, explanation: '必ずしも ～ ない: Không hẳn là...' },
     { id: 'b13', question: '学生「先生は、ふだん何かスポーツを（　　）。」<br>先生「ええ。ゴルフにはときどき行きますよ。」', options: ['いたしますか', 'まいりますか', 'なさいますか', 'いらっしゃいますか'], correct: 2, explanation: 'なさいますか: Tôn kính ngữ của しますか.' },
 
-    { id: 'b14', instruction: '問題２ 次の文の ★ に入る最もよいものを、1・2・3・4から一つ選びなさい。', question: '朝、近所のパン屋の前を通ると、＿＿ ＿＿ ★ ＿＿ する。', options: ['が', '焼ける', 'の', 'いいにおい'], correct: 0, explanation: 'Thứ tự đúng: パン [の] [焼ける] [いいにおい] [が] する. (3-2-4-1). Dấu ★ nằm ở vị trí số 4 -> [gì] (Đáp án 1).' },
-    { id: 'b15', question: '日常生活の中で、エレベーターではなくて階段を ＿＿ ＿＿ ★ ＿＿ とかしている。', options: ['とか', '歩く', '使う', 'スピードを速くする'], correct: 0, explanation: '階段を [使う] [とか] [歩く] [スピードを速くする] とかしている. (3-1-2-4). Dấu ★ ở số 2 -> [とか] (Đáp án 1).' },
+    { id: 'b14', instruction: '問題２ 次の文の ★ に入る最もよいものを、1・2・3・4から一つ選びなさい。', question: '朝、近所のパン屋の前を通ると、パン ＿＿ ＿＿ ＿＿ ★ する。', options: ['が', '焼ける', 'の', 'いいにおい'], correct: 0, explanation: 'Thứ tự đúng: パン [の] [焼ける] [いいにおい] [が] する. (3-2-4-1). Dấu ★ nằm ở vị trí số 4 -> [が] (Đáp án 1).' },
+    { id: 'b15', question: '日常生活の中で、エレベーターではなくて階段を ＿＿ ★ ＿＿ ＿＿ とかしている。', options: ['とか', '歩く', '使う', 'スピードを速くする'], correct: 0, explanation: '階段を [使う] [とか] [歩く] [スピードを速くする] とかしている. (3-1-2-4). Dấu ★ ở số 2 -> [とか] (Đáp án 1).' },
     { id: 'b16', question: '西山「始めた ＿＿ ＿＿ ★ ＿＿ 大変ですが、楽しいです。」', options: ['多くて', '覚えなければいけない', 'ことが', 'ばかりなので'], correct: 2, explanation: '始めた [ばかりなので] [覚えなければいけない] [ことが] [多くて]. (4-2-3-1). Dấu ★ ở số 3 -> [ことが] (Đáp án 3).' },
-    { id: 'b17', question: '山の上からの景色を見て、「 ＿＿ ＿＿ ★ ＿＿ 」と感動した。', options: ['きれいな', 'なんて', 'なんだろう', '眺め'], correct: 2, explanation: '[なんて] [きれいな] [眺め] [なんだろう]. (2-1-4-3). Dấu ★ ở số 3 -> [なんだろう] (Đáp án 3).' },
-    { id: 'b18', question: '田中「ねえ、知ってる？営業課の山下さん、来月「 ＿＿ ＿＿ ★ ＿＿ 」', options: ['結婚するんだ', 'って', 'と', '受付の林さん'], correct: 0, explanation: '[受付の林さん] [と] [結婚するんだ] [って]. (4-3-1-2). Dấu ★ ở số 3 -> [結婚するんだ] (Đáp án 1).' },
+    { id: 'b17', question: '山の上からの景色を見て、「 ＿＿ ＿＿ ＿＿ ★ 」と感動した。', options: ['きれいな', 'なんて', 'なんだろう', '眺め'], correct: 2, explanation: '[なんて] [きれいな] [眺め] [なんだろう]. (2-1-4-3). Dấu ★ ở số 4 -> [なんだろう] (Đáp án 3).' },
+    { id: 'b18', question: '田中「ねえ、知ってる？営業課の山下さん、来月 ＿＿ ＿＿ ★ ＿＿ 。」', options: ['結婚するんだ', 'って', 'と', '受付の林さん'], correct: 0, explanation: '[受付の林さん] [と] [結婚するんだ] [って]. (4-3-1-2). Dấu ★ ở số 3 -> [結婚するんだ] (Đáp án 1).' },
 
     { 
       id: 'b19', 
       instruction: '問題３ つぎの文章を読んで、文章全体の内容を考えて、（19）から（22）の中に入る最もよいものをえらびなさい。', 
-      passage: '<div class="bg-[#1a1a2e]/60 border border-white/10 p-4 rounded-2xl text-gray-200 leading-relaxed mb-4"><b>私の友達ミラー ジョナサン</b><br><br>私は近所の小さい喫茶店によく行きます。店長は林さんという70歳の男性です。林さんは私より50歳も年上ですが、私たちは友達です。そのお店には半年ぐらい前から行くようになりました。私が行くと、林さんはいつも <b>（19）</b>。それで、私たちはだんだん仲がよくなりました。<br><br>ほかのお客さんがいないとき、私たちはよくおしゃべりをしています。林さんはコーヒーの種類について詳しくて、私はコーヒーのことがよくわかるようになりました。ときđôi, 林さんに日本の生活で困っていることを相談することもあります。林さんはいつもいいアドバイスをくれます。<b>（20）</b> 私たちは二人とも映画が好きなので、映画の話もよくします。この間は、一緒に映画を見に行きました。<br><br>日本で林さん <b>（21）</b> 友達ができることは予想していませんでした。こんなに年上の友達ができたのは初めてでしたが、年齢の差は重要ではないことがわかりました。日本で林さんに <b>（22）</b> よかったです。</div>', 
+      passage: '<div class="bg-[#1a1a2e]/60 border border-white/10 p-4 rounded-2xl text-gray-200 leading-relaxed mb-4"><b>私の友達ミラー ジョナサン</b><br><br>私は近所の小さい喫茶店によく行きます。店長は林さんという70歳の男性です。林さんは私より50歳も年上ですが、私たちは友達です。そのお店には半年ぐらい前から行くようになりました。私が行くと、林さんはいつも <b>（19）</b>。それで、私たちはだんだん仲がよくなりました。<br><br>ほかのお客さんがいないとき、私たちはよくおしゃべりをしています。林さんはコーヒーの種類について詳しくて、私はコーヒーのことがよくわかるようになりました。ときどき、 林さんに日本の生活で困っていることを相談することもあります。林さんはいつもいいアドバイスをくれます。<b>（20）</b> 私たちは二人とも映画が好きなので、映画の話もよくします。この間は、一緒に映画を見に行きました。<br><br>日本で林さん <b>（21）</b> 友達ができることは予想していませんでした。こんなに年上の友達ができたのは初めてでしたが、年齢の差は重要ではないことがわかりました。日本で林さんに <b>（22）</b> よかったです。</div>', 
       question: '（19）に入る言葉は？', 
       options: ['話しかけていました', '話しかけてあげました', '話しかけてくれました', '話しかけてもらいました'], 
       correct: 2, 
       explanation: '話しかけてくれました: Hayashi-san chủ động bắt chuyện với tôi (ơn huệ).' 
     },
-    { id: 'b20', question: '（20）に入る言葉 là gì?', options: ['確かに', 'ところが', '例えば', 'それから'], correct: 3, explanation: 'それから: Ngoài ra / Hơn nữa (Bổ dung thêm ý: cả hai cùng thích phim ảnh).' },
-    { id: 'b21', question: '（21）に入る言葉 là gì?', options: ['にも', 'のような', 'にだけ', 'のほかに'], correct: 1, explanation: '林さんのような友達: Một người bạn giống như bác Hayashi.' },
-    { id: 'b22', question: '（22）に入る言葉 là gì?', options: ['会えて', '会うから', '会えるのが', '会っても'], correct: 0, explanation: 'Vてよかった: Thật tốt vì đã... (Thật tốt vì đã có thể gặp được bác Hayashi).' }
+    { id: 'b20', question: '（20）に入る言葉は？', options: ['確かに', 'ところが', '例えば', 'それから'], correct: 3, explanation: 'それから: Ngoài ra / Hơn nữa (Bổ sung thêm ý: cả hai cùng thích phim ảnh).' },
+    { id: 'b21', question: '（21）に入る言葉は？', options: ['にも', 'のような', 'にだけ', 'のほかに'], correct: 1, explanation: '林さんのような友達: Một người bạn giống như bác Hayashi.' },
+    { id: 'b22', question: '（22）に入る言葉は？', options: ['会えて', '会うから', '会えるのが', '会っても'], correct: 0, explanation: 'Vてよかった: Thật tốt vì đã... (Thật tốt vì đã có thể gặp được bác Hayashi).' }
   ],
   dokkai: [
     { 
@@ -117,7 +117,7 @@ export const EXAM_DATA_N3_2024: N3ExamData = {
       id: 'd3', 
       passage: '<div class="bg-[#1a1a2e]/60 border-2 border-white/20 p-4 rounded text-gray-200 leading-relaxed mb-4 font-serif"><h3 class="font-bold text-center text-lg mb-2">留学生日本語カラオケ大会参加者募集</h3><p class="text-left">5月29日(土)の13時から、大教室(A103)で「留学生日本語カラオケ大会」を行います。参加したい人は、歌いたい日本語の歌を決めて、5月7日(金)までに留学生課で申し込んでください。<br>なお、当日の集合時間は12時ですが、希望者は午前中に会場のA103で練習することができます。その場合の集合時間は10時になります。希望者は、参加の申し込みのときに、練習も申し込んでください。参加をお待ちしています。<br>留学生課</p></div>', 
       question: 'カラオケ大会に参加したい人で、当日、会場で練習したい人はどうしなければならないか。', 
-      options: ['5月7日までに留学生課で参加と練習の申し込みをして、29日の10時に会場へ行く。', '5月7日までに留学生課で参加と練習 of 申し込みをして、29日の12時に会場へ行く。', '5月7日までに留学生課で参加の申し込みだけして、29日の10時に会場へ行く。', '5月29日の10時までに留学生課で参加と練習の申し込みをして、12時に会場へ行く。'], 
+      options: ['5月7日までに留学生課で参加と練習の申し込みをして、29日の10時に会場へ行く。', '5月7日までに留学生課で参加と練習の申し込みをして、29日の12時に会場へ行く。', '5月7日までに留学生課で参加の申し込みだけして、29日の10時に会場へ行く。', '5月29日の10時までに留学生課で参加と練習の申し込みをして、12時に会場へ行く。'], 
       correct: 0, 
       explanation: 'Đăng ký tham gia và luyện tập trước 7/5. Nếu muốn luyện tập thì giờ tập trung là 10h ngày 29/5.' 
     },
@@ -162,8 +162,8 @@ export const EXAM_DATA_N3_2024: N3ExamData = {
       correct: 2, 
       explanation: 'Bởi vì dù cầu thủ nỗ lực tới đâu cũng khó mà duy trì mãi những trận đấu hay tuyệt đỉnh.' 
     },
-    { id: 'd12', passage: '<div class="bg-white/5 p-3 rounded mb-4 italic text-xs text-gray-400">Xem lại đoạn văn của bài trước để trả lời câu hỏi.</div>', question: '②試合会場の工夫とあるgì, どのような工夫を例として書いているか。', options: ['会場内の飲食店の案内をわかりやすくする工夫。', '会場で食べ物や飲み物を注文しやすくする工夫。', '会場で集中して試合を見てもらうための観客席の工夫。', '会場で試合以外に飲食も楽しんでもらうための工夫。'], correct: 3, explanation: 'Cung cấp 1000 món ăn thức uống, vừa xem vừa làm BBQ -> Tạo mục đích khác ngoài việc xem đấu.' },
-    { id: 'd13', passage: '<div class="bg-white/5 p-3 rounded mb-4 italic text-xs text-gray-400">Xem lại đoạn văn của bài trước để trả lời câu hỏi.</div>', question: '③この考え方とあるが、どのような考え方か。', options: ['無料のチケットを配って客が増えれば、選手たちのやる気が出るだろう。', '無料のチケットを配っても、見に来る客はほとんどいないだろう。', '無料のチケットで試合を楽しんだ客は、次はチケットを買って来るだろう。', '無料 của ticketで試合を楽しんだ客は、次もチケットを買わないだろう。'], correct: 2, explanation: '"Cách suy nghĩ này" ám chỉ câu ngay trước đó: Phát vé miễn phí để lần sau họ sẽ BỎ TIỀN MUA VÉ.' },
+    { id: 'd12', passage: '<div class="bg-white/5 p-3 rounded mb-4 italic text-xs text-gray-400">Xem lại đoạn văn của bài trước để trả lời câu hỏi.</div>', question: '②試合会場の工夫とあるが、どのような工夫を例として書いているか。', options: ['会場内の飲食店の案内をわかりやすくする工夫。', '会場で食べ物や飲み物を注文しやすくする工夫。', '会場で集中して試合を見てもらうための観客席の工夫。', '会場で試合以外に飲食も楽しんでもらうための工夫。'], correct: 3, explanation: 'Cung cấp 1000 món ăn thức uống, vừa xem vừa làm BBQ -> Tạo mục đích khác ngoài việc xem đấu.' },
+    { id: 'd13', passage: '<div class="bg-white/5 p-3 rounded mb-4 italic text-xs text-gray-400">Xem lại đoạn văn của bài trước để trả lời câu hỏi.</div>', question: '③この考え方とあるが、どのような考え方か。', options: ['無料のチケットを配って客が増えれば、選手たちのやる気が出るだろう。', '無料のチケットを配っても、見に来る客はほとんどいないだろう。', '無料のチケットで試合を楽しんだ客は、次はチケットを買って来るだろう。', '無料のチケットで試合を楽しんだ客は、次もチケットを買わないだろう。'], correct: 2, explanation: '"Cách suy nghĩ này" ám chỉ câu ngay trước đó: Phát vé miễn phí để lần sau họ sẽ BỎ TIỀN MUA VÉ.' },
     { id: 'd14', passage: '<div class="bg-white/5 p-3 rounded mb-4 italic text-xs text-gray-400">Xem lại đoạn văn của bài trước để trả lời câu hỏi.</div>', question: 'この文章全体のテーマは何か。', options: ['プロスポーツの経営者が、試合会場に来る客を増やすためにしていること。', 'プロスポーツの経営者が、選手を強くするためにしていること。', 'プロスポーツの経営者が、試合会場を客が楽しめる場所にするためにしていること。', 'プロスポーツの経営者が、客に安く試合を見てもらうためにしていること。'], correct: 0, explanation: 'Chủ đề bao quát: Các biện pháp nhà kinh doanh đang làm để thu hút thêm khán giả đến sân (kể cả tổ chức sự kiện hay phát vé miễn phí).' },
 
     { 

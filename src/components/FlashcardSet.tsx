@@ -4,6 +4,7 @@ import { playSound } from "../utils/audio";
 import { ChevronLeft, ChevronRight, Volume2, Star, CheckCircle, RotateCcw, Heart, Info } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { getGeminiHeaders } from "../utils/geminiKey";
+import { appToast } from "./AppFeedback";
 
 interface FlashcardSetProps {
   level: "N5" | "N4" | "N3" | "Anime" | "Travel";
@@ -149,9 +150,17 @@ export default function FlashcardSet({ level, vocabList, progress, updateProgres
     setIsFlipped(false);
   }, [level, filterType, selectedCategory]);
 
+  // Clamp index if filtered list shrinks (e.g., marking last unlearned card as learned)
+  useEffect(() => {
+    if (displayedVocab.length > 0 && currentIndex >= displayedVocab.length) {
+      setCurrentIndex(displayedVocab.length - 1);
+      setIsFlipped(false);
+    }
+  }, [displayedVocab.length, currentIndex]);
+
   const handleFlip = () => {
     playSound.flip();
-    setIsFlipped(!isFlipped);
+    setIsFlipped(prev => !prev);
   };
 
   const handleNext = () => {
@@ -207,8 +216,7 @@ export default function FlashcardSet({ level, vocabList, progress, updateProgres
 
   const handleToggleLearned = (e: React.MouseEvent, wordId: string) => {
     e.stopPropagation();
-    playSound.click();
-    
+
     const isAlreadyLearned = progress.learnedWordIds.includes(wordId);
     let updatedLearned = [...progress.learnedWordIds];
     let newXp = progress.xp;
@@ -219,13 +227,28 @@ export default function FlashcardSet({ level, vocabList, progress, updateProgres
     } else {
       updatedLearned.push(wordId);
       newXp += 10;
-      playSound.achievement();
     }
 
     updateProgress({
       learnedWordIds: updatedLearned,
       xp: newXp
     });
+
+    // Advance cleanly to next card when marking as memorized
+    if (!isAlreadyLearned) {
+      setIsFlipped(false);
+      if (filterType === "unlearned") {
+        // Current item leaves displayedVocab; clamp if it was the last item
+        const nextLen = Math.max(0, displayedVocab.length - 1);
+        if (nextLen > 0 && currentIndex >= nextLen) {
+          setCurrentIndex(nextLen - 1);
+        }
+      } else if (currentIndex < displayedVocab.length - 1) {
+        setTimeout(() => {
+          setCurrentIndex(prev => Math.min(prev + 1, displayedVocab.length - 1));
+        }, 150);
+      }
+    }
 
     // Also sync with n5_srs_v8 if this is an N5 word
     const matchN5 = wordId.match(/^(?:n5_)?(\d+)$/i);
@@ -243,36 +266,45 @@ export default function FlashcardSet({ level, vocabList, progress, updateProgres
       } catch (err) {}
     }
 
-    window.dispatchEvent(new CustomEvent("local-storage-changed", { detail: { key: "hoc_cung_thay_son_progress" } }));
+    try {
+      window.dispatchEvent(new CustomEvent("local-storage-changed", { detail: { key: "hoc_cung_thay_son_progress" } }));
+    } catch (err) {}
+
+    if (isAlreadyLearned) {
+      playSound.click();
+    } else {
+      playSound.achievement();
+    }
   };
 
   const handleToggleFavorite = (e: React.MouseEvent, wordId: string) => {
     e.stopPropagation();
-    playSound.click();
-    
     const isFav = progress.favoriteWordIds.includes(wordId);
     const updatedFavs = isFav
       ? progress.favoriteWordIds.filter(id => id !== wordId)
       : [...progress.favoriteWordIds, wordId];
 
     updateProgress({ favoriteWordIds: updatedFavs });
+    playSound.click();
   };
 
   // Speak Japanese using standard Web Speech API
   const handleSpeak = (e: React.MouseEvent, text: string) => {
     e.stopPropagation();
     playSound.click();
-    
+
     if (!("speechSynthesis" in window)) {
-      alert("Trình duyệt không hỗ trợ đọc tiếng!");
+      appToast("Trình duyệt không hỗ trợ đọc tiếng!", "warning");
       return;
     }
-    
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "ja-JP";
-    utterance.rate = 0.85; // slightly slower for better learning
-    window.speechSynthesis.speak(utterance);
+
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ja-JP";
+      utterance.rate = 0.85; // slightly slower for better learning
+      window.speechSynthesis.speak(utterance);
+    } catch (err) {}
   };
 
   return (
@@ -361,10 +393,11 @@ export default function FlashcardSet({ level, vocabList, progress, updateProgres
           </div>
 
           {/* Flashcard 3D structure */}
+          {currentWord && (
           <div 
             id="flashcard-deck"
             onClick={handleFlip}
-            className="perspective-1000 w-full h-96 sm:h-[400px] cursor-pointer group relative"
+            className="perspective-1000 w-full h-96 sm:h-[400px] cursor-pointer touch-manipulation group relative"
           >
             <motion.div
               animate={{ rotateY: isFlipped ? 180 : 0 }}
@@ -372,9 +405,17 @@ export default function FlashcardSet({ level, vocabList, progress, updateProgres
               className="w-full h-full transform-style-3d relative rounded-[32px] shadow-lg border border-natural-border"
             >
               {/* CARD FRONT */}
-              <div className="absolute inset-0 backface-hidden bg-gradient-to-br from-natural-soft via-white to-natural-sand rounded-[32px] p-6 sm:p-8 flex flex-col justify-between overflow-hidden">
+              <div
+                className={`absolute inset-0 backface-hidden bg-gradient-to-br from-natural-soft via-white to-natural-sand rounded-[32px] p-6 sm:p-8 flex flex-col justify-between ${isFlipped ? "pointer-events-none" : "pointer-events-auto"}`}
+                style={{
+                  WebkitBackfaceVisibility: "hidden",
+                  backfaceVisibility: "hidden",
+                  transform: "rotateY(0deg) translateZ(1px)"
+                }}
+                aria-hidden={isFlipped}
+              >
                 {/* Visual decorations for Japanese theme */}
-                <div className="absolute right-0 bottom-0 text-natural-border/30 text-9xl pointer-events-none font-extrabold select-none">
+                <div className="absolute right-4 bottom-2 text-natural-border/30 text-9xl pointer-events-none font-extrabold select-none">
                   和
                 </div>
 
@@ -384,15 +425,17 @@ export default function FlashcardSet({ level, vocabList, progress, updateProgres
                   </span>
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
                       onClick={(e) => handleSpeak(e, currentWord.word)}
-                      className="p-2.5 bg-pink-600 text-white rounded-full hover:bg-pink-700 transition-all shadow-sm cursor-pointer"
+                      className="p-2.5 bg-pink-600 text-white rounded-full hover:bg-pink-700 transition-all shadow-sm cursor-pointer touch-manipulation"
                       title="Nghe phát âm chuẩn"
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
                     <button
+                      type="button"
                       onClick={(e) => handleToggleFavorite(e, currentWord.id)}
-                      className="p-2.5 bg-white text-pink-600 border border-natural-border rounded-full hover:scale-105 transition-all shadow-sm cursor-pointer"
+                      className="p-2.5 bg-white text-pink-600 border border-natural-border rounded-full hover:scale-105 transition-all shadow-sm cursor-pointer touch-manipulation"
                     >
                       <Heart className={`w-4 h-4 ${progress.favoriteWordIds.includes(currentWord.id) ? "fill-pink-600 text-pink-600" : ""}`} />
                     </button>
@@ -409,15 +452,16 @@ export default function FlashcardSet({ level, vocabList, progress, updateProgres
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between z-10">
+                <div className="flex items-center justify-between z-10 gap-2">
                   <span className="text-natural-muted text-xs flex items-center gap-1">
                     <Info className="w-3.5 h-3.5 text-pink-500" />
                     Ấn vào thẻ để xem giải nghĩa
                   </span>
                   
                   <button
+                    type="button"
                     onClick={(e) => handleToggleLearned(e, currentWord.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${progress.learnedWordIds.includes(currentWord.id) ? "bg-emerald-100 border-emerald-200 text-emerald-800" : "bg-white border-natural-border text-natural-text hover:bg-natural-soft"}`}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer touch-manipulation select-none ${progress.learnedWordIds.includes(currentWord.id) ? "bg-emerald-100 border-emerald-200 text-emerald-800" : "bg-white border-natural-border text-natural-text hover:bg-natural-soft"}`}
                   >
                     <CheckCircle className="w-3.5 h-3.5" />
                     <span>{progress.learnedWordIds.includes(currentWord.id) ? "Đã thuộc (+10 XP)" : "Chưa thuộc"}</span>
@@ -427,8 +471,13 @@ export default function FlashcardSet({ level, vocabList, progress, updateProgres
 
               {/* CARD BACK */}
               <div 
-                className="absolute inset-0 backface-hidden bg-[#2D241E] rounded-[32px] p-6 sm:p-8 flex flex-col justify-between overflow-hidden text-white"
-                style={{ transform: "rotateY(180deg)" }}
+                className={`absolute inset-0 backface-hidden bg-[#2D241E] rounded-[32px] p-6 sm:p-8 flex flex-col justify-between text-white ${isFlipped ? "pointer-events-auto" : "pointer-events-none"}`}
+                style={{
+                  WebkitBackfaceVisibility: "hidden",
+                  backfaceVisibility: "hidden",
+                  transform: "rotateY(180deg) translateZ(1px)"
+                }}
+                aria-hidden={!isFlipped}
               >
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <span className="text-xs bg-pink-500 text-white px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
@@ -517,16 +566,24 @@ export default function FlashcardSet({ level, vocabList, progress, updateProgres
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-slate-400">
-                  <span>Level {currentWord.level} • {currentWord.category}</span>
-                  <span className="text-pink-400 flex items-center gap-1 animate-pulse">
+                <div className="flex items-center justify-between text-xs text-slate-400 gap-2">
+                  <span className="text-pink-400 flex items-center gap-1">
                     <RotateCcw className="w-3.5 h-3.5" />
-                    Ấn để xoay lại
+                    Ấn thẻ để lật lại
                   </span>
+                  <button
+                    type="button"
+                    onClick={(e) => handleToggleLearned(e, currentWord.id)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer touch-manipulation select-none ${progress.learnedWordIds.includes(currentWord.id) ? "bg-emerald-500 border-emerald-400 text-white" : "bg-white/15 border-white/25 text-white hover:bg-white/25"}`}
+                  >
+                    <CheckCircle className="w-3.5 h-3.5" />
+                    <span>{progress.learnedWordIds.includes(currentWord.id) ? "Đã thuộc (+10 XP)" : "Đánh dấu đã thuộc"}</span>
+                  </button>
                 </div>
               </div>
             </motion.div>
           </div>
+          )}
 
           {/* Navigation Controls */}
           <div className="flex flex-col gap-2">

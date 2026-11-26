@@ -1,6 +1,6 @@
 import React from "react";
 import { playSound } from "../utils/audio";
-import { ExternalLink, Play } from "lucide-react";
+import { Play } from "lucide-react";
 
 interface GamesTabProps {
   onNavigate: (tab: string) => void;
@@ -10,11 +10,6 @@ export default function GamesTab({ onNavigate }: GamesTabProps) {
   const handleBuiltInPlay = (tab: string) => {
     playSound.click();
     onNavigate(tab);
-  };
-
-  const handleExternalPlay = (url: string) => {
-    playSound.click();
-    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -51,7 +46,7 @@ export default function GamesTab({ onNavigate }: GamesTabProps) {
             Trò Chơi Học Tập
           </h1>
           <p className="text-sm sm:text-base text-[#4A3F35] dark:text-[#DFD5C5] italic bg-[#FBF6EC] dark:bg-[#231D2D] border border-[#E5D7BC] dark:border-[#3D334A] rounded-2xl px-5 py-3 leading-relaxed">
-            "Ngươi nghĩ học tiếng Nhật chỉ có sách vở ư? NGU NGỐC! Hãy thư giãn đầu óc với những trò chơi do chính tay ta thiết kế. Nhưng nhớ: chơi mà vẫn phải học, không thì TA SẼ ĐẾN TẬN NHÀ NGƯƠI!"
+            "Ngươi nghĩ học tiếng Nhật chỉ có sách vở ư? Nhầm to rồi! Hãy thư giãn đầu óc với những trò chơi do chính tay ta thiết kế. Nhưng nhớ: chơi mà vẫn phải thuộc bài, không thì tối nay ở lại phụ đạo thêm với ta đấy!"
           </p>
         </div>
 
@@ -73,7 +68,7 @@ export default function GamesTab({ onNavigate }: GamesTabProps) {
           </div>
         </div>
 
-        <div id="games-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div id="games-grid" className="grid grid-cols-1 md:grid-cols-2 gap-8">
           
           {/* GAME 1: KIẾM THÁNH N5: THẾ GIỚI MỞ KYOTO 3D */}
           <div 
@@ -125,247 +120,153 @@ export default function GamesTab({ onNavigate }: GamesTabProps) {
             </div>
           </div>
 
-          {/* GAME 2: SONKURO DRIFT */}
+          {/* GAME 2: KOTOBA SNAKE 3D - RẮN SĂN MỒI TIẾNG NHẬT */}
           <div 
-            onClick={() => handleBuiltInPlay("drift")}
-            className="game-card-active group h-full flex flex-col relative overflow-hidden rounded-2xl cursor-pointer"
+            onClick={() => handleBuiltInPlay("kotoba-snake-3d")}
+            className="game-card-active group h-full flex flex-col relative overflow-hidden rounded-2xl cursor-pointer border-2 border-emerald-600/65 dark:border-emerald-500/60 shadow-md hover:border-emerald-600 dark:hover:border-emerald-400"
           >
-            <div className="absolute top-3 right-3 z-10">
-              <span className="text-[10px] font-black text-[#FFFDF7] px-2.5 py-0.5 rounded-md bg-[#9A3412] dark:bg-[#B45309] uppercase tracking-wider border border-orange-300/30">
-                BẢN ĐỊA
+            <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+              <span className="text-[10px] font-black text-white px-2.5 py-0.5 rounded-md bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 uppercase tracking-wider shadow-sm">
+                3D MỚI
               </span>
             </div>
-            <div className="absolute -top-10 -right-10 w-40 h-40 bg-[#EA580C]/10 rounded-full blur-3xl group-hover:bg-[#EA580C]/20 transition"></div>
+            <div className="absolute -top-10 -right-10 w-44 h-44 bg-emerald-500/15 rounded-full blur-3xl group-hover:bg-emerald-500/25 transition"></div>
 
             <div className="p-7 flex flex-col h-full relative z-10 justify-between">
               <div>
-                <div className="w-16 h-16 border-2 border-[#D95B26] dark:border-[#EA580C] rounded-full flex items-center justify-center text-3xl mb-6 bg-[#FDEBE2] dark:bg-[#281C26] text-[#2D241E] dark:text-white group-hover:bg-[#EA580C] group-hover:text-white transition-all shadow-sm mx-auto lg:mx-0">
-                  🏎️
+                <div className="w-16 h-16 border-2 border-emerald-600 dark:border-emerald-500 rounded-full flex items-center justify-center text-3xl mb-6 bg-[#E6F6EC] dark:bg-[#172B24] text-[#2D241E] dark:text-white group-hover:bg-emerald-600 group-hover:text-white transition-all shadow-sm mx-auto lg:mx-0">
+                  🐍
                 </div>
 
                 <h3 className="text-xl sm:text-2xl font-black mb-1 text-[#2D241E] dark:text-[#FFF8EE] game-title-glow tracking-tight">
-                  SONKURO DRIFT
+                  KOTOBA SNAKE 3D
                 </h3>
-                <p className="text-[#C2410C] dark:text-[#FB923C] text-xs font-bold tracking-widest mb-3 uppercase">
-                  ĐUA XE · LUYỆN NGỮ PHÁP
+                <p className="text-emerald-800 dark:text-emerald-400 text-xs font-bold tracking-widest mb-3 uppercase">
+                  RẮN SĂN MỒI · GHÉP TỪ HIRAGANA
                 </p>
 
-                <div className="h-0.5 w-12 bg-[#EA580C] dark:bg-[#FB923C] mb-5"></div>
+                <div className="h-0.5 w-12 bg-emerald-600 dark:bg-emerald-400 mb-5"></div>
 
-                <p className="text-[#5A4D41] dark:text-[#CFC4B4] font-medium mb-6 text-sm leading-relaxed">
-                  Đua xe tốc độ cao qua những con phố Tokyo. Mỗi cú va chạm là một thử thách ngữ pháp. Trả lời đúng để bứt phá tốc độ và rinh về điểm số kỷ lục!
+                <p className="text-[#5A4D41] dark:text-[#D5C9B8] font-medium mb-6 text-sm leading-relaxed">
+                  Trườn lướt trong Khu Vườn Nhật Bản 3D đầy hoa anh đào và hồ cá Koi. Săn Sushi, Ramen để ghép chữ Hiragana thành 5.000+ từ vựng tiếng Nhật có nghĩa!
                 </p>
               </div>
 
-              <div className="mt-auto pt-4 border-t border-[#EBD8CD] dark:border-white/10 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E5D4F] dark:text-[#B8AC9B] font-bold">
-                  <span>🎯 N5-N1 · GRAMMAR</span>
-                  <span>⏱️ ~5 phút/lượt</span>
-                  <span>👥 1 người</span>
+              <div className="mt-auto pt-4 border-t border-[#D6E6DC] dark:border-white/10 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900 dark:text-emerald-300/90 font-bold">
+                  <span>🍣 5.000+ TỪ VỰNG</span>
+                  <span>🌸 VƯỜN NHẬT 3D</span>
+                  <span>📝 ÔN TỪ CUỐI VÁN</span>
                 </div>
 
                 <button
                   type="button"
-                  className="btn-play-now inline-flex items-center justify-center gap-1.5 px-6 py-3 bg-[#C2410C] hover:bg-[#9A3412] text-[#FFFDF7] dark:bg-[#EA580C] dark:hover:bg-[#F97316] dark:text-slate-950 font-black transition-all w-full uppercase tracking-wider text-sm rounded-xl shadow-sm cursor-pointer"
+                  className="btn-play-now inline-flex items-center justify-center gap-1.5 px-6 py-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white font-black hover:brightness-110 transition-all w-full uppercase tracking-wider text-sm rounded-xl shadow-sm cursor-pointer"
                 >
-                  <span>▶ Bắt Đầu Đua</span>
-                  <Play className="w-4 h-4" />
+                  <span>▶ Vào Vườn Săn Mồi</span>
+                  <Play className="w-4 h-4 fill-current" />
                 </button>
               </div>
             </div>
           </div>
 
-          {/* GAME 3: HẠC TÔNG HÁN TỰ */}
+          {/* GAME 3: THÀNH PHỐ TRỢ TỪ (助詞シティ) */}
           <div 
-            onClick={() => handleBuiltInPlay("crane")}
-            className="game-card-active group h-full flex flex-col relative overflow-hidden rounded-2xl cursor-pointer"
+            onClick={() => handleBuiltInPlay("particle-city")}
+            className="game-card-active group h-full flex flex-col relative overflow-hidden rounded-2xl cursor-pointer border-2 border-sky-600/65 dark:border-sky-500/60 shadow-md hover:border-sky-600 dark:hover:border-sky-400"
           >
-            <div className="absolute top-3 right-3 z-10">
-              <span className="text-[10px] font-black text-[#FFFDF7] px-2.5 py-0.5 rounded-md bg-[#9A3412] dark:bg-[#B45309] uppercase tracking-wider border border-orange-300/30">
-                BẢN ĐỊA
+            <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+              <span className="text-[10px] font-black text-white px-2.5 py-0.5 rounded-md bg-sky-700 dark:bg-sky-500 dark:text-slate-950 uppercase tracking-wider shadow-sm">
+                THẾ GIỚI MỞ 2.5D
               </span>
             </div>
-            <div className="absolute -top-10 -right-10 w-40 h-40 bg-[#EA580C]/10 rounded-full blur-3xl group-hover:bg-[#EA580C]/20 transition"></div>
+            <div className="absolute -top-10 -right-10 w-44 h-44 bg-sky-500/15 rounded-full blur-3xl group-hover:bg-sky-500/25 transition"></div>
 
             <div className="p-7 flex flex-col h-full relative z-10 justify-between">
               <div>
-                <div className="w-16 h-16 border-2 border-[#D95B26] dark:border-[#EA580C] rounded-full flex items-center justify-center text-3xl mb-6 bg-[#FDEBE2] dark:bg-[#281C26] text-[#2D241E] dark:text-white group-hover:bg-[#EA580C] group-hover:text-white transition-all shadow-sm mx-auto lg:mx-0">
-                  🏮
+                <div className="w-16 h-16 border-2 border-sky-600 dark:border-sky-500 rounded-full flex items-center justify-center text-3xl mb-6 bg-[#E6F4FE] dark:bg-[#16263A] text-[#2D241E] dark:text-white group-hover:bg-sky-600 group-hover:text-white transition-all shadow-sm mx-auto lg:mx-0">
+                  🏙️
                 </div>
 
                 <h3 className="text-xl sm:text-2xl font-black mb-1 text-[#2D241E] dark:text-[#FFF8EE] game-title-glow tracking-tight">
-                  HẠC TÔNG HÁN TỰ
+                  THÀNH PHỐ TRỢ TỪ (助詞シティ)
                 </h3>
-                <p className="text-[#C2410C] dark:text-[#FB923C] text-xs font-bold tracking-widest mb-3 uppercase">
-                  BẮN HẠC · LUYỆN KANJI
+                <p className="text-sky-800 dark:text-sky-400 text-xs font-bold tracking-widest mb-3 uppercase">
+                  PHIÊU LƯU THÀNH PHỐ · LUYỆN 9 TRỢ TỪ
                 </p>
 
-                <div className="h-0.5 w-12 bg-[#EA580C] dark:bg-[#FB923C] mb-5"></div>
+                <div className="h-0.5 w-12 bg-sky-600 dark:bg-sky-400 mb-5"></div>
 
-                <p className="text-[#5A4D41] dark:text-[#CFC4B4] font-medium mb-6 text-sm leading-relaxed">
-                  Bắn hạc giấy để thu thập Hán tự. Ghép đúng bộ thủ, nhận diện mặt chữ, vượt qua thử thách Kanji đầy mê hoặc. Nhanh tay lên, hạc không chờ đợi!
+                <p className="text-[#5A4D41] dark:text-[#D5C9B8] font-medium mb-6 text-sm leading-relaxed">
+                  Tự do dạo bước hoặc lái Siêu Xe khám phá 20 khu vực Nhật Bản với tàu Shinkansen, ngày đêm và hoa anh đào. Hoàn thành 128 nhiệm vụ đời sống để làm chủ 9 trợ từ (は, が, を, に, で, へ, と, から, まで)!
                 </p>
               </div>
 
-              <div className="mt-auto pt-4 border-t border-[#EBD8CD] dark:border-white/10 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E5D4F] dark:text-[#B8AC9B] font-bold">
-                  <span>🎯 N5-N4 · KANJI</span>
-                  <span>⏱️ ~5 phút/lượt</span>
-                  <span>👥 1 người</span>
+              <div className="mt-auto pt-4 border-t border-[#D3E3F0] dark:border-white/10 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-sky-900 dark:text-sky-300/90 font-bold">
+                  <span>🎯 9 TRỢ TỪ · 128 NV</span>
+                  <span>🏙️ 20 KHU VỰC</span>
+                  <span>🏎️ SIÊU XE & BOM NỔ</span>
                 </div>
 
                 <button
                   type="button"
-                  className="btn-play-now inline-flex items-center justify-center gap-1.5 px-6 py-3 bg-[#C2410C] hover:bg-[#9A3412] text-[#FFFDF7] dark:bg-[#EA580C] dark:hover:bg-[#F97316] dark:text-slate-950 font-black transition-all w-full uppercase tracking-wider text-sm rounded-xl shadow-sm cursor-pointer"
+                  className="btn-play-now inline-flex items-center justify-center gap-1.5 px-6 py-3 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white font-black hover:brightness-110 transition-all w-full uppercase tracking-wider text-sm rounded-xl shadow-sm cursor-pointer"
                 >
-                  <span>▶ Bắt Đầu Bay</span>
-                  <Play className="w-4 h-4" />
+                  <span>▶ Khám Phá Thành Phố</span>
+                  <Play className="w-4 h-4 fill-current" />
                 </button>
               </div>
             </div>
           </div>
 
-          {/* GAME 4: TRẮC NGHIỆM ĐẤU TRÍ (Built-in) */}
+          {/* GAME 4: CĂN PHÒNG HỖN LOẠN (カオス・ルーム) */}
           <div 
-            onClick={() => handleBuiltInPlay("quiz")}
-            className="game-card-active group h-full flex flex-col relative overflow-hidden rounded-2xl cursor-pointer"
+            onClick={() => handleBuiltInPlay("chaos-room")}
+            className="game-card-active group h-full flex flex-col relative overflow-hidden rounded-2xl cursor-pointer border-2 border-orange-600/65 dark:border-orange-500/60 shadow-md hover:border-orange-600 dark:hover:border-orange-400"
           >
-            <div className="absolute top-3 right-3 z-10">
-              <span className="text-[10px] font-black text-[#FFFDF7] px-2.5 py-0.5 rounded-md bg-[#9A3412] dark:bg-[#B45309] uppercase tracking-wider border border-orange-300/30">
-                BẢN ĐỊA
+            <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+              <span className="text-[10px] font-black text-white px-2.5 py-0.5 rounded-md bg-orange-700 dark:bg-orange-500 dark:text-slate-950 uppercase tracking-wider shadow-sm">
+                70 CẶP · 2 CHẾ ĐỘ
               </span>
             </div>
-            <div className="absolute -top-10 -right-10 w-40 h-40 bg-[#EA580C]/10 rounded-full blur-3xl group-hover:bg-[#EA580C]/20 transition"></div>
+            <div className="absolute -top-10 -right-10 w-44 h-44 bg-orange-500/15 rounded-full blur-3xl group-hover:bg-orange-500/25 transition"></div>
 
             <div className="p-7 flex flex-col h-full relative z-10 justify-between">
               <div>
-                <div className="w-16 h-16 border-2 border-[#D95B26] dark:border-[#EA580C] rounded-full flex items-center justify-center text-3xl mb-6 bg-[#FDEBE2] dark:bg-[#281C26] text-[#2D241E] dark:text-white group-hover:bg-[#EA580C] group-hover:text-white transition-all shadow-sm mx-auto lg:mx-0">
-                  📝
+                <div className="w-16 h-16 border-2 border-orange-600 dark:border-orange-500 rounded-full flex items-center justify-center text-3xl mb-6 bg-[#FFF0E5] dark:bg-[#2E1B16] text-[#2D241E] dark:text-white group-hover:bg-orange-600 group-hover:text-white transition-all shadow-sm mx-auto lg:mx-0">
+                  🥷
                 </div>
 
                 <h3 className="text-xl sm:text-2xl font-black mb-1 text-[#2D241E] dark:text-[#FFF8EE] game-title-glow tracking-tight">
-                  TRẮC NGHIỆM ĐẤU TRÍ
+                  CĂN PHÒNG HỖN LOẠN (カオス・ルーム)
                 </h3>
-                <p className="text-[#C2410C] dark:text-[#FB923C] text-xs font-bold tracking-widest mb-3 uppercase">
-                  TẬP PHẢN XẠ · CHỌN ĐÁP ÁN
+                <p className="text-orange-800 dark:text-orange-400 text-xs font-bold tracking-widest mb-3 uppercase">
+                  TỰ ĐỘNG TỪ [が] VS THA ĐỘNG TỪ [を]
                 </p>
 
-                <div className="h-0.5 w-12 bg-[#EA580C] dark:bg-[#FB923C] mb-5"></div>
+                <div className="h-0.5 w-12 bg-orange-600 dark:bg-orange-400 mb-5"></div>
 
-                <p className="text-[#5A4D41] dark:text-[#CFC4B4] font-medium mb-6 text-sm leading-relaxed">
-                  Vượt qua các câu hỏi trắc nghiệm tiếng Nhật được thiết lập từ vựng mưu mẹo, nhận điểm XP khổng lồ để thăng cấp danh vọng!
+                <p className="text-[#5A4D41] dark:text-[#D5C9B8] font-medium mb-6 text-sm leading-relaxed">
+                  Vào vai Ninja dọn dẹp căn phòng với trọn bộ 70 cặp Tự động từ &amp; Tha động từ (140 động từ) qua 7 chặng thử thách. Chọn chuẩn [が]/[を], đấu Boss Chém Kanji và tra cứu Sổ tay có phát âm!
                 </p>
               </div>
 
-              <div className="mt-auto pt-4 border-t border-[#EBD8CD] dark:border-white/10 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E5D4F] dark:text-[#B8AC9B] font-bold">
-                  <span>🎯 N5-N3 & PHỔ THÔNG</span>
-                  <span>⏱️ Không giới hạn</span>
-                  <span>👥 Trò chơi trí tuệ</span>
+              <div className="mt-auto pt-4 border-t border-[#EAD8C8] dark:border-white/10 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-orange-900 dark:text-orange-300/90 font-bold">
+                  <span>⚡ 70 CẶP (140 ĐT)</span>
+                  <span>⚔️ BOSS CHÉM KANJI</span>
+                  <span>📖 SỔ TAY &amp; PHÁT ÂM</span>
                 </div>
 
                 <button
                   type="button"
-                  className="btn-play-now inline-flex items-center justify-center gap-1.5 px-6 py-3 bg-[#C2410C] hover:bg-[#9A3412] text-[#FFFDF7] dark:bg-[#EA580C] dark:hover:bg-[#F97316] dark:text-slate-950 font-black transition-all w-full uppercase tracking-wider text-sm rounded-xl shadow-sm cursor-pointer"
+                  className="btn-play-now inline-flex items-center justify-center gap-1.5 px-6 py-3 bg-gradient-to-r from-orange-600 via-rose-600 to-amber-600 text-white font-black hover:brightness-110 transition-all w-full uppercase tracking-wider text-sm rounded-xl shadow-sm cursor-pointer"
                 >
-                  <span>🎮 Bắt Đầu Đấu</span>
-                  <Play className="w-4 h-4" />
+                  <span>▶ Dọn Phòng Hỗn Loạn</span>
+                  <Play className="w-4 h-4 fill-current" />
                 </button>
               </div>
-            </div>
-          </div>
-
-          {/* GAME 5: GHÉP CẶP CHIẾN THUẬT (Built-in) */}
-          <div 
-            onClick={() => handleBuiltInPlay("match")}
-            className="game-card-active group h-full flex flex-col relative overflow-hidden rounded-2xl cursor-pointer"
-          >
-            <div className="absolute top-3 right-3 z-10">
-              <span className="text-[10px] font-black text-[#FFFDF7] px-2.5 py-0.5 rounded-md bg-[#9A3412] dark:bg-[#B45309] uppercase tracking-wider border border-orange-300/30">
-                BẢN ĐỊA
-              </span>
-            </div>
-            <div className="absolute -top-10 -right-10 w-40 h-40 bg-[#EA580C]/10 rounded-full blur-3xl group-hover:bg-[#EA580C]/20 transition"></div>
-
-            <div className="p-7 flex flex-col h-full relative z-10 justify-between">
-              <div>
-                <div className="w-16 h-16 border-2 border-[#D95B26] dark:border-[#EA580C] rounded-full flex items-center justify-center text-3xl mb-6 bg-[#FDEBE2] dark:bg-[#281C26] text-[#2D241E] dark:text-white group-hover:bg-[#EA580C] group-hover:text-white transition-all shadow-sm mx-auto lg:mx-0">
-                  🧩
-                </div>
-
-                <h3 className="text-xl sm:text-2xl font-black mb-1 text-[#2D241E] dark:text-[#FFF8EE] game-title-glow tracking-tight">
-                  GHÉP CẶP CHIẾN THUẬT
-                </h3>
-                <p className="text-[#C2410C] dark:text-[#FB923C] text-xs font-bold tracking-widest mb-3 uppercase">
-                  SỐNG CÒN · NHANH TAY LẸ MẮT
-                </p>
-
-                <div className="h-0.5 w-12 bg-[#EA580C] dark:bg-[#FB923C] mb-5"></div>
-
-                <p className="text-[#5A4D41] dark:text-[#CFC4B4] font-medium mb-6 text-sm leading-relaxed">
-                  Tìm các cặp Kanji / Kana đồng nghĩa và ghép chúng lại trong thời gian ngắn nhất. Thách thức đỉnh cao phản xạ thần tốc!
-                </p>
-              </div>
-
-              <div className="mt-auto pt-4 border-t border-[#EBD8CD] dark:border-white/10 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E5D4F] dark:text-[#B8AC9B] font-bold">
-                  <span>🎯 TẬP KANJI & KANA</span>
-                  <span>⏱️ Đếm giây khốc liệt</span>
-                  <span>👥 Rèn tinh thần thép</span>
-                </div>
-
-                <button
-                  type="button"
-                  className="btn-play-now inline-flex items-center justify-center gap-1.5 px-6 py-3 bg-[#C2410C] hover:bg-[#9A3412] text-[#FFFDF7] dark:bg-[#EA580C] dark:hover:bg-[#F97316] dark:text-slate-950 font-black transition-all w-full uppercase tracking-wider text-sm rounded-xl shadow-sm cursor-pointer"
-                >
-                  <span>🎮 Bắt Đầu Đấu</span>
-                  <Play className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* GAME 6: ??? BÍ MẬT ??? (Locked) */}
-          <div className="card-locked group h-full relative overflow-hidden rounded-2xl bg-[#F6F0E6] dark:bg-[#17131E] border-2 border-dashed border-[#C7B99E] dark:border-[#40364D] p-8 flex flex-col items-center justify-center text-center space-y-4 opacity-90 transition-all hover:opacity-100 hover:-translate-y-0.5">
-            <div className="absolute top-3 right-3 z-10">
-              <span className="tag-dev">ĐANG CODE</span>
-            </div>
-            <div className="w-16 h-16 border-2 border-dashed border-[#B8A98E] dark:border-[#4A3F58] rounded-full flex items-center justify-center text-3xl mb-2 text-[#7A6B5D] dark:text-[#9E92A8] bg-[#EDE5D5] dark:bg-[#211B2B] mx-auto">
-              🔒
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-xl sm:text-2xl font-black text-[#4A3F35] dark:text-[#D9CEBE] tracking-tight" style={{ fontFamily: "'Noto Serif JP', serif" }}>
-                ??? BÍ MẬT ???
-              </h3>
-              <div className="h-0.5 w-12 bg-[#C7B99E] dark:bg-[#4A3F58] mx-auto"></div>
-            </div>
-            <p className="text-xs text-[#6E5F51] dark:text-[#AFA3B8] font-semibold italic max-w-xs leading-relaxed">
-              "Đừng tò mò! Ta đang ủ một trò còn độc ác hơn cả Sonkuro Drift. Hãy kiên nhẫn, kẻ yếu đuối!"
-            </p>
-            <div className="w-full py-2.5 bg-[#E3D9C6] text-[#6E5F51] dark:bg-[#262030] dark:text-[#A598AC] text-xs font-black rounded-xl uppercase tracking-wider cursor-not-allowed">
-              Sắp Ra Mắt
-            </div>
-          </div>
-
-          {/* GAME 7: ??? HUYỀN THOẠI ??? (Locked) */}
-          <div className="card-locked group h-full relative overflow-hidden rounded-2xl bg-[#F6F0E6] dark:bg-[#17131E] border-2 border-dashed border-[#C7B99E] dark:border-[#40364D] p-8 flex flex-col items-center justify-center text-center space-y-4 opacity-90 transition-all hover:opacity-100 hover:-translate-y-0.5">
-            <div className="absolute top-3 right-3 z-10">
-              <span className="tag-soon">LÊN KẾ HOẠCH</span>
-            </div>
-            <div className="w-16 h-16 border-2 border-dashed border-[#B8A98E] dark:border-[#4A3F58] rounded-full flex items-center justify-center text-3xl mb-2 text-[#7A6B5D] dark:text-[#9E92A8] bg-[#EDE5D5] dark:bg-[#211B2B] mx-auto">
-              🔮
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-xl sm:text-2xl font-black text-[#4A3F35] dark:text-[#D9CEBE] tracking-tight" style={{ fontFamily: "'Noto Serif JP', serif" }}>
-                ??? HUYỀN THOẠI ???
-              </h3>
-              <div className="h-0.5 w-12 bg-[#C7B99E] dark:bg-[#4A3F58] mx-auto"></div>
-            </div>
-            <p className="text-xs text-[#6E5F51] dark:text-[#AFA3B8] font-semibold italic max-w-xs leading-relaxed">
-              "Một tựa game huyền thoại sắp ra đời. Ngươi sẽ phải dùng cả Hán tự lẫn ngữ pháp để sinh tồn!"
-            </p>
-            <div className="w-full py-2.5 bg-[#E3D9C6] text-[#6E5F51] dark:bg-[#262030] dark:text-[#A598AC] text-xs font-black rounded-xl uppercase tracking-wider cursor-not-allowed">
-              Sắp Ra Mắt
             </div>
           </div>
 

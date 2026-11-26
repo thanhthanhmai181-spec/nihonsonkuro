@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { playSound } from "../utils/audio";
 import { ArrowLeft, BookOpen, Search, Sparkles, RefreshCw, Flame, CheckCircle, HelpCircle, Award, Trash2 } from "lucide-react";
+import { appConfirm, appToast } from "./AppFeedback";
 
 // Standard N5 datasets from provided HTML
 const verbCompact = [
@@ -366,9 +367,14 @@ export default function VerbConjugationLessons({ onGoBack }: VerbConjugationLess
     });
   };
 
-  const handleClearStats = () => {
+  const handleClearStats = async () => {
     playSound.click();
-    if (window.confirm("Em có muốn xóa toàn bộ thống kê luyện tập chia thể không?")) {
+    const confirmed = await appConfirm("Em có muốn xóa toàn bộ thống kê luyện tập chia thể không?", {
+      title: "Xóa thống kê",
+      confirmText: "Xóa thống kê",
+      destructive: true,
+    });
+    if (confirmed) {
       const reset = {
         total: 0,
         correct: 0,
@@ -382,6 +388,7 @@ export default function VerbConjugationLessons({ onGoBack }: VerbConjugationLess
         }
       };
       setStats(reset);
+      appToast("Đã đặt lại thống kê luyện tập chia thể.", "info");
     }
   };
 
@@ -452,7 +459,7 @@ export default function VerbConjugationLessons({ onGoBack }: VerbConjugationLess
     if (!practiceItem || practiceAnswered) return;
     const ca = practiceItem.forms[practiceFormSet][practiceFormIdx];
     setPracticeHintUsed(true);
-    alert(`💡 Gợi ý: Gồm ${ca.length} ký tự. Ký tự đầu: "${ca[0]}" và ký tự cuối: "${ca[ca.length-1]}"`);
+    appToast(`Gợi ý: Gồm ${ca.length} ký tự. Ký tự đầu: "${ca[0]}" và ký tự cuối: "${ca[ca.length-1]}"`, "info");
   };
 
   // Test setup

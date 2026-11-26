@@ -21,6 +21,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import GeminiKeyModal from "./GeminiKeyModal";
 import { getGeminiHeaders, getCustomGeminiKey } from "../utils/geminiKey";
+import { appConfirm, appToast } from "./AppFeedback";
 
 interface JapaneseAiChatProps {
   progress: UserProgress;
@@ -147,7 +148,7 @@ export default function JapaneseAiChat({ progress, updateProgress, onGoBack }: J
           console.warn("Speech recognition error:", err);
           setIsListening(false);
           if (err.error === "not-allowed" || err.error === "service-not-allowed") {
-            alert("Trình duyệt chưa được cấp quyền dùng Micro. Hãy bấm Cho Phép (Allow) Micro trên thanh địa chỉ trình duyệt, hoặc mở ứng dụng ở Tab mới để dùng ghi âm nhé!");
+            appToast("Trình duyệt chưa được cấp quyền dùng Micro. Hãy bấm Cho Phép (Allow) Micro trên thanh địa chỉ trình duyệt, hoặc mở ứng dụng ở Tab mới để dùng ghi âm nhé!", "warning");
           } else if (err.error === "no-speech") {
             // Silence - no audio detected
           }
@@ -181,14 +182,14 @@ export default function JapaneseAiChat({ progress, updateProgress, onGoBack }: J
         stream.getTracks().forEach(track => track.stop());
       } catch (err: any) {
         console.warn("Microphone permission denied:", err);
-        alert("Vui lòng BẬT/CHO PHÉP quyền truy cập Micro (Microphone) trên trình duyệt để ghi âm giọng nói tiếng Nhật nhé!");
+        appToast("Vui lòng BẬT/CHO PHÉP quyền truy cập Micro (Microphone) trên trình duyệt để ghi âm giọng nói tiếng Nhật nhé!", "warning");
         return;
       }
     }
 
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert("Trình duyệt hiện tại (như Chrome/Edge) hỗ trợ ghi âm tiếng Nhật tốt nhất. Em có thể gõ chữ hoặc chuyển sang Chrome/Edge nhé!");
+      appToast("Trình duyệt hiện tại (như Chrome/Edge) hỗ trợ ghi âm tiếng Nhật tốt nhất. Em có thể gõ chữ hoặc chuyển sang Chrome/Edge nhé!", "warning");
       return;
     }
 
@@ -210,7 +211,7 @@ export default function JapaneseAiChat({ progress, updateProgress, onGoBack }: J
         console.warn("Speech recognition error:", err);
         setIsListening(false);
         if (err.error === "not-allowed" || err.error === "service-not-allowed") {
-          alert("Trình duyệt bị chặn quyền Micro. Hãy kiểm tra cài đặt Micro trên trình duyệt hoặc mở ứng dụng ở Tab mới!");
+          appToast("Trình duyệt bị chặn quyền Micro. Hãy kiểm tra cài đặt Micro trên trình duyệt hoặc mở ứng dụng ở Tab mới!", "warning");
         }
       };
 
@@ -316,7 +317,7 @@ export default function JapaneseAiChat({ progress, updateProgress, onGoBack }: J
     playSound.click();
 
     if (!("speechSynthesis" in window)) {
-      alert("Trình duyệt không hỗ trợ đọc phát âm!");
+      appToast("Trình duyệt không hỗ trợ đọc phát âm!", "warning");
       return;
     }
 
@@ -327,9 +328,13 @@ export default function JapaneseAiChat({ progress, updateProgress, onGoBack }: J
     window.speechSynthesis.speak(utterance);
   };
 
-  const handleResetChat = () => {
+  const handleResetChat = async () => {
     playSound.click();
-    if (window.confirm(`Em có muốn làm mới cuộc trò chuyện tiếng Nhật với ${selectedCharacter.name} không?`)) {
+    const confirmed = await appConfirm(`Em có muốn làm mới cuộc trò chuyện tiếng Nhật với ${selectedCharacter.name} không?`, {
+      title: "Làm mới cuộc trò chuyện",
+      confirmText: "Làm mới",
+    });
+    if (confirmed) {
       setMessages([
         {
           id: `welcome_${Date.now()}`,
@@ -340,6 +345,7 @@ export default function JapaneseAiChat({ progress, updateProgress, onGoBack }: J
           timestamp: new Date()
         }
       ]);
+      appToast("Đã làm mới cuộc trò chuyện.", "info");
     }
   };
 

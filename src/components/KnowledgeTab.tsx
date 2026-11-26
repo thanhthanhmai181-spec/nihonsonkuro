@@ -1,12 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, Suspense, lazy } from "react";
 import { playSound } from "../utils/audio";
 import { ExternalLink } from "lucide-react";
-import CountersHandbook from "./CountersHandbook";
-import VerbHandbook from "./VerbHandbook";
-import ParticlesHandbook from "./ParticlesHandbook";
-import TranslationPractice from "./TranslationPractice";
-import QuestionWordsHandbook from "./QuestionWordsHandbook";
-import ListeningShadowing from "./ListeningShadowing";
+import { TabChunkFallback } from "./AppFeedback";
+
+const CountersHandbook = lazy(() => import("./CountersHandbook"));
+const VerbHandbook = lazy(() => import("./VerbHandbook"));
+const ParticlesHandbook = lazy(() => import("./ParticlesHandbook"));
+const TranslationPractice = lazy(() => import("./TranslationPractice"));
+const QuestionWordsHandbook = lazy(() => import("./QuestionWordsHandbook"));
+const ListeningShadowing = lazy(() => import("./ListeningShadowing"));
 
 export default function KnowledgeTab() {
   const [activeHandbook, setActiveHandbook] = useState<string | null>(null);
@@ -96,7 +98,9 @@ export default function KnowledgeTab() {
   if (activeHandbook === "listening_shadowing") {
     return (
       <div id="knowledge-tab-container" className="space-y-6">
-        <ListeningShadowing onGoBack={() => setActiveHandbook(null)} />
+        <Suspense fallback={<TabChunkFallback label="Đang tải Góc Luyện Nghe & Shadowing..." />}>
+          <ListeningShadowing onGoBack={() => setActiveHandbook(null)} />
+        </Suspense>
       </div>
     );
   }
@@ -104,7 +108,9 @@ export default function KnowledgeTab() {
   if (activeHandbook === "counters") {
     return (
       <div id="knowledge-tab-container" className="space-y-6">
-        <CountersHandbook onGoBack={() => setActiveHandbook(null)} />
+        <Suspense fallback={<TabChunkFallback label="Đang tải Sổ Tay Số Đếm..." />}>
+          <CountersHandbook onGoBack={() => setActiveHandbook(null)} />
+        </Suspense>
       </div>
     );
   }
@@ -112,7 +118,9 @@ export default function KnowledgeTab() {
   if (activeHandbook === "verbs") {
     return (
       <div id="knowledge-tab-container" className="space-y-6">
-        <VerbHandbook onGoBack={() => setActiveHandbook(null)} />
+        <Suspense fallback={<TabChunkFallback label="Đang tải Sổ Tay Tự - Tha Động Từ..." />}>
+          <VerbHandbook onGoBack={() => setActiveHandbook(null)} />
+        </Suspense>
       </div>
     );
   }
@@ -120,7 +128,9 @@ export default function KnowledgeTab() {
   if (activeHandbook === "particles") {
     return (
       <div id="knowledge-tab-container" className="space-y-6">
-        <ParticlesHandbook onGoBack={() => setActiveHandbook(null)} />
+        <Suspense fallback={<TabChunkFallback label="Đang tải Sổ Tay Trợ Từ..." />}>
+          <ParticlesHandbook onGoBack={() => setActiveHandbook(null)} />
+        </Suspense>
       </div>
     );
   }
@@ -128,7 +138,9 @@ export default function KnowledgeTab() {
   if (activeHandbook === "translation") {
     return (
       <div id="knowledge-tab-container" className="space-y-6">
-        <TranslationPractice onGoBack={() => setActiveHandbook(null)} />
+        <Suspense fallback={<TabChunkFallback label="Đang tải Luyện Dịch Nhật - Việt..." />}>
+          <TranslationPractice onGoBack={() => setActiveHandbook(null)} />
+        </Suspense>
       </div>
     );
   }
@@ -136,7 +148,9 @@ export default function KnowledgeTab() {
   if (activeHandbook === "question_words") {
     return (
       <div id="knowledge-tab-container" className="space-y-6">
-        <QuestionWordsHandbook onBack={() => setActiveHandbook(null)} />
+        <Suspense fallback={<TabChunkFallback label="Đang tải Từ Để Hỏi Toàn Tập..." />}>
+          <QuestionWordsHandbook onBack={() => setActiveHandbook(null)} />
+        </Suspense>
       </div>
     );
   }

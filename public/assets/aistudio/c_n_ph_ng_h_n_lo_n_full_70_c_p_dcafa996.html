@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Căn Phòng Hỗn Loạn (カオス・ルーム) - Trọn Bộ 70 Cặp Tự Động Từ & Tha Động Từ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background-color: #181310;
+      color: #fefce8;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100vh;
+    }
+    .safe-top {
+      padding-top: max(0.45rem, env(safe-area-inset-top));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.55rem, env(safe-area-inset-bottom));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+    .touch-scroll {
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+    .jp-font {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+    }
+    .btn-ga {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      box-shadow: 0 5px 0 #064e3b, 0 10px 20px rgba(16, 185, 129, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      touch-action: manipulation;
+    }
+    .btn-ga:active, .btn-ga.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #064e3b, 0 4px 10px rgba(16, 185, 129, 0.35);
+    }
+    .btn-wo {
+      background: linear-gradient(180deg, #f97316 0%, #c2410c 100%);
+      box-shadow: 0 5px 0 #7c2d12, 0 10px 20px rgba(249, 115, 22, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      touch-action: manipulation;
+    }
+    .btn-wo:active, .btn-wo.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #7c2d12, 0 4px 10px rgba(249, 115, 22, 0.35);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .animate-pulse-slow {
+      animation: pulseGlow 2.2s infinite ease-in-out;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.45);
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="w-full h-[100dvh] flex flex-col justify-between bg-stone-950">
+
+  <!-- TOP HUD BAR (Responsive across Mobile, Tablet & Desktop) -->
+  <header class="w-full safe-top pb-2 bg-stone-900/95 border-b border-amber-900/50 flex items-center justify-between z-20 shrink-0 gap-1.5 sm:gap-3">
+    <!-- Left: Hearts, Score & Combo -->
+    <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
+      <div id="heartsContainer" class="flex items-center gap-0.5 text-base sm:text-2xl shrink-0" title="Mạng sống">
+        <span>❤️</span><span>❤️</span><span>❤️</span>
+      </div>
+      <div class="bg-stone-800/90 px-2 sm:px-3 py-1 rounded-xl border border-stone-700 flex items-center gap-1.5 shrink-0">
+        <span class="text-[10px] sm:text-[11px] text-stone-400 uppercase font-bold hidden md:inline">Điểm</span>
+        <span id="scoreDisplay" class="text-sm sm:text-xl font-extrabold text-amber-400 tabular-nums">0</span>
+      </div>
+      <div id="comboBadge" class="hidden bg-gradient-to-r from-amber-500 to-orange-500 text-stone-950 px-1.5 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black shadow-lg shrink-0">
+        x2
+      </div>
+    </div>
+
+    <!-- Center: Compact Chapter & Boss Progress (Visible on Mobile & Desktop) -->
+    <div class="flex flex-col items-center flex-1 max-w-[135px] sm:max-w-[230px] mx-1">
+      <div class="flex justify-between w-full text-[10px] sm:text-[11px] font-bold text-stone-400 mb-0.5 gap-1">
+        <span id="hudChapterLabel" class="text-amber-300 truncate">Chặng 1</span>
+        <span id="bossProgressText" class="text-emerald-400 shrink-0">Boss 0/8</span>
+      </div>
+      <div class="w-full h-2 sm:h-2.5 bg-stone-800 rounded-full overflow-hidden border border-stone-700">
+        <div id="bossProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-orange-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Right: Furigana Toggle, Notebook, Audio & Menu -->
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <button id="btnToggleFurigana" class="px-2 py-1.5 min-h-[36px] rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-[11px] sm:text-xs font-extrabold text-amber-300 transition" title="Bật/Tắt phiên âm Hiragana">
+        あ<span class="hidden sm:inline"> Furigana: BẬT</span>
+      </button>
+      <button id="btnOpenNotebookHud" class="px-2 sm:px-2.5 py-1.5 min-h-[36px] rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-xs font-bold text-sky-300 transition flex items-center gap-1" title="Sổ Tay 70 Cặp">
+        <span>📖</span><span class="hidden md:inline">70 Cặp</span>
+      </button>
+      <button id="btnToggleSound" class="px-2 py-1.5 min-h-[36px] rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-amber-300 text-xs sm:text-sm transition" title="Bật/Tắt Âm thanh">
+        🔊
+      </button>
+      <button id="btnPauseMenu" class="px-2 sm:px-2.5 py-1.5 min-h-[36px] rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-[11px] sm:text-xs font-bold text-stone-300 transition">
+        Menu
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN GAME ARENA -->
+  <main id="canvasWrapper" class="relative flex-1 w-full overflow-hidden flex items-center justify-center bg-[#231914]">
+    <canvas id="gameCanvas" class="block w-full h-full cursor-pointer" style="touch-action: none;"></canvas>
+
+    <!-- Live Japanese Subtitle Banner when Solved -->
+    <div id="speechBanner" class="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 opacity-0 transition-all duration-300 transform -translate-y-2 z-10 max-w-[94vw]">
+      <div class="bg-stone-900/95 border-2 border-amber-400/80 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-2xl flex items-center gap-2.5 sm:gap-3">
+        <span id="speechTypeTag" class="text-[11px] sm:text-xs font-extrabold px-2 py-0.5 rounded-md bg-emerald-500 text-stone-950 shrink-0">自動詞</span>
+        <div class="min-w-0">
+          <p id="speechJpText" class="jp-font text-sm sm:text-xl font-black text-white leading-tight truncate">ドアが開きます</p>
+          <p id="speechViText" class="text-[11px] sm:text-xs text-amber-300 font-medium truncate">Cửa tự mở ra</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE 2 POPUP: VERB ENDING SELECTION (Touch & Keyboard Ergonomic) -->
+    <div id="verbChoiceOverlay" class="hidden absolute inset-0 bg-stone-950/70 backdrop-blur-[2px] z-20 flex items-center justify-center p-3 sm:p-5">
+      <div class="bg-stone-900 border-2 border-amber-400 rounded-3xl p-4 sm:p-6 max-w-md w-full shadow-2xl text-center">
+        <div class="inline-block px-3 py-1 rounded-full text-[11px] sm:text-xs font-extrabold mb-2 bg-amber-400 text-stone-950" id="choiceParticleBadge">
+          Cặp #1 • Chọn đúng thể động từ
+        </div>
+        <h3 class="jp-font text-xl sm:text-3xl font-black text-white mb-1" id="choicePromptSentence">ドア が ＿＿＿＿。</h3>
+        <p class="text-xs sm:text-sm text-stone-300 mb-4" id="choicePromptMeaning">Nghĩa: Cửa tự mở</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+          <button id="btnChoice0" class="min-h-[60px] p-3 sm:p-4 rounded-2xl bg-stone-800 hover:bg-stone-700 active:scale-[0.98] border-2 border-stone-600 hover:border-amber-400 transition flex flex-col items-center justify-center">
+            <span class="hidden sm:inline text-[11px] font-bold text-stone-400 mb-1">Phím [1] hoặc [A / ←]</span>
+            <span id="choiceWord0" class="jp-font text-xl sm:text-2xl font-black text-amber-300">開きます</span>
+            <span id="choiceKana0" class="text-xs text-stone-400 mt-0.5">あきます</span>
+          </button>
+          <button id="btnChoice1" class="min-h-[60px] p-3 sm:p-4 rounded-2xl bg-stone-800 hover:bg-stone-700 active:scale-[0.98] border-2 border-stone-600 hover:border-amber-400 transition flex flex-col items-center justify-center">
+            <span class="hidden sm:inline text-[11px] font-bold text-stone-400 mb-1">Phím [2] hoặc [D / →]</span>
+            <span id="choiceWord1" class="jp-font text-xl sm:text-2xl font-black text-amber-300">開けます</span>
+            <span id="choiceKana1" class="text-xs text-stone-400 mt-0.5">あけます</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- START / CHAPTER & MODE SELECTION OVERLAY -->
+    <div id="startOverlay" class="touch-scroll absolute inset-0 bg-stone-950/90 backdrop-blur-sm z-30 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+      <div class="bg-stone-900 border-2 border-amber-500/60 rounded-3xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl my-auto">
+        <!-- Title Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 mb-3.5 border-b border-stone-800">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-extrabold uppercase border border-amber-500/30">
+                Full 70 Cặp • 140 Động Từ
+              </span>
+              <span id="masterySummaryBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold border border-emerald-500/30">
+                Đã thuộc: 0/70
+              </span>
+            </div>
+            <h1 class="jp-font text-xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-amber-300 to-orange-400 mt-1">
+              CĂN PHÒNG HỖN LOẠN (カオス・ルーム)
+            </h1>
+          </div>
+          <button id="btnOpenNotebookStart" class="min-h-[42px] px-3.5 py-2 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition shrink-0">
+            <span>📖</span> Sổ Tay 70 Cặp Động Từ
+          </button>
+        </div>
+
+        <!-- Step 1: Chapter Selection Grid -->
+        <div class="mb-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+              Bước 1: Chọn Chặng Luyện Tập
+            </label>
+            <span id="selectedChapterDesc" class="text-[11px] sm:text-xs text-stone-400 font-semibold">Cặp 1–10: Cửa, Xe & Khởi đầu</span>
+          </div>
+          <div id="chapterGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Step 2: Gameplay Mode Selection -->
+        <div class="mb-3.5">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">
+            Bước 2: Chọn Chế Độ Chơi & Xuất Phát
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+            <button id="btnStartQuick" class="animate-pulse-slow min-h-[58px] p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-stone-950 font-black shadow-lg transition flex flex-col items-center justify-center text-center">
+              <span class="text-sm sm:text-base">⚡ CHẾ ĐỘ 1: PHẢN XẠ TÌNH HUỐNG</span>
+              <span class="text-[11px] font-bold opacity-90 mt-0.5">Chạm đồ vật hoặc bấm nút [が] / [を]</span>
+            </button>
+
+            <button id="btnStartAdvanced" class="min-h-[58px] p-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-black shadow-lg transition flex flex-col items-center justify-center text-center">
+              <span class="text-sm sm:text-base">🔥 CHẾ ĐỘ 2: ĐUÔI TỪ & TRỢ TỪ</span>
+              <span class="text-[11px] font-bold opacity-90 mt-0.5">Ẩn động từ • Tự chọn cả trợ từ lẫn động từ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cross-Device Controls Guide -->
+        <div class="bg-stone-800/75 rounded-2xl p-2.5 border border-stone-700/80 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-stone-300">
+          <div class="flex items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500 text-stone-950 font-black jp-font">が</span>
+            <span><b>Chạm nút / [←][A][J]:</b> Tự động từ</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-orange-500 text-stone-950 font-black jp-font">を</span>
+            <span><b>Chạm nút / [→][D][K]:</b> Tha động từ</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span>👆</span>
+            <span>Chạm trực tiếp thẻ nhiệm vụ để ưu tiên!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 70-PAIR REFERENCE & MASTERY TRACKER MODAL -->
+    <div id="notebookOverlay" class="hidden absolute inset-0 bg-stone-950/92 backdrop-blur-md z-40 flex items-center justify-center p-2 sm:p-5">
+      <div class="bg-stone-900 border-2 border-sky-500/50 rounded-3xl max-w-4xl w-full p-3.5 sm:p-6 shadow-2xl flex flex-col h-[92dvh]">
+        <!-- Header -->
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-800 shrink-0">
+          <div class="min-w-0">
+            <h2 class="jp-font text-base sm:text-2xl font-black text-sky-300 flex items-center gap-1.5 truncate">
+              <span>📖</span> SỔ TAY 70 CẶP ĐỘNG TỪ
+            </h2>
+            <p class="text-[11px] sm:text-xs text-stone-400 truncate">Chạm vào câu tiếng Nhật để nghe phát âm chuẩn</p>
+          </div>
+          <button id="btnCloseNotebook" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs sm:text-sm border border-stone-700 shrink-0">
+            ✕ Đóng
+          </button>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="flex flex-col sm:flex-row gap-2 my-2.5 sm:my-3 shrink-0">
+          <input id="notebookSearchInput" type="text" placeholder="Tìm chữ Nhật, Hiragana, nghĩa Việt hoặc số (1-70)..."
+            class="flex-1 min-h-[40px] bg-stone-950 border border-stone-700 focus:border-sky-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white outline-none" />
+          <select id="notebookChapterFilter" class="min-h-[40px] bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-300 font-bold outline-none">
+            <option value="all">Tất cả 70 cặp</option>
+            <option value="1">Chặng 1 (Cặp 1–10)</option>
+            <option value="2">Chặng 2 (Cặp 11–20)</option>
+            <option value="3">Chặng 3 (Cặp 21–30)</option>
+            <option value="4">Chặng 4 (Cặp 31–40)</option>
+            <option value="5">Chặng 5 (Cặp 41–50)</option>
+            <option value="6">Chặng 6 (Cặp 51–60)</option>
+            <option value="7">Chặng 7 (Cặp 61–70)</option>
+            <option value="mastered">✅ Đã thuộc</option>
+            <option value="review">⚠️ Cần ôn lại (Hay sai)</option>
+          </select>
+        </div>
+
+        <!-- Table / Cards List -->
+        <div id="notebookListContainer" class="touch-scroll flex-1 overflow-y-auto space-y-2 pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER & MISTAKE NOTEBOOK OVERLAY -->
+    <div id="gameOverOverlay" class="hidden absolute inset-0 bg-stone-950/90 backdrop-blur-md z-30 flex items-center justify-center p-3 sm:p-6">
+      <div class="bg-stone-900 border-2 border-amber-500/60 rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl flex flex-col max-h-[90dvh]">
+        <div class="text-center mb-3 sm:mb-4 shrink-0">
+          <h2 class="jp-font text-xl sm:text-3xl font-black text-rose-400">CĂN PHÒNG ĐÃ THẤT THỦ!</h2>
+          <p id="gameOverChapterText" class="text-xs sm:text-sm text-stone-400 mt-1">Tổng kết chặng luyện tập</p>
+
+          <div class="grid grid-cols-3 gap-2 sm:gap-4 mt-3">
+            <div class="bg-stone-800 rounded-2xl p-2 sm:p-2.5 border border-stone-700">
+              <div class="text-[10px] sm:text-[11px] text-stone-400 font-bold uppercase">Tổng Điểm</div>
+              <div id="finalScore" class="text-lg sm:text-2xl font-black text-amber-400">0</div>
+            </div>
+            <div class="bg-stone-800 rounded-2xl p-2 sm:p-2.5 border border-stone-700">
+              <div class="text-[10px] sm:text-[11px] text-stone-400 font-bold uppercase">Combo Max</div>
+              <div id="finalMaxCombo" class="text-lg sm:text-2xl font-black text-emerald-400">0</div>
+            </div>
+            <div class="bg-stone-800 rounded-2xl p-2 sm:p-2.5 border border-stone-700">
+              <div class="text-[10px] sm:text-[11px] text-stone-400 font-bold uppercase">Xử Lý Đúng</div>
+              <div id="finalSolved" class="text-lg sm:text-2xl font-black text-sky-400">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mistake Notebook Section -->
+        <div class="flex-1 overflow-hidden flex flex-col bg-stone-950/70 rounded-2xl border border-stone-800 p-3 sm:p-4 mb-3 sm:mb-4">
+          <div class="flex items-center justify-between mb-2 shrink-0">
+            <h3 class="text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+              <span>📓</span> CÁC CÂU VỪA NHẦM TRONG VÁN
+            </h3>
+            <span id="mistakeCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">0 lỗi</span>
+          </div>
+          <div id="mistakeList" class="touch-scroll overflow-y-auto space-y-2.5 pr-1 flex-1 text-left">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button id="btnPlayAgain" class="min-h-[48px] flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-stone-950 font-black text-xs sm:text-base shadow-lg transition">
+            🔄 CHƠI LẠI
+          </button>
+          <button id="btnOpenNotebookOver" class="min-h-[48px] px-3.5 py-2.5 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-extrabold text-xs sm:text-sm border border-sky-500/40 transition">
+            📖 70 Cặp
+          </button>
+          <button id="btnBackToTitle" class="min-h-[48px] px-3.5 py-2.5 rounded-2xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold text-xs sm:text-sm border border-stone-700 transition">
+            Đổi Chặng
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- BOTTOM ERGONOMIC THUMB CONTROLS -->
+  <footer class="w-full safe-bottom pt-2 bg-stone-900/95 border-t border-amber-900/50 z-20 shrink-0">
+    <div class="max-w-3xl mx-auto grid grid-cols-2 gap-2.5 sm:gap-5">
+      <button id="btnSkillGa" class="btn-ga min-h-[60px] sm:min-h-[66px] rounded-2xl py-2 px-3 sm:py-3 sm:px-5 flex items-center justify-between text-left text-stone-950 cursor-pointer">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-stone-950/20 flex items-center justify-center jp-font text-2xl sm:text-3xl font-black text-white shrink-0">
+            が
+          </span>
+          <div class="min-w-0">
+            <div class="font-black text-xs sm:text-base leading-tight text-white truncate">TỰ ĐỘNG TỪ</div>
+            <div class="text-[10px] sm:text-xs font-bold text-emerald-100 truncate">Tự xảy ra</div>
+          </div>
+        </div>
+        <span class="hidden md:inline-block px-2 py-1 rounded-lg bg-stone-950/30 text-white text-xs font-extrabold shrink-0">
+          ← / A / J
+        </span>
+      </button>
+
+      <button id="btnSkillWo" class="btn-wo min-h-[60px] sm:min-h-[66px] rounded-2xl py-2 px-3 sm:py-3 sm:px-5 flex items-center justify-between text-left text-stone-950 cursor-pointer">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-stone-950/20 flex items-center justify-center jp-font text-2xl sm:text-3xl font-black text-white shrink-0">
+            を
+          </span>
+          <div class="min-w-0">
+            <div class="font-black text-xs sm:text-base leading-tight text-white truncate">THA ĐỘNG TỪ</div>
+            <div class="text-[10px] sm:text-xs font-bold text-orange-100 truncate">Tác động vào</div>
+          </div>
+        </div>
+        <span class="hidden md:inline-block px-2 py-1 rounded-lg bg-stone-950/30 text-white text-xs font-extrabold shrink-0">
+          → / D / K
+        </span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * CĂN PHÒNG HỖN LOẠN (カオス・ルーム) - FULL 70-PAIR EDITION
+     * Complete 70 Intransitive (が) & Transitive (を) Verb Pairs (140 Verbs)
+     * ============================================================================
+     */
+
+    // ============================================================================
+    // 1. AUDIO SYNTHESIZER & JAPANESE TTS ENGINE
+    // ============================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, vol = 0.14, slideTo = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playDash() { this.playTone(260, 'triangle', 0.14, 0.1, 520); }
+      playScanGa() {
+        this.playTone(580, 'sine', 0.24, 0.14, 980);
+        setTimeout(() => this.playTone(880, 'sine', 0.2, 0.12, 1240), 70);
+      }
+      playActionWo() {
+        this.playTone(220, 'square', 0.15, 0.13, 90);
+        setTimeout(() => this.playTone(440, 'triangle', 0.18, 0.14, 660), 50);
+      }
+      playSuccess(combo = 1) {
+        const base = 523.25 * Math.min(1.5, 1 + (combo - 1) * 0.04);
+        this.playTone(base, 'sine', 0.14, 0.14);
+        setTimeout(() => this.playTone(base * 1.25, 'sine', 0.14, 0.14), 65);
+        setTimeout(() => this.playTone(base * 1.5, 'triangle', 0.22, 0.15), 130);
+      }
+      playError() {
+        this.playTone(160, 'sawtooth', 0.34, 0.2, 65);
+        setTimeout(() => this.playTone(130, 'square', 0.28, 0.16, 55), 80);
+      }
+      playSlash() { this.playTone(900, 'sawtooth', 0.14, 0.14, 180); }
+      playBossWarning() {
+        this.playTone(330, 'sawtooth', 0.2, 0.15, 220);
+        setTimeout(() => this.playTone(330, 'sawtooth', 0.25, 0.16, 190), 240);
+      }
+
+      speakJapanese(text) {
+        if (this.muted || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'ja-JP';
+          utter.rate = 1.05;
+          utter.pitch = 1.04;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // ============================================================================
+    // 2. COMPLETE 70 VERB PAIRS DATABASE (ALL 140 VERBS FROM PDF)
+    // Stations: 'door' | 'vehicle' | 'clock' | 'kitchen' | 'desk' | 'people'
+    // ============================================================================
+    const CHAPTERS = [
+      { id: 1, title: 'Chặng 1', range: [1, 10],  desc: 'Cặp 1–10: Cửa, Xe & Khởi đầu' },
+      { id: 2, title: 'Chặng 2', range: [11, 20], desc: 'Cặp 11–20: Giác quan & Bếp núc' },
+      { id: 3, title: 'Chặng 3', range: [21, 30], desc: 'Cặp 21–30: Đồ vật, Giá cả & Con số' },
+      { id: 4, title: 'Chặng 4', range: [31, 40], desc: 'Cặp 31–40: Cơ thể & Sự cố bất ngờ' },
+      { id: 5, title: 'Chặng 5', range: [41, 50], desc: 'Cặp 41–50: Công việc, Tiền & Tự nhiên' },
+      { id: 6, title: 'Chặng 6', range: [51, 60], desc: 'Cặp 51–60: Trạng thái & Đời sống' },
+      { id: 7, title: 'Chặng 7', range: [61, 70], desc: 'Cặp 61–70: Sinh hoạt & Giao tiếp' },
+      { id: 0, title: 'Tổng Hợp', range: [1, 70], desc: 'Tất cả 70 cặp (Ngẫu nhiên)' }
+    ];
+
+    const VERB_PAIRS = [
+      // --- CHẶNG 1: CẶP 1 - 10 ---
+      {
+        id: 1, station: 'door',
+        ga: { subject: 'ドア', verb: '開きます', kana: 'ドアがあきます', sentence: 'ドアが開きます', vi: 'Cửa tự mở', hint: 'Gió thổi, cửa tự mở ra!' },
+        wo: { subject: 'ドア', verb: '開けます', kana: 'ドアをあけます', sentence: 'ドアを開けます', vi: 'Mở cửa', hint: 'Hãy dùng tay mở cửa ra!' }
+      },
+      {
+        id: 2, station: 'door',
+        ga: { subject: 'ドア', verb: '閉まります', kana: 'ドアがしまります', sentence: 'ドアが閉まります', vi: 'Cửa tự đóng', hint: 'Cửa tự động đóng lại!' },
+        wo: { subject: 'ドア', verb: '閉めます', kana: 'ドアをしめます', sentence: 'ドアを閉めます', vi: 'Đóng cửa', hint: 'Nhiệm vụ: Hãy đóng cửa lại!' }
+      },
+      {
+        id: 3, station: 'people',
+        ga: { subject: '犬', verb: '出ます', kana: 'いぬがでます', sentence: '犬が出ます', vi: 'Chó chạy ra', hint: 'Chú chó tự chạy ra ngoài!' },
+        wo: { subject: '犬', verb: '出します', kana: 'いぬをだします', sentence: '犬を出します', vi: 'Thả/cho chó ra', hint: 'Hãy dắt/thả chó ra ngoài!' }
+      },
+      {
+        id: 4, station: 'vehicle',
+        ga: { subject: '車', verb: '動きます', kana: 'くるまがうごきます', sentence: '車が動きます', vi: 'Xe chuyển động', hint: 'Chiếc xe đang tự lăn bánh!' },
+        wo: { subject: '車', verb: '動かします', kana: 'くるまをうごかします', sentence: '車を動かします', vi: 'Lái/di chuyển xe', hint: 'Hãy khởi động cho xe chạy!' }
+      },
+      {
+        id: 5, station: 'vehicle',
+        ga: { subject: '車', verb: '止まります', kana: 'くるまがとまります', sentence: '車が止まります', vi: 'Xe dừng lại', hint: 'Chiếc xe tự dừng lại rồi!' },
+        wo: { subject: '車', verb: '止めます', kana: 'くるまをとめます', sentence: '車を止めます', vi: 'Dừng/đỗ xe', hint: 'Đạp phanh dừng xe lại ngay!' }
+      },
+      {
+        id: 6, station: 'clock',
+        ga: { subject: '電気', verb: 'つきます', kana: 'でんきがつきます', sentence: '電気がつきます', vi: 'Đèn tự sáng', hint: 'Đèn cảm ứng tự bật sáng!' },
+        wo: { subject: '電気', verb: 'つけます', kana: 'でんきをつけます', sentence: '電気をつけます', vi: 'Bật đèn', hint: 'Bấm công tắc bật đèn lên!' }
+      },
+      {
+        id: 7, station: 'clock',
+        ga: { subject: '電気', verb: '消えます', kana: 'でんきがきえます', sentence: '電気が消えます', vi: 'Đèn tự tắt', hint: 'Đèn tự nhiên tắt ngấm!' },
+        wo: { subject: '電気', verb: '消します', kana: 'でんきをけします', sentence: '電気を消します', vi: 'Tắt đèn', hint: 'Hãy tắt đèn tiết kiệm điện!' }
+      },
+      {
+        id: 8, station: 'clock',
+        ga: { subject: '予定', verb: '変わります', kana: 'よていがかわります', sentence: '予定が変わります', vi: 'Lịch trình thay đổi', hint: 'Lịch trên bảng tự thay đổi!' },
+        wo: { subject: '予定', verb: '変えます', kana: 'よていをかえます', sentence: '予定を変えます', vi: 'Thay đổi lịch trình', hint: 'Hãy sửa lại lịch trình này!' }
+      },
+      {
+        id: 9, station: 'people',
+        ga: { subject: '病気', verb: '治ります', kana: 'びょうきがなおります', sentence: '病気が治ります', vi: 'Khỏi bệnh', hint: 'Cơ thể hồi phục, bệnh tự khỏi!' },
+        wo: { subject: '病気', verb: '治します', kana: 'びょうきをなおします', sentence: '病気を治します', vi: 'Chữa bệnh', hint: 'Bác sĩ đang chữa trị bệnh!' }
+      },
+      {
+        id: 10, station: 'clock',
+        ga: { subject: 'レッスン', verb: '始まります', kana: 'レッスンがはじまります', sentence: 'レッスンが始まります', vi: 'Tiết học bắt đầu', hint: 'Đến giờ, lớp học tự bắt đầu!' },
+        wo: { subject: 'レッスン', verb: '始めます', kana: 'レッスンをはじめます', sentence: 'レッスンを始めます', vi: 'Bắt đầu tiết học', hint: 'Thầy giáo bắt đầu buổi học!' }
+      },
+
+      // --- CHẶNG 2: CẶP 11 - 20 ---
+      {
+        id: 11, station: 'desk',
+        ga: { subject: 'ペン', verb: '落ちます', kana: 'ペンがおちます', sentence: 'ペンが落ちます', vi: 'Bút rơi xuống', hint: 'Cây bút lăn khỏi bàn rơi xuống!' },
+        wo: { subject: 'ペン', verb: '落とします', kana: 'ペンをおとします', sentence: 'ペンを落とします', vi: 'Làm rơi bút', hint: 'Lỡ tay làm rơi cây bút rồi!' }
+      },
+      {
+        id: 12, station: 'desk',
+        ga: { subject: '音楽', verb: '聞こえます', kana: 'おんがくがきこえます', sentence: '音楽が聞こえます', vi: 'Nghe thấy tiếng nhạc', hint: 'Tiếng nhạc từ xa vọng tới tai!' },
+        wo: { subject: '音楽', verb: '聞きます', kana: 'おんがくをききます', sentence: '音楽を聞きます', vi: 'Nghe nhạc (chủ động)', hint: 'Đeo tai nghe chủ động nghe nhạc!' }
+      },
+      {
+        id: 13, station: 'door',
+        ga: { subject: '富士山', verb: '見えます', kana: 'ふじさんがみえます', sentence: '富士山が見えます', vi: 'Nhìn thấy núi Phú Sĩ', hint: 'Qua cửa sổ thấy rõ núi Phú Sĩ!' },
+        wo: { subject: '富士山', verb: '見ます', kana: 'ふじさんをみます', sentence: '富士山を見ます', vi: 'Ngắm nhìn núi Phú Sĩ', hint: 'Đứng ngắm cảnh núi Phú Sĩ!' }
+      },
+      {
+        id: 14, station: 'desk',
+        ga: { subject: '財布', verb: 'なくなります', kana: 'さいふがなくなります', sentence: '財布がなくなります', vi: 'Bị mất ví tiền', hint: 'Chiếc ví tự nhiên biến mất rồi!' },
+        wo: { subject: '財布', verb: 'なくします', kana: 'さいふをなくします', sentence: '財布をなくします', vi: 'Làm mất ví tiền', hint: 'Bất cẩn làm rơi mất ví tiền!' }
+      },
+      {
+        id: 15, station: 'desk',
+        ga: { subject: '財布', verb: '見つかります', kana: 'さいふがみつかります', sentence: '財布が見つかります', vi: 'Ví được tìm thấy', hint: 'Chiếc ví lộ ra dưới gầm bàn!' },
+        wo: { subject: '財布', verb: '見つけます', kana: 'さいふをみつけます', sentence: '財布を見つけます', vi: 'Tìm thấy ví tiền', hint: 'Hãy tìm ra chiếc ví bị thất lạc!' }
+      },
+      {
+        id: 16, station: 'clock',
+        ga: { subject: '予定', verb: '決まります', kana: 'よていがきまります', sentence: '予定が決まります', vi: 'Lịch được quyết định', hint: 'Lịch hẹn đã được chốt xong!' },
+        wo: { subject: '予定', verb: '決めます', kana: 'よていをきめます', sentence: '予定を決めます', vi: 'Quyết định lịch', hint: 'Hãy chọn ngày và quyết định lịch!' }
+      },
+      {
+        id: 17, station: 'door',
+        ga: { subject: '風', verb: '入ります', kana: 'かぜがはいります', sentence: '風が入ります', vi: 'Gió lùa vào', hint: 'Làn gió mát tự thổi vào phòng!' },
+        wo: { subject: '風', verb: '入れます', kana: 'かぜをいれます', sentence: '風を入れます', vi: 'Cho gió vào phòng', hint: 'Mở cửa đón gió thoáng vào phòng!' }
+      },
+      {
+        id: 18, station: 'kitchen',
+        ga: { subject: 'お湯', verb: '沸きます', kana: 'おゆがわきます', sentence: 'お湯が沸きます', vi: 'Nước sôi', hint: 'Nước trong ấm đang sôi sùng sục!' },
+        wo: { subject: 'お湯', verb: '沸かします', kana: 'おゆをわかします', sentence: 'お湯を沸かします', vi: 'Đun sôi nước', hint: 'Bật bếp đun sôi ấm nước!' }
+      },
+      {
+        id: 19, station: 'kitchen',
+        ga: { subject: 'パン', verb: '焼けます', kana: 'パンがやけます', sentence: 'パンが焼けます', vi: 'Bánh mì nướng xong', hint: 'Bánh trong lò đã chín vàng!' },
+        wo: { subject: 'パン', verb: '焼きます', kana: 'パンをやきます', sentence: 'パンを焼きます', vi: 'Nướng bánh mì', hint: 'Cho bánh mì vào lò nướng!' }
+      },
+      {
+        id: 20, station: 'kitchen',
+        ga: { subject: '肉', verb: '煮えます', kana: 'にくがにえます', sentence: '肉が煮えます', vi: 'Thịt đã ninh nhừ', hint: 'Nồi thịt đã sôi và chín mềm!' },
+        wo: { subject: '肉', verb: '煮ます', kana: 'にくをにます', sentence: '肉を煮ます', vi: 'Ninh/kho thịt', hint: 'Đứng bếp ninh nồi thịt cho nhừ!' }
+      },
+
+      // --- CHẶNG 3: CẶP 21 - 30 ---
+      {
+        id: 21, station: 'desk',
+        ga: { subject: 'カメラ', verb: '壊れます', kana: 'カメラがこわれます', sentence: 'カメラが壊れます', vi: 'Máy ảnh bị hỏng', hint: 'Máy ảnh bốc khói tự hỏng rồi!' },
+        wo: { subject: 'カメラ', verb: '壊します', kana: 'カメラをこわします', sentence: 'カメラを壊します', vi: 'Làm hỏng máy ảnh', hint: 'Đánh rơi làm vỡ hỏng máy ảnh!' }
+      },
+      {
+        id: 22, station: 'desk',
+        ga: { subject: 'パソコン', verb: '直ります', kana: 'パソコンがなおります', sentence: 'パソコンが直ります', vi: 'Máy tính được sửa xong', hint: 'Máy tính đã hoạt động lại bình thường!' },
+        wo: { subject: 'パソコン', verb: '直します', kana: 'パソコンをなおします', sentence: 'パソコンを直します', vi: 'Sửa máy tính', hint: 'Cầm tua vít sửa lại máy tính!' }
+      },
+      {
+        id: 23, station: 'vehicle',
+        ga: { subject: '荷物', verb: '届きます', kana: 'にもつがとどきます', sentence: '荷物が届きます', vi: 'Hàng được giao đến', hint: 'Bưu kiện đã được chuyển tới nơi!' },
+        wo: { subject: '荷物', verb: '届けます', kana: 'にもつをとどけます', sentence: '荷物を届けます', vi: 'Giao/gửi hàng đến', hint: 'Hãy mang kiện hàng đi giao!' }
+      },
+      {
+        id: 24, station: 'clock',
+        ga: { subject: '値段', verb: '上がります', kana: 'ねだんがあがります', sentence: '値段が上がります', vi: 'Giá cả tăng lên', hint: 'Biểu đồ giá tự tăng vọt!' },
+        wo: { subject: '値段', verb: '上げます', kana: 'ねだんをあげます', sentence: '値段を上げます', vi: 'Tăng giá bán', hint: 'Cửa hàng điều chỉnh tăng giá!' }
+      },
+      {
+        id: 25, station: 'clock',
+        ga: { subject: '値段', verb: '下がります', kana: 'ねだんがさがります', sentence: '値段が下がります', vi: 'Giá cả giảm xuống', hint: 'Giá trên bảng tự giảm xuống!' },
+        wo: { subject: '値段', verb: '下げます', kana: 'ねだんをさげます', sentence: '値段を下げます', vi: 'Giảm/hạ giá', hint: 'Hãy giảm giá để khuyến mãi!' }
+      },
+      {
+        id: 26, station: 'desk',
+        ga: { subject: '仕事', verb: '増えます', kana: 'しごとがふえます', sentence: '仕事が増えます', vi: 'Công việc tăng lên', hint: 'Chồng hồ sơ tự chất cao thêm!' },
+        wo: { subject: '仕事', verb: '増やします', kana: 'しごとをふやします', sentence: '仕事を増やします', vi: 'Tăng thêm việc', hint: 'Giao thêm nhiều đầu việc mới!' }
+      },
+      {
+        id: 27, station: 'people',
+        ga: { subject: '体重', verb: '減ります', kana: 'たいじゅうがへります', sentence: '体重が減ります', vi: 'Cân nặng giảm', hint: 'Số cân nặng tự nhiên giảm xuống!' },
+        wo: { subject: '体重', verb: '減らします', kana: 'たいじゅうをへらします', sentence: '体重を減らします', vi: 'Giảm cân (chủ động)', hint: 'Tập thể dục để giảm cân nặng!' }
+      },
+      {
+        id: 28, station: 'clock',
+        ga: { subject: 'レッスン', verb: '続きます', kana: 'レッスンがつづきます', sentence: 'レッスンが続きます', vi: 'Buổi học tiếp diễn', hint: 'Buổi học vẫn đang tiếp tục!' },
+        wo: { subject: 'レッスン', verb: '続けます', kana: 'レッスンをつづけます', sentence: 'レッスンを続けます', vi: 'Tiếp tục dạy/học', hint: 'Hãy tiếp tục bài giảng nào!' }
+      },
+      {
+        id: 29, station: 'people',
+        ga: { subject: '子ども', verb: '助かります', kana: 'こどもがたすかります', sentence: '子どもが助かります', vi: 'Đứa trẻ được cứu', hint: 'Em bé đã thoát nạn an toàn!' },
+        wo: { subject: '子ども', verb: '助けます', kana: 'こどもをたすけます', sentence: '子どもを助けます', vi: 'Cứu giúp đứa trẻ', hint: 'Lao tới cứu em bé ngay!' }
+      },
+      {
+        id: 30, station: 'kitchen',
+        ga: { subject: 'テーブル', verb: '回ります', kana: 'テーブルがまわります', sentence: 'テーブルが回ります', vi: 'Bàn xoay tự quay', hint: 'Mặt bàn tròn đang tự xoay vòng!' },
+        wo: { subject: 'テーブル', verb: '回します', kana: 'テーブルをまわします', sentence: 'テーブルを回します', vi: 'Xoay mặt bàn', hint: 'Dùng tay xoay mâm bàn ăn!' }
+      },
+
+      // --- CHẶNG 4: CẶP 31 - 40 ---
+      {
+        id: 31, station: 'people',
+        ga: { subject: '腕', verb: '曲がります', kana: 'うでがまがります', sentence: '腕が曲がります', vi: 'Cánh tay bị cong/gập', hint: 'Cánh tay tự gập cong lại!' },
+        wo: { subject: '腕', verb: '曲げます', kana: 'うでをまげます', sentence: '腕を曲げます', vi: 'Gập/bẻ cong tay', hint: 'Gập cánh tay lại khi tập!' }
+      },
+      {
+        id: 32, station: 'vehicle',
+        ga: { subject: '木の枝', verb: '折れます', kana: 'きのえだがおれます', sentence: '木の枝が折れます', vi: 'Cành cây bị gãy', hint: 'Gió mạnh làm cành cây tự gãy!' },
+        wo: { subject: '木の枝', verb: '折ります', kana: 'きのえだをおります', sentence: '木の枝を折ります', vi: 'Bẻ gãy cành cây', hint: 'Dùng tay bẻ gãy cành cây!' }
+      },
+      {
+        id: 33, station: 'people',
+        ga: { subject: '人', verb: '集まります', kana: 'ひとがあつまります', sentence: '人が集まります', vi: 'Mọi người tụ tập lại', hint: 'Đám đông tự kéo đến tụ họp!' },
+        wo: { subject: '人', verb: '集めます', kana: 'ひとをあつめます', sentence: '人を集めます', vi: 'Tập hợp mọi người', hint: 'Gọi loa tập hợp mọi người lại!' }
+      },
+      {
+        id: 34, station: 'people',
+        ga: { subject: '人', verb: '並びます', kana: 'ひとがならびます', sentence: '人が並びます', vi: 'Mọi người xếp hàng', hint: 'Mọi người tự giác đứng xếp hàng!' },
+        wo: { subject: '人', verb: '並べます', kana: 'ひとをならべます', sentence: '人を並べます', vi: 'Sắp xếp người thành hàng', hint: 'Hướng dẫn mọi người xếp hàng!' }
+      },
+      {
+        id: 35, station: 'kitchen',
+        ga: { subject: 'コーヒー', verb: 'こぼれます', kana: 'コーヒーがこぼれます', sentence: 'コーヒーがこぼれます', vi: 'Cà phê bị tràn/đổ', hint: 'Cốc nghiêng, cà phê tự trào ra!' },
+        wo: { subject: 'コーヒー', verb: 'こぼします', kana: 'コーヒーをこぼします', sentence: 'コーヒーをこぼします', vi: 'Làm đổ cà phê', hint: 'Vung tay làm đổ cốc cà phê!' }
+      },
+      {
+        id: 36, station: 'kitchen',
+        ga: { subject: 'たまご', verb: '割れます', kana: 'たまごがわれます', sentence: 'たまごが割れます', vi: 'Quả trứng bị vỡ', hint: 'Quả trứng lăn rơi vỡ toang!' },
+        wo: { subject: 'たまご', verb: '割ります', kana: 'たまごをわります', sentence: 'たまごを割ります', vi: 'Đập vỡ trứng', hint: 'Đập trứng vào bát để nấu!' }
+      },
+      {
+        id: 37, station: 'door',
+        ga: { subject: 'ロープ', verb: '切れます', kana: 'ロープがきれます', sentence: 'ロープが切れます', vi: 'Sợi dây bị đứt', hint: 'Sợi dây căng quá tự đứt phựt!' },
+        wo: { subject: 'ロープ', verb: '切ります', kana: 'ロープをきります', sentence: 'ロープを切ります', vi: 'Cắt đứt sợi dây', hint: 'Dùng kéo cắt đứt sợi dây!' }
+      },
+      {
+        id: 38, station: 'kitchen',
+        ga: { subject: 'ごみ', verb: '燃えます', kana: 'ごみがもえます', sentence: 'ごみが燃えます', vi: 'Rác đang cháy', hint: 'Đống rác bốc lửa tự cháy!' },
+        wo: { subject: 'ごみ', verb: '燃やします', kana: 'ごみをもやします', sentence: 'ごみを燃やします', vi: 'Đốt rác', hint: 'Châm lửa đốt đống rác!' }
+      },
+      {
+        id: 39, station: 'people',
+        ga: { subject: 'ボタン', verb: '取れます', kana: 'ボタンがとれます', sentence: 'ボタンが取れます', vi: 'Cúc áo bị tuột rơi', hint: 'Chiếc cúc áo tự bung rơi ra!' },
+        wo: { subject: 'ボタン', verb: '取ります', kana: 'ボタンをとります', sentence: 'ボタンを取ります', vi: 'Tháo/bứt cúc áo', hint: 'Dùng tay tháo chiếc cúc ra!' }
+      },
+      {
+        id: 40, station: 'people',
+        ga: { subject: 'ボタン', verb: '外れます', kana: 'ボタンがはずれます', sentence: 'ボタンが外れます', vi: 'Cúc áo bị tuột khuy', hint: 'Cúc áo tự tuột khỏi khuy cài!' },
+        wo: { subject: 'ボタン', verb: '外します', kana: 'ボタンをはずします', sentence: 'ボタンを外します', vi: 'Cởi/tháo khuy áo', hint: 'Cởi khuy áo ra cho thoải mái!' }
+      },
+
+      // --- CHẶNG 5: CẶP 41 - 50 ---
+      {
+        id: 41, station: 'kitchen',
+        ga: { subject: 'ビール', verb: '売れます', kana: 'ビールがうれます', sentence: 'ビールが売れます', vi: 'Bia bán chạy', hint: 'Bia trong quán tự bán hết veo!' },
+        wo: { subject: 'ビール', verb: '売ります', kana: 'ビールをうります', sentence: 'ビールを売ります', vi: 'Bán bia', hint: 'Nhân viên đang bán bia cho khách!' }
+      },
+      {
+        id: 42, station: 'desk',
+        ga: { subject: '書類', verb: '揃います', kana: 'しょるいがそろいます', sentence: '書類が揃います', vi: 'Tài liệu đã đủ bộ', hint: 'Hồ sơ giấy tờ đã tập hợp đủ!' },
+        wo: { subject: '書類', verb: '揃えます', kana: 'しょるいをそろえます', sentence: '書類を揃えます', vi: 'Sắp xếp đủ tài liệu', hint: 'Xếp ngay ngắn toàn bộ tài liệu!' }
+      },
+      {
+        id: 43, station: 'desk',
+        ga: { subject: '事', verb: '進みます', kana: 'ことがすすみます', sentence: '事が進みます', vi: 'Mọi việc tiến triển', hint: 'Công việc tự tiến triển thuận lợi!' },
+        wo: { subject: '仕事', verb: '進めます', kana: 'しごとをすすめます', sentence: '仕事を進めます', vi: 'Thúc đẩy công việc', hint: 'Tập trung xử lý đẩy nhanh việc!' }
+      },
+      {
+        id: 44, station: 'desk',
+        ga: { subject: '仕事', verb: '済みます', kana: 'しごとがすみます', sentence: '仕事が済みます', vi: 'Công việc hoàn tất', hint: 'Mọi việc hôm nay đã xong xuôi!' },
+        wo: { subject: '仕事', verb: '済ませます', kana: 'しごとをすませます', sentence: '仕事を済ませます', vi: 'Hoàn thành công việc', hint: 'Làm nốt cho xong công việc đi!' }
+      },
+      {
+        id: 45, station: 'clock',
+        ga: { subject: '時間', verb: '過ぎます', kana: 'じかんがすぎます', sentence: '時間が過ぎます', vi: 'Thời gian trôi qua', hint: 'Kim đồng hồ quay, giờ tự trôi qua!' },
+        wo: { subject: '時間', verb: '過ごします', kana: 'じかんをすごします', sentence: '時間を過ごします', vi: 'Trải qua thời gian', hint: 'Tận hưởng khoảng thời gian nghỉ!' }
+      },
+      {
+        id: 46, station: 'people',
+        ga: { subject: 'ストレス', verb: '溜まります', kana: 'ストレスがたまります', sentence: 'ストレスが溜まります', vi: 'Căng thẳng tích tụ', hint: 'Áp lực dồn nén tự tích tụ lại!' },
+        wo: { subject: 'ストレス', verb: '溜めます', kana: 'ストレスをためます', sentence: 'ストレスを溜めます', vi: 'Dồn nén căng thẳng', hint: 'Tự ôm hết áp lực vào người!' }
+      },
+      {
+        id: 47, station: 'desk',
+        ga: { subject: 'お金', verb: '貯まります', kana: 'おかねがたまります', sentence: 'お金が貯まります', vi: 'Tiền tiết kiệm tăng lên', hint: 'Tiền trong heo đất tự đầy lên!' },
+        wo: { subject: 'お金', verb: '貯めます', kana: 'おかねをためます', sentence: 'お金を貯めます', vi: 'Tiết kiệm tiền', hint: 'Bỏ tiền vào heo đất để dành!' }
+      },
+      {
+        id: 48, station: 'kitchen',
+        ga: { subject: '水', verb: '流れます', kana: 'みずがながれます', sentence: '水が流れます', vi: 'Nước chảy', hint: 'Dòng nước tự chảy róc rách!' },
+        wo: { subject: '水', verb: '流します', kana: 'みずをながします', sentence: '水を流します', vi: 'Xả nước chảy', hint: 'Mở vòi xả nước rửa sạch!' }
+      },
+      {
+        id: 49, station: 'vehicle',
+        ga: { subject: '木', verb: '倒れます', kana: 'きがたおれます', sentence: '木が倒れます', vi: 'Cây bị đổ', hint: 'Bão thổi làm cái cây tự ngã đổ!' },
+        wo: { subject: '木', verb: '倒します', kana: 'きをたおします', sentence: '木を倒します', vi: 'Đốn/làm đổ cây', hint: 'Cưa đốn hạ cái cây xuống!' }
+      },
+      {
+        id: 50, station: 'desk',
+        ga: { subject: '紙', verb: '破れます', kana: 'かみがやぶれます', sentence: '紙が破れます', vi: 'Giấy bị rách', hint: 'Tờ giấy mỏng tự rách toạc!' },
+        wo: { subject: '紙', verb: '破ります', kana: 'かみをやぶります', sentence: '紙を破ります', vi: 'Xé rách giấy', hint: 'Dùng hai tay xé đôi tờ giấy!' }
+      },
+
+      // --- CHẶNG 6: CẶP 51 - 60 ---
+      {
+        id: 51, station: 'people',
+        ga: { subject: '髪', verb: '乾きます', kana: 'かみがかわきます', sentence: '髪が乾きます', vi: 'Tóc tự khô', hint: 'Gió thổi làm mái tóc tự khô!' },
+        wo: { subject: '髪', verb: '乾かします', kana: 'かみをかわかします', sentence: '髪を乾かします', vi: 'Sấy khô tóc', hint: 'Cầm máy sấy sấy khô tóc!' }
+      },
+      {
+        id: 52, station: 'people',
+        ga: { subject: '体', verb: '冷えます', kana: 'からだがひえます', sentence: '体が冷えます', vi: 'Cơ thể bị lạnh', hint: 'Trời rét làm cơ thể tự lạnh cóng!' },
+        wo: { subject: '体', verb: '冷やします', kana: 'からだをひやします', sentence: '体を冷やします', vi: 'Làm mát/lạnh cơ thể', hint: 'Chườm đá làm mát cơ thể!' }
+      },
+      {
+        id: 53, station: 'people',
+        ga: { subject: '体', verb: '温まります', kana: 'からだがあたたまります', sentence: '体が温まります', vi: 'Cơ thể ấm lên', hint: 'Ngồi cạnh lò sưởi người tự ấm lên!' },
+        wo: { subject: '体', verb: '温めます', kana: 'からだをあたためます', sentence: '体を温めます', vi: 'Sưởi ấm cơ thể', hint: 'Uống trà nóng để sưởi ấm người!' }
+      },
+      {
+        id: 54, station: 'kitchen',
+        ga: { subject: 'スープ', verb: '冷めます', kana: 'スープがさめます', sentence: 'スープが冷めます', vi: 'Súp bị nguội', hint: 'Để lâu bát súp tự nguội ngắt!' },
+        wo: { subject: 'スープ', verb: '冷まします', kana: 'スープをさまします', sentence: 'スープを冷まします', vi: 'Làm nguội súp', hint: 'Thổi cho bát súp nguội bớt!' }
+      },
+      {
+        id: 55, station: 'people',
+        ga: { subject: '服', verb: '汚れます', kana: 'ふくがよごれます', sentence: '服が汚れます', vi: 'Quần áo bị bẩn', hint: 'Bùn bắn lên làm áo bị bẩn!' },
+        wo: { subject: '服', verb: '汚します', kana: 'ふくをよごします', sentence: '服を汚します', vi: 'Làm bẩn quần áo', hint: 'Ăn uống vương vãi làm bẩn áo!' }
+      },
+      {
+        id: 56, station: 'people',
+        ga: { subject: '子ども', verb: '起きます', kana: 'こどもがおきます', sentence: '子どもが起きます', vi: 'Đứa trẻ tự thức dậy', hint: 'Trời sáng, em bé tự tỉnh giấc!' },
+        wo: { subject: '子ども', verb: '起こします', kana: 'こどもをおこします', sentence: '子どもを起こします', vi: 'Đánh thức trẻ dậy', hint: 'Lay gọi em bé thức dậy đi học!' }
+      },
+      {
+        id: 57, station: 'kitchen',
+        ga: { subject: '皮', verb: 'むけます', kana: 'かわがむけます', sentence: '皮がむけます', vi: 'Vỏ/da tự bong tróc', hint: 'Lớp vỏ tự bong tróc ra!' },
+        wo: { subject: '皮', verb: 'むきます', kana: 'かわをむきます', sentence: '皮をむきます', vi: 'Bóc/gọt vỏ', hint: 'Dùng tay bóc vỏ trái cây!' }
+      },
+      {
+        id: 58, station: 'people',
+        ga: { subject: '赤ちゃん', verb: '生まれます', kana: 'あかちゃんがうまれます', sentence: '赤ちゃんが生まれます', vi: 'Em bé chào đời', hint: 'Một sinh linh bé nhỏ chào đời!' },
+        wo: { subject: '赤ちゃん', verb: '生みます', kana: 'あかちゃんをうみます', sentence: '赤ちゃんを生みます', vi: 'Sinh em bé', hint: 'Người mẹ sinh hạ em bé!' }
+      },
+      {
+        id: 59, station: 'clock',
+        ga: { subject: '予定', verb: '延びます', kana: 'よていがのびます', sentence: '予定が延びます', vi: 'Lịch trình bị dời/kéo dài', hint: 'Thời hạn tự động được gia hạn!' },
+        wo: { subject: '予定', verb: '延ばします', kana: 'よていをのばします', sentence: '予定を延ばします', vi: 'Hoãn/kéo dài lịch', hint: 'Chủ động dời lịch sang tuần sau!' }
+      },
+      {
+        id: 60, station: 'vehicle',
+        ga: { subject: '犯人', verb: '捕まります', kana: 'はんにんがつかまります', sentence: '犯人が捕まります', vi: 'Tên tội phạm bị bắt', hint: 'Tên trộm đã sa lưới pháp luật!' },
+        wo: { subject: '犯人', verb: '捕まえます', kana: 'はんにんをつかまえます', sentence: '犯人を捕まえます', vi: 'Bắt giữ tội phạm', hint: 'Cảnh sát đuổi theo tóm gọn tội phạm!' }
+      },
+
+      // --- CHẶNG 7: CẶP 61 - 70 ---
+      {
+        id: 61, station: 'door',
+        ga: { subject: '靴', verb: '脱げます', kana: 'くつがぬげます', sentence: '靴が脱げます', vi: 'Giày bị tuột ra', hint: 'Chạy nhanh làm chiếc giày tự tuột!' },
+        wo: { subject: '靴', verb: '脱ぎます', kana: 'くつをぬぎます', sentence: '靴を脱ぎます', vi: 'Cởi giày', hint: 'Cởi giày ngay ngắn ở cửa ra vào!' }
+      },
+      {
+        id: 62, station: 'people',
+        ga: { subject: '子ども', verb: '寝ます', kana: 'こどもがねます', sentence: '子どもが寝ます', vi: 'Đứa trẻ tự ngủ', hint: 'Em bé nhắm mắt tự ngủ ngon!' },
+        wo: { subject: '子ども', verb: '寝かせます', kana: 'こどもをねかせます', sentence: '子どもを寝かせます', vi: 'Ru/cho trẻ đi ngủ', hint: 'Dỗ dành cho em bé đi ngủ!' }
+      },
+      {
+        id: 63, station: 'vehicle',
+        ga: { subject: '子ども', verb: '降ります', kana: 'こどもがおります', sentence: '子どもが降ります', vi: 'Đứa trẻ tự xuống xe', hint: 'Xe dừng, em bé tự bước xuống!' },
+        wo: { subject: '子ども', verb: '降ろします', kana: 'こどもをおろします', sentence: '子どもを降ろします', vi: 'Bế/cho trẻ xuống xe', hint: 'Bế đỡ em bé từ trên xe xuống!' }
+      },
+      {
+        id: 64, station: 'people',
+        ga: { subject: '子ども', verb: '育ちます', kana: 'こどもがそだちます', sentence: '子どもが育ちます', vi: 'Đứa trẻ lớn lên', hint: 'Em bé khỏe mạnh tự lớn lên từng ngày!' },
+        wo: { subject: '子ども', verb: '育てます', kana: 'こどもをそだてます', sentence: '子どもを育てます', vi: 'Nuôi nấng trẻ', hint: 'Cha mẹ chăm sóc nuôi dạy con!' }
+      },
+      {
+        id: 65, station: 'desk',
+        ga: { subject: '1等', verb: '当たります', kana: 'いっとうがあたります', sentence: '1等が当たります', vi: 'Trúng giải nhất', hint: 'Tờ vé số bất ngờ trúng giải nhất!' },
+        wo: { subject: '1等', verb: '当てます', kana: 'いっとうをあてます', sentence: '1等を当てます', vi: 'Đoán/đánh trúng giải', hint: 'Nhắm chuẩn xác và đoán trúng giải!' }
+      },
+      {
+        id: 66, station: 'desk',
+        ga: { subject: 'お金', verb: '儲かります', kana: 'おかねがもうかります', sentence: 'お金が儲かります', vi: 'Tiền tự sinh lời/có lãi', hint: 'Khoản đầu tư tự sinh lợi nhuận!' },
+        wo: { subject: 'お金', verb: '儲けます', kana: 'おかねをもうけます', sentence: 'お金を儲けます', vi: 'Kiếm lời/tạo lợi nhuận', hint: 'Kinh doanh giỏi kiếm nhiều tiền lãi!' }
+      },
+      {
+        id: 67, station: 'clock',
+        ga: { subject: 'メッセージ', verb: '伝わります', kana: 'メッセージがつたわります', sentence: 'メッセージが伝わります', vi: 'Thông điệp được truyền tải', hint: 'Tấm lòng và tin nhắn đã chạm tới!' },
+        wo: { subject: 'メッセージ', verb: '伝えます', kana: 'メッセージをつたえます', sentence: 'メッセージを伝えます', vi: 'Truyền đạt tin nhắn', hint: 'Hãy chuyển lời nhắn này giúp tôi!' }
+      },
+      {
+        id: 68, station: 'people',
+        ga: { subject: '髪', verb: '伸びます', kana: 'かみがのびます', sentence: '髪が伸びます', vi: 'Tóc tự dài ra', hint: 'Mái tóc tự nhiên mọc dài ra!' },
+        wo: { subject: '髪', verb: '伸ばします', kana: 'かみをのばします', sentence: '髪を伸ばします', vi: 'Nuôi tóc dài', hint: 'Chủ động nuôi dưỡng mái tóc dài!' }
+      },
+      {
+        id: 69, station: 'people',
+        ga: { subject: '子ども', verb: '隠れます', kana: 'こどもがかくれます', sentence: '子どもが隠れます', vi: 'Đứa trẻ tự trốn', hint: 'Em bé tự chạy nấp sau gốc cây!' },
+        wo: { subject: '子ども', verb: '隠します', kana: 'こどもをかくします', sentence: '子どもを隠します', vi: 'Giấu đứa trẻ đi', hint: 'Kéo em bé nấp kín vào chỗ trốn!' }
+      },
+      {
+        id: 70, station: 'kitchen',
+        ga: { subject: '手', verb: '濡れます', kana: 'てがぬれます', sentence: '手が濡れます', vi: 'Tay bị ướt', hint: 'Nước bắn vào làm bàn tay bị ướt!' },
+        wo: { subject: '手', verb: '濡らします', kana: 'てをぬらします', sentence: '手を濡らします', vi: 'Làm ướt tay', hint: 'Nhúng tay vào nước làm ướt tay!' }
+      }
+    ];
+
+    // ============================================================================
+    // 3. LOCALSTORAGE PROGRESS TRACKER (70-PAIR MASTERY & MISTAKE HISTORY)
+    // ============================================================================
+    const STORAGE_KEY = 'chaos_room_70_progress_v1';
+    let userProgress = {
+      mastered: {}, // { [pairId]: count }
+      mistakes: {}  // { [pairId]: count }
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userProgress.mastered = parsed.mastered || {};
+          userProgress.mistakes = parsed.mistakes || {};
+        }
+      } catch (e) {}
+      updateMasteryBadge();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress));
+      } catch (e) {}
+      updateMasteryBadge();
+    }
+
+    function recordPairResult(pairId, isCorrect) {
+      if (isCorrect) {
+        userProgress.mastered[pairId] = (userProgress.mastered[pairId] || 0) + 1;
+      } else {
+        userProgress.mistakes[pairId] = (userProgress.mistakes[pairId] || 0) + 1;
+      }
+      saveProgress();
+    }
+
+    function updateMasteryBadge() {
+      const masteredCount = Object.keys(userProgress.mastered).filter(id => userProgress.mastered[id] > 0).length;
+      const badge = document.getElementById('masterySummaryBadge');
+      if (badge) badge.textContent = `Đã thuộc: ${masteredCount}/70`;
+    }
+
+    // ============================================================================
+    // 4. GAME STATE & 6 INTERACTIVE ROOM/TOWN STATIONS
+    // ============================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      status: 'start', // 'start' | 'playing' | 'choice_modal' | 'boss' | 'gameover'
+      mode: 'quick',   // 'quick' | 'advanced'
+      selectedChapterId: 1,
+      showFurigana: true,
+      isPortrait: false,
+      score: 0,
+      hearts: 3,
+      combo: 0,
+      maxCombo: 0,
+      solvedCount: 0,
+      bossCounter: 0,
+      bossGoal: 8,
+      shakeTimer: 0,
+      shakeIntensity: 0,
+      redFlashAlpha: 0,
+      roomLit: true,
+      spawnTimer: 0.8,
+      sessionMistakes: [],
+      pendingChoiceStation: null,
+      lockedStationId: null,
+      choiceOptions: [],
+      deckQueue: [], // Shuffled queue of scenarios in active chapter so all pairs appear fairly
+      // Boss phase
+      bossTimer: 10,
+      bossTargets: [],
+      slashTrail: [],
+      isPointerDown: false,
+      pointerStart: null
+    };
+
+    const keys = {};
+
+    const player = {
+      x: 0.5,
+      y: 0.52,
+      targetX: 0.5,
+      targetY: 0.52,
+      speed: 0.85,
+      facing: 1,
+      bobPhase: 0,
+      actionAnimTimer: 0,
+      actionType: null,
+      trail: []
+    };
+
+    // 6 Interactive Stations mapped to the 70 pairs (coordinates adapt dynamically to Portrait vs Landscape)
+    const roomStations = [
+      { id: 'door',    label: 'ドア・窓 (Cửa/Gió)',   nx: 0.20, ny: 0.26, activeEvent: null, bubbleRect: null },
+      { id: 'clock',   label: '電気・予定 (Đèn/Lịch)', nx: 0.80, ny: 0.26, activeEvent: null, bubbleRect: null },
+      { id: 'vehicle', label: '車・外 (Xe/Ngoài trời)',nx: 0.20, ny: 0.66, activeEvent: null, bubbleRect: null },
+      { id: 'kitchen', label: 'キッチン (Bếp & Bàn)',  nx: 0.50, ny: 0.30, activeEvent: null, bubbleRect: null },
+      { id: 'desk',    label: '机・仕事 (Bàn làm việc)',nx: 0.80, ny: 0.66, activeEvent: null, bubbleRect: null },
+      { id: 'people',  label: '人・体 (Người & Cơ thể)',nx: 0.50, ny: 0.70, activeEvent: null, bubbleRect: null }
+    ];
+
+    let particles = [];
+    let beams = [];
+    let floatingTexts = [];
+
+    // ============================================================================
+    // 5. RESPONSIVE CANVAS RESIZING & ORIENTATION-AWARE LAYOUT
+    // ============================================================================
+    let width = 800;
+    let height = 600;
+
+    function applyOrientationStationLayout() {
+      state.isPortrait = width < height;
+      if (state.isPortrait) {
+        // Mobile Portrait: 2 columns x 3 rows grid for generous horizontal bubble clearance
+        const layout = {
+          door:    { nx: 0.27, ny: 0.23 },
+          clock:   { nx: 0.73, ny: 0.23 },
+          kitchen: { nx: 0.27, ny: 0.50 },
+          desk:    { nx: 0.73, ny: 0.50 },
+          vehicle: { nx: 0.27, ny: 0.77 },
+          people:  { nx: 0.73, ny: 0.77 }
+        };
+        roomStations.forEach(st => {
+          st.nx = layout[st.id].nx;
+          st.ny = layout[st.id].ny;
+        });
+      } else {
+        // Tablet / Desktop / Mobile Landscape: 3 columns x 2 rows grid
+        const layout = {
+          door:    { nx: 0.19, ny: 0.28 },
+          kitchen: { nx: 0.50, ny: 0.28 },
+          clock:   { nx: 0.81, ny: 0.28 },
+          vehicle: { nx: 0.19, ny: 0.68 },
+          people:  { nx: 0.50, ny: 0.68 },
+          desk:    { nx: 0.81, ny: 0.68 }
+        };
+        roomStations.forEach(st => {
+          st.nx = layout[st.id].nx;
+          st.ny = layout[st.id].ny;
+        });
+      }
+    }
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvasWrapper');
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      width = Math.max(300, rect.width);
+      height = Math.max(240, rect.height);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      applyOrientationStationLayout();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+
+    // ============================================================================
+    // 6. CHAPTER DECK BUILDER & EVENT SPAWNING
+    // ============================================================================
+    function getActivePairsPool() {
+      const chap = CHAPTERS.find(c => c.id === state.selectedChapterId) || CHAPTERS[0];
+      return VERB_PAIRS.filter(p => p.id >= chap.range[0] && p.id <= chap.range[1]);
+    }
+
+    function refillScenarioDeck() {
+      const pool = getActivePairsPool();
+      const scenarios = [];
+      for (const pair of pool) {
+        scenarios.push({
+          pairId: pair.id,
+          station: pair.station,
+          type: 'ga',
+          particle: 'が',
+          subject: pair.ga.subject,
+          verb: pair.ga.verb,
+          kana: pair.ga.kana,
+          sentence: pair.ga.sentence,
+          vi: pair.ga.vi,
+          hint: pair.ga.hint,
+          contrastVerb: pair.wo.verb,
+          contrastSentence: pair.wo.sentence,
+          contrastVi: pair.wo.vi
+        });
+        scenarios.push({
+          pairId: pair.id,
+          station: pair.station,
+          type: 'wo',
+          particle: 'を',
+          subject: pair.wo.subject,
+          verb: pair.wo.verb,
+          kana: pair.wo.kana,
+          sentence: pair.wo.sentence,
+          vi: pair.wo.vi,
+          hint: pair.wo.hint,
+          contrastVerb: pair.ga.verb,
+          contrastSentence: pair.ga.sentence,
+          contrastVi: pair.ga.vi
+        });
+      }
+      // Fisher-Yates shuffle
+      for (let i = scenarios.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [scenarios[i], scenarios[j]] = [scenarios[j], scenarios[i]];
+      }
+      state.deckQueue = scenarios;
+    }
+
+    function resetGame(selectedMode) {
+      sound.init();
+      state.mode = selectedMode;
+      state.status = 'playing';
+      state.score = 0;
+      state.hearts = 3;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.solvedCount = 0;
+      state.bossCounter = 0;
+      state.shakeTimer = 0;
+      state.redFlashAlpha = 0;
+      state.roomLit = true;
+      state.spawnTimer = 0.5;
+      state.sessionMistakes = [];
+      state.pendingChoiceStation = null;
+      state.lockedStationId = null;
+
+      player.x = 0.5;
+      player.y = 0.52;
+      player.targetX = 0.5;
+      player.targetY = 0.52;
+      player.trail = [];
+      player.actionAnimTimer = 0;
+
+      particles = [];
+      beams = [];
+      floatingTexts = [];
+
+      roomStations.forEach(s => {
+        s.activeEvent = null;
+        s.bubbleRect = null;
+      });
+      refillScenarioDeck();
+
+      const chap = CHAPTERS.find(c => c.id === state.selectedChapterId) || CHAPTERS[0];
+      document.getElementById('hudChapterLabel').textContent = `${chap.title} (${chap.range[0]}–${chap.range[1]})`;
+      document.getElementById('startOverlay').classList.add('hidden');
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      document.getElementById('verbChoiceOverlay').classList.add('hidden');
+
+      updateHUD();
+      spawnRandomEvent();
+    }
+
+    function spawnRandomEvent() {
+      const idleStations = roomStations.filter(s => !s.activeEvent);
+      if (idleStations.length === 0) return;
+
+      if (state.deckQueue.length === 0) {
+        refillScenarioDeck();
+      }
+
+      // Find next scenario in deck whose station is currently idle
+      let idx = state.deckQueue.findIndex(sc => idleStations.some(st => st.id === sc.station));
+      if (idx === -1) idx = 0;
+
+      const scenario = state.deckQueue.splice(idx, 1)[0];
+      const targetStation = idleStations.find(st => st.id === scenario.station) || idleStations[0];
+
+      const baseDuration = Math.max(7.5, 13.0 - state.solvedCount * 0.1);
+
+      targetStation.activeEvent = {
+        ...scenario,
+        promptParticleBlank: `${scenario.subject}（？）${scenario.verb}`,
+        promptFullBlank: `${scenario.subject}（ ？ ）＿＿＿＿`,
+        promptWithChosenParticle: `${scenario.subject} ${scenario.particle} ＿＿＿＿`,
+        timeLeft: baseDuration,
+        maxTime: baseDuration,
+        pulse: 0
+      };
+
+      if (scenario.pairId === 7 && scenario.type === 'ga') {
+        state.roomLit = false; // 電気が消えます
+      }
+    }
+
+    function getTargetStationForSkill() {
+      const activeStations = roomStations.filter(s => s.activeEvent !== null);
+      if (activeStations.length === 0) return null;
+
+      // If player explicitly tapped a station or its task card, prioritize it
+      if (state.lockedStationId) {
+        const locked = activeStations.find(s => s.id === state.lockedStationId);
+        if (locked) return locked;
+        state.lockedStationId = null;
+      }
+
+      let bestSt = activeStations[0];
+      let bestScore = Infinity;
+
+      for (const st of activeStations) {
+        const dist = Math.hypot(st.nx - player.x, st.ny - player.y);
+        const urgency = st.activeEvent.timeLeft / st.activeEvent.maxTime;
+        const score = dist * 1.4 + urgency * 0.65;
+        if (score < bestScore) {
+          bestScore = score;
+          bestSt = st;
+        }
+      }
+      return bestSt;
+    }
+
+    function triggerSkill(skillType) {
+      if (state.status !== 'playing') return;
+      sound.init();
+
+      const targetSt = getTargetStationForSkill();
+      if (!targetSt || !targetSt.activeEvent) {
+        sound.playDash();
+        spawnFloatingText(player.x * width, player.y * height - 35, 'Chưa có nhiệm vụ!', '#a8a29e');
+        return;
+      }
+
+      const ev = targetSt.activeEvent;
+      state.lockedStationId = null;
+      player.targetX = targetSt.nx;
+      player.targetY = Math.min(0.86, targetSt.ny + 0.06);
+      player.facing = targetSt.nx >= player.x ? 1 : -1;
+
+      if (ev.type === skillType) {
+        if (state.mode === 'advanced') {
+          openVerbChoiceModal(targetSt);
+        } else {
+          resolveEventSuccess(targetSt);
+        }
+      } else {
+        resolveEventFailure(
+          targetSt,
+          skillType === 'ga'
+            ? `Cần dùng Tha động từ [を] (${ev.sentence}) vì có tác động vào đối tượng!`
+            : `Cần dùng Tự động từ [が] (${ev.sentence}) vì sự việc tự nhiên xảy ra!`
+        );
+      }
+    }
+
+    function openVerbChoiceModal(targetSt) {
+      state.status = 'choice_modal';
+      state.pendingChoiceStation = targetSt;
+      const ev = targetSt.activeEvent;
+
+      const badge = document.getElementById('choiceParticleBadge');
+      badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-2 bg-amber-400 text-stone-950';
+      badge.textContent = `Cặp #${ev.pairId} • Đã chọn trợ từ [${ev.particle}] • Chọn động từ`;
+
+      document.getElementById('choicePromptSentence').textContent = `${ev.promptWithChosenParticle}。`;
+      document.getElementById('choicePromptMeaning').textContent = `Nghĩa: ${ev.vi}`;
+
+      const getVerbKana = (fullKana) => fullKana.replace(/^.+?(?:が|を)/, '');
+      const correctVerbKana = getVerbKana(ev.kana);
+      const contrastVerbKana = getVerbKana(ev.contrastSentence === ev.ga?.sentence ? ev.ga.kana : (VERB_PAIRS.find(p => p.id === ev.pairId)?.[ev.type === 'ga' ? 'wo' : 'ga']?.kana || ''));
+
+      const isCorrectFirst = Math.random() < 0.5;
+      const options = isCorrectFirst
+        ? [{ word: ev.verb, sub: correctVerbKana, isCorrect: true }, { word: ev.contrastVerb, sub: contrastVerbKana, isCorrect: false }]
+        : [{ word: ev.contrastVerb, sub: contrastVerbKana, isCorrect: false }, { word: ev.verb, sub: correctVerbKana, isCorrect: true }];
+
+      state.choiceOptions = options;
+      document.getElementById('choiceWord0').textContent = options[0].word;
+      document.getElementById('choiceKana0').textContent = state.showFurigana ? options[0].sub : '';
+      document.getElementById('choiceWord1').textContent = options[1].word;
+      document.getElementById('choiceKana1').textContent = state.showFurigana ? options[1].sub : '';
+
+      document.getElementById('verbChoiceOverlay').classList.remove('hidden');
+    }
+
+    function selectVerbChoice(index) {
+      if (state.status !== 'choice_modal' || !state.pendingChoiceStation) return;
+      const chosen = state.choiceOptions[index];
+      const targetSt = state.pendingChoiceStation;
+
+      document.getElementById('verbChoiceOverlay').classList.add('hidden');
+      state.status = 'playing';
+      state.pendingChoiceStation = null;
+
+      if (chosen.isCorrect) {
+        resolveEventSuccess(targetSt);
+      } else {
+        resolveEventFailure(targetSt, `Nhầm đuôi từ! Đúng phải là「${targetSt.activeEvent.sentence}」chứ không dùng「${chosen.word}」.`);
+      }
+    }
+
+    function resolveEventSuccess(targetSt) {
+      const ev = targetSt.activeEvent;
+      const objX = targetSt.nx * width;
+      const objY = targetSt.ny * height;
+      const pX = player.x * width;
+      const pY = player.y * height;
+
+      player.actionAnimTimer = 0.35;
+      player.actionType = ev.type;
+
+      if (ev.type === 'ga') {
+        sound.playScanGa();
+        beams.push({ x1: pX, y1: pY - 12, x2: objX, y2: objY, color: '#10b981', life: 0.35, maxLife: 0.35 });
+      } else {
+        sound.playActionWo();
+        player.x = targetSt.nx;
+        player.y = Math.min(0.86, targetSt.ny + 0.06);
+        player.targetX = player.x;
+        player.targetY = player.y;
+      }
+      // Always flash GREEN (#10b981) only AFTER correct answer
+      spawnParticles(objX, objY, '#10b981', 26, 'burst');
+
+      state.roomLit = true;
+      recordPairResult(ev.pairId, true);
+
+      state.combo++;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      state.solvedCount++;
+      state.bossCounter++;
+
+      const points = 100 * Math.min(5, 1 + Math.floor((state.combo - 1) / 2));
+      state.score += points;
+
+      sound.playSuccess(state.combo);
+      sound.speakJapanese(ev.sentence);
+      showSpeechBanner(ev);
+
+      spawnFloatingText(objX, objY - 35, `✓ ĐÚNG +${points} • ${ev.sentence}`, '#6ee7b7');
+
+      targetSt.activeEvent = null;
+      targetSt.bubbleRect = null;
+      if (state.lockedStationId === targetSt.id) state.lockedStationId = null;
+      updateHUD();
+
+      if (state.bossCounter >= state.bossGoal) {
+        state.bossCounter = 0;
+        startBossPhase();
+      } else if (roomStations.every(s => !s.activeEvent)) {
+        state.spawnTimer = 0.4;
+      }
+    }
+
+    function resolveEventFailure(targetSt, reasonText) {
+      const ev = targetSt.activeEvent;
+      const objX = targetSt.nx * width;
+      const objY = targetSt.ny * height;
+
+      sound.playError();
+      state.shakeTimer = 0.45;
+      state.shakeIntensity = 12;
+      state.redFlashAlpha = 0.45;
+      state.combo = 0;
+      state.hearts--;
+
+      player.actionAnimTimer = 0.45;
+      player.actionType = 'hurt';
+
+      recordPairResult(ev.pairId, false);
+      spawnParticles(objX, objY, '#f43f5e', 30, 'shatter');
+      spawnFloatingText(objX, objY - 30, 'SAI RỒI! -1 ❤️', '#fb7185');
+
+      state.sessionMistakes.push({
+        pairId: ev.pairId,
+        sentence: ev.sentence,
+        kana: ev.kana,
+        type: ev.type,
+        vi: ev.vi,
+        contrastSentence: ev.contrastSentence,
+        contrastVi: ev.contrastVi,
+        userError: reasonText
+      });
+
+      state.roomLit = true;
+      targetSt.activeEvent = null;
+      targetSt.bubbleRect = null;
+      if (state.lockedStationId === targetSt.id) state.lockedStationId = null;
+      updateHUD();
+
+      if (state.hearts <= 0) {
+        triggerGameOver();
+      } else if (roomStations.every(s => !s.activeEvent)) {
+        state.spawnTimer = 0.55;
+      }
+    }
+
+    // ============================================================================
+    // 7. BOSS PHASE: CHÉM KANJI (DRAWS FROM ACTIVE CHAPTER'S VERB PAIRS!)
+    // ============================================================================
+    function startBossPhase() {
+      state.status = 'boss';
+      state.bossTimer = 10.0;
+      state.bossTargets = [];
+      state.slashTrail = [];
+      roomStations.forEach(s => s.activeEvent = null);
+      state.roomLit = true;
+
+      sound.playBossWarning();
+      spawnBossKanjiWave();
+    }
+
+    function spawnBossKanjiWave() {
+      const pool = getActivePairsPool();
+      const pair = pool[Math.floor(Math.random() * pool.length)];
+      const isGa = Math.random() < 0.5;
+      const item = isGa ? pair.ga : pair.wo;
+
+      const minDim = Math.min(width, height);
+      state.bossTargets.push({
+        pairId: pair.id,
+        word: item.sentence,
+        kana: item.kana,
+        meaning: item.vi,
+        type: isGa ? 'ga' : 'wo',
+        x: width * (0.35 + Math.random() * 0.3),
+        y: -50,
+        vy: height * 0.22,
+        vx: (Math.random() - 0.5) * 40,
+        radius: Math.min(92, Math.max(66, minDim * 0.14)),
+        sliced: false
+      });
+    }
+
+    function handleBossSwipeDirection(dirType) {
+      if (state.status !== 'boss' || state.bossTargets.length === 0) return;
+
+      const target = state.bossTargets.find(t => !t.sliced);
+      if (!target) return;
+
+      target.sliced = true;
+      sound.playSlash();
+
+      if (target.type === dirType) {
+        state.score += 200;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        recordPairResult(target.pairId, true);
+        sound.playSuccess(state.combo);
+        sound.speakJapanese(target.word);
+
+        spawnParticles(target.x, target.y, '#10b981', 35, 'burst');
+        spawnFloatingText(target.x, target.y, `✓ CHÉM TRÚNG! +200`, '#6ee7b7');
+        updateHUD();
+      } else {
+        sound.playError();
+        state.shakeTimer = 0.35;
+        state.shakeIntensity = 10;
+        state.redFlashAlpha = 0.35;
+        state.combo = 0;
+        recordPairResult(target.pairId, false);
+        spawnParticles(target.x, target.y, '#f43f5e', 25, 'shatter');
+        spawnFloatingText(target.x, target.y, `NHẦM PHE! (${target.type === 'ga' ? 'Tự động từ ←' : 'Tha động từ →'})`, '#fb7185');
+
+        const pair = VERB_PAIRS.find(p => p.id === target.pairId);
+        state.sessionMistakes.push({
+          pairId: target.pairId,
+          sentence: target.word,
+          kana: target.kana,
+          type: target.type,
+          vi: target.meaning,
+          contrastSentence: target.type === 'ga' ? pair.wo.sentence : pair.ga.sentence,
+          contrastVi: target.type === 'ga' ? pair.wo.vi : pair.ga.vi,
+          userError: 'Chém nhầm hướng trong màn Boss Kanji.'
+        });
+        updateHUD();
+      }
+
+      if (state.bossTimer > 1.3) {
+        setTimeout(() => {
+          if (state.status === 'boss') spawnBossKanjiWave();
+        }, 260);
+      }
+    }
+
+    function endBossPhase() {
+      state.status = 'playing';
+      state.bossTargets = [];
+      state.spawnTimer = 0.45;
+      spawnFloatingText(width * 0.5, height * 0.4, 'HOÀN THÀNH MÀN BOSS!', '#fde047');
+      updateHUD();
+    }
+
+    // ============================================================================
+    // 8. UI UPDATES, 70-PAIR NOTEBOOK & GAME OVER SUMMARY
+    // ============================================================================
+    let bannerTimeout = null;
+    function showSpeechBanner(ev) {
+      const banner = document.getElementById('speechBanner');
+      const tag = document.getElementById('speechTypeTag');
+      document.getElementById('speechJpText').textContent = state.showFurigana ? `${ev.sentence}（${ev.kana}）` : ev.sentence;
+      document.getElementById('speechViText').textContent = `#${ev.pairId} • ${ev.vi}`;
+
+      if (ev.type === 'ga') {
+        tag.textContent = '自動詞 [が]';
+        tag.className = 'text-xs font-extrabold px-2 py-0.5 rounded-md bg-emerald-400 text-stone-950 shrink-0';
+      } else {
+        tag.textContent = '他動詞 [を]';
+        tag.className = 'text-xs font-extrabold px-2 py-0.5 rounded-md bg-orange-400 text-stone-950 shrink-0';
+      }
+
+      banner.classList.remove('opacity-0', '-translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    function updateHUD() {
+      const heartsEl = document.getElementById('heartsContainer');
+      let hStr = '';
+      for (let i = 0; i < 3; i++) {
+        hStr += i < state.hearts ? '<span>❤️</span>' : '<span class="opacity-25 grayscale">🖤</span>';
+      }
+      heartsEl.innerHTML = hStr;
+
+      document.getElementById('scoreDisplay').textContent = state.score.toLocaleString();
+      const comboEl = document.getElementById('comboBadge');
+      if (state.combo >= 2) {
+        comboEl.classList.remove('hidden');
+        comboEl.textContent = `COMBO x${state.combo}`;
+      } else {
+        comboEl.classList.add('hidden');
+      }
+
+      document.getElementById('bossProgressText').textContent = `Boss: ${state.bossCounter}/${state.bossGoal}`;
+      document.getElementById('bossProgressBar').style.width = `${(state.bossCounter / state.bossGoal) * 100}%`;
+    }
+
+    function renderChapterGrid() {
+      const grid = document.getElementById('chapterGrid');
+      grid.innerHTML = CHAPTERS.map(chap => {
+        const isSelected = chap.id === state.selectedChapterId;
+        const pool = VERB_PAIRS.filter(p => p.id >= chap.range[0] && p.id <= chap.range[1]);
+        const mastered = pool.filter(p => (userProgress.mastered[p.id] || 0) > 0).length;
+
+        return `
+          <button onclick="selectChapter(${chap.id})"
+            class="p-2.5 rounded-2xl border-2 text-left transition flex flex-col justify-between ${
+              isSelected
+                ? 'bg-amber-500/20 border-amber-400 text-white shadow-lg'
+                : 'bg-stone-800/80 border-stone-700 hover:border-stone-500 text-stone-300'
+            }">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-black text-xs sm:text-sm ${isSelected ? 'text-amber-300' : 'text-white'}">${chap.title}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-stone-950/70 text-emerald-300">${mastered}/${pool.length}</span>
+            </div>
+            <div class="text-[11px] text-stone-400 mt-1 leading-tight">${chap.range[0]}–${chap.range[1]}</div>
+          </button>
+        `;
+      }).join('');
+
+      const activeChap = CHAPTERS.find(c => c.id === state.selectedChapterId) || CHAPTERS[0];
+      document.getElementById('selectedChapterDesc').textContent = activeChap.desc;
+    }
+
+    window.selectChapter = function(chapId) {
+      state.selectedChapterId = chapId;
+      renderChapterGrid();
+    };
+
+    function renderNotebookList() {
+      const query = document.getElementById('notebookSearchInput').value.trim().toLowerCase();
+      const filterVal = document.getElementById('notebookChapterFilter').value;
+      const container = document.getElementById('notebookListContainer');
+
+      const filtered = VERB_PAIRS.filter(pair => {
+        // Chapter / status filter
+        if (filterVal === 'mastered') {
+          if (!(userProgress.mastered[pair.id] > 0)) return false;
+        } else if (filterVal === 'review') {
+          if (!(userProgress.mistakes[pair.id] > 0)) return false;
+        } else if (filterVal !== 'all') {
+          const chapId = parseInt(filterVal, 10);
+          const chap = CHAPTERS.find(c => c.id === chapId);
+          if (chap && (pair.id < chap.range[0] || pair.id > chap.range[1])) return false;
+        }
+
+        // Search query filter
+        if (!query) return true;
+        return (
+          String(pair.id) === query ||
+          pair.ga.sentence.toLowerCase().includes(query) ||
+          pair.ga.kana.toLowerCase().includes(query) ||
+          pair.ga.vi.toLowerCase().includes(query) ||
+          pair.wo.sentence.toLowerCase().includes(query) ||
+          pair.wo.kana.toLowerCase().includes(query) ||
+          pair.wo.vi.toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-stone-400 text-sm">Không tìm thấy cặp động từ nào phù hợp.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(pair => {
+        const mCount = userProgress.mastered[pair.id] || 0;
+        const errCount = userProgress.mistakes[pair.id] || 0;
+        return `
+          <div class="bg-stone-950/90 border border-stone-800 rounded-2xl p-3 grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+            <!-- Number & Status -->
+            <div class="md:col-span-1 flex md:flex-col items-center justify-between md:justify-center gap-1">
+              <span class="w-7 h-7 rounded-lg bg-stone-800 text-amber-300 font-black text-xs flex items-center justify-center">${pair.id}</span>
+              ${mCount > 0 ? `<span class="text-[10px] text-emerald-400 font-bold">✅×${mCount}</span>` : ''}
+              ${errCount > 0 ? `<span class="text-[10px] text-rose-400 font-bold">⚠️×${errCount}</span>` : ''}
+            </div>
+
+            <!-- Intransitive [が] -->
+            <div onclick="sound.speakJapanese('${pair.ga.sentence}')"
+              class="md:col-span-5 bg-emerald-950/35 hover:bg-emerald-950/60 border border-emerald-500/30 rounded-xl p-2.5 cursor-pointer transition flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-500 text-stone-950">が</span>
+                  <span class="jp-font font-black text-sm sm:text-base text-white">${pair.ga.sentence}</span>
+                </div>
+                <div class="text-[11px] text-emerald-300/90 mt-0.5">${pair.ga.kana} • <b>${pair.ga.vi}</b></div>
+              </div>
+              <span class="text-emerald-400 text-sm shrink-0">🔊</span>
+            </div>
+
+            <!-- Transitive [を] -->
+            <div onclick="sound.speakJapanese('${pair.wo.sentence}')"
+              class="md:col-span-6 bg-orange-950/35 hover:bg-orange-950/60 border border-orange-500/30 rounded-xl p-2.5 cursor-pointer transition flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500 text-stone-950">を</span>
+                  <span class="jp-font font-black text-sm sm:text-base text-white">${pair.wo.sentence}</span>
+                </div>
+                <div class="text-[11px] text-orange-300/90 mt-0.5">${pair.wo.kana} • <b>${pair.wo.vi}</b></div>
+              </div>
+              <span class="text-orange-400 text-sm shrink-0">🔊</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function triggerGameOver() {
+      state.status = 'gameover';
+      const chap = CHAPTERS.find(c => c.id === state.selectedChapterId) || CHAPTERS[0];
+      document.getElementById('gameOverChapterText').textContent = `${chap.title} (${chap.desc})`;
+      document.getElementById('finalScore').textContent = state.score.toLocaleString();
+      document.getElementById('finalMaxCombo').textContent = state.maxCombo;
+      document.getElementById('finalSolved').textContent = state.solvedCount;
+
+      const listEl = document.getElementById('mistakeList');
+      document.getElementById('mistakeCountBadge').textContent = `${state.sessionMistakes.length} lỗi`;
+
+      if (state.sessionMistakes.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-emerald-400 font-bold">🎉 Xuất sắc! Bạn không mắc lỗi nào trong ván này!</div>`;
+      } else {
+        listEl.innerHTML = state.sessionMistakes.map(m => `
+          <div class="bg-stone-900 border ${m.type === 'ga' ? 'border-emerald-500/40' : 'border-orange-500/40'} rounded-xl p-3 flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-black px-2 py-0.5 rounded ${m.type === 'ga' ? 'bg-emerald-500 text-stone-950' : 'bg-orange-500 text-stone-950'}">
+                  #${m.pairId} • ${m.type === 'ga' ? '自動詞 [が]' : '他動詞 [を]'}
+                </span>
+                <span class="jp-font font-black text-base text-white">${m.sentence}</span>
+                <span class="text-xs text-amber-300 font-semibold">(${m.kana} — ${m.vi})</span>
+              </div>
+              <p class="text-xs text-rose-300 mt-1">❌ ${m.userError}</p>
+              <p class="text-xs text-stone-400 mt-0.5">🔄 Cặp đối ứng: <b class="jp-font text-stone-200">${m.contrastSentence}</b> (${m.contrastVi})</p>
+            </div>
+            <button onclick="sound.speakJapanese('${m.sentence}')" class="shrink-0 p-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-300 text-sm" title="Nghe phát âm">
+              🔊
+            </button>
+          </div>
+        `).join('');
+      }
+
+      renderChapterGrid();
+      document.getElementById('gameOverOverlay').classList.remove('hidden');
+    }
+
+    // ============================================================================
+    // 9. PARTICLE, FLOATING TEXT & 2.5D CANVAS RENDERING
+    // ============================================================================
+    function spawnParticles(x, y, color, count, style) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const speed = style === 'shatter' ? 120 + Math.random() * 220 : 70 + Math.random() * 170;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - (style === 'shatter' ? 60 : 20),
+          size: style === 'shatter' ? 5 + Math.random() * 6 : 3 + Math.random() * 5,
+          color,
+          life: 0.45 + Math.random() * 0.3,
+          maxLife: 0.75,
+          style
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+      floatingTexts.push({ x, y, text, color, life: 1.15, maxLife: 1.15 });
+    }
+
+    function update(dt) {
+      if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+      if (state.redFlashAlpha > 0) state.redFlashAlpha = Math.max(0, state.redFlashAlpha - dt * 1.4);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.style === 'shatter') p.vy += 450 * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = beams.length - 1; i >= 0; i--) {
+        beams[i].life -= dt;
+        if (beams[i].life <= 0) beams.splice(i, 1);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        floatingTexts[i].y -= 32 * dt;
+        floatingTexts[i].life -= dt;
+        if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      if (state.status === 'boss') {
+        state.bossTimer -= dt;
+        if (state.bossTimer <= 0) {
+          endBossPhase();
+          return;
+        }
+
+        for (let i = state.bossTargets.length - 1; i >= 0; i--) {
+          const t = state.bossTargets[i];
+          if (t.sliced) {
+            state.bossTargets.splice(i, 1);
+            continue;
+          }
+          t.x += t.vx * dt;
+          t.y += t.vy * dt;
+
+          if (t.y > height - 40) {
+            state.bossTargets.splice(i, 1);
+            sound.playError();
+            state.shakeTimer = 0.25;
+            state.shakeIntensity = 8;
+            spawnFloatingText(t.x, height - 70, 'RƠI MẤT RỒI!', '#fb7185');
+            if (state.bossTimer > 1.2) spawnBossKanjiWave();
+          }
+        }
+        return;
+      }
+
+      if (state.status !== 'playing') return;
+
+      let moveX = 0;
+      let moveY = 0;
+      if (keys['ArrowUp'] || keys['KeyW']) moveY -= 1;
+      if (keys['ArrowDown'] || keys['KeyS']) moveY += 1;
+
+      if (moveX !== 0 || moveY !== 0) {
+        const len = Math.hypot(moveX, moveY);
+        player.x += (moveX / len) * player.speed * dt;
+        player.y += (moveY / len) * player.speed * dt;
+        player.targetX = player.x;
+        player.targetY = player.y;
+        player.bobPhase += dt * 16;
+      } else {
+        const dx = player.targetX - player.x;
+        const dy = player.targetY - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.008) {
+          const step = Math.min(dist, player.speed * 1.45 * dt);
+          player.x += (dx / dist) * step;
+          player.y += (dy / dist) * step;
+          if (Math.abs(dx) > 0.005) player.facing = dx > 0 ? 1 : -1;
+          player.bobPhase += dt * 18;
+        }
+      }
+
+      player.x = Math.max(0.10, Math.min(0.90, player.x));
+      player.y = Math.max(0.24, Math.min(0.88, player.y));
+
+      player.trail.push({ x: player.x * width, y: player.y * height, alpha: 0.45 });
+      if (player.trail.length > 8) player.trail.shift();
+      player.trail.forEach(tr => tr.alpha *= 0.86);
+
+      if (player.actionAnimTimer > 0) {
+        player.actionAnimTimer = Math.max(0, player.actionAnimTimer - dt);
+        if (player.actionAnimTimer === 0) player.actionType = null;
+      }
+
+      state.spawnTimer -= dt;
+      const maxConcurrent = state.solvedCount >= 12 ? 3 : (state.solvedCount >= 5 ? 2 : 1);
+      const activeCount = roomStations.filter(s => s.activeEvent).length;
+
+      if (state.spawnTimer <= 0 && activeCount < maxConcurrent) {
+        spawnRandomEvent();
+        state.spawnTimer = Math.max(2.0, 3.8 - state.solvedCount * 0.07);
+      }
+
+      for (const st of roomStations) {
+        if (!st.activeEvent) continue;
+        st.activeEvent.timeLeft -= dt;
+        st.activeEvent.pulse += dt * 6;
+
+        if (st.activeEvent.timeLeft <= 0) {
+          resolveEventFailure(st, 'Hết thời gian xử lý nhiệm vụ!');
+          if (state.status !== 'playing') return;
+        }
+      }
+    }
+
+    function drawRoomBackground() {
+      ctx.fillStyle = '#3b281d';
+      ctx.fillRect(0, 0, width, height);
+
+      const wallHeight = height * 0.22;
+
+      ctx.strokeStyle = 'rgba(24, 15, 10, 0.45)';
+      ctx.lineWidth = 2;
+      const plankH = 34;
+      for (let y = wallHeight; y < height; y += plankH) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      // Tatami center rug
+      const rugW = width * 0.56;
+      const rugH = height * 0.48;
+      const rugX = (width - rugW) / 2;
+      const rugY = height * 0.36;
+
+      ctx.fillStyle = '#57534e';
+      roundRect(ctx, rugX - 6, rugY - 6, rugW + 12, rugH + 12, 22, true, false);
+      ctx.fillStyle = '#78350f';
+      roundRect(ctx, rugX, rugY, rugW, rugH, 18, true, false);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 3;
+      roundRect(ctx, rugX + 10, rugY + 10, rugW - 20, rugH - 20, 12, false, true);
+
+      // Back Wall
+      const wallGrad = ctx.createLinearGradient(0, 0, 0, wallHeight);
+      wallGrad.addColorStop(0, '#291d16');
+      wallGrad.addColorStop(1, '#443024');
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(0, 0, width, wallHeight);
+
+      ctx.fillStyle = '#1c130e';
+      ctx.fillRect(0, wallHeight - 6, width, 8);
+
+      // Center Shoji Window
+      const winW = Math.min(140, width * 0.2);
+      const winH = wallHeight * 0.64;
+      const winX = width * 0.50 - winW / 2;
+      const winY = wallHeight * 0.16;
+      ctx.fillStyle = '#fef3c7';
+      roundRect(ctx, winX, winY, winW, winH, 6, true, false);
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 3;
+      roundRect(ctx, winX, winY, winW, winH, 6, false, true);
+      ctx.beginPath();
+      ctx.moveTo(winX + winW / 2, winY);
+      ctx.lineTo(winX + winW / 2, winY + winH);
+      ctx.moveTo(winX, winY + winH / 2);
+      ctx.lineTo(winX + winW, winY + winH / 2);
+      ctx.stroke();
+    }
+
+    function drawStations(timeSec) {
+      for (const st of roomStations) {
+        const x = st.nx * width;
+        const y = st.ny * height;
+        const ev = st.activeEvent;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 24, 34, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (ev) {
+          // Single unified neutral amber pulse ring (no green/orange color hint)
+          const ringColor = 'rgba(251, 191, 36, 0.72)';
+          const pulseR = 44 + Math.sin(ev.pulse) * 6;
+          ctx.strokeStyle = ringColor;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(x, y + 4, pulseR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Neutral exclamation mark indicator above station
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(x + 28, y - 28, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#181310';
+          ctx.font = '900 14px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('!', x + 28, y - 23);
+        }
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        if (st.id === 'door') {
+          ctx.fillStyle = '#451a03';
+          roundRect(ctx, -26, -44, 52, 68, 6, true, false);
+          ctx.fillStyle = '#b45309';
+          roundRect(ctx, -22, -40, 44, 60, 4, true, false);
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(14, -6, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (st.id === 'clock') {
+          // Lamp + Wall Calendar/Clock
+          ctx.fillStyle = '#f5f5f4';
+          roundRect(ctx, -30, -38, 28, 32, 4, true, false);
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(-30, -38, 28, 8);
+          // Lamp
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(14, -14); ctx.lineTo(14, 22);
+          ctx.stroke();
+          ctx.fillStyle = state.roomLit ? '#fef08a' : '#57534e';
+          ctx.beginPath();
+          ctx.moveTo(-2, -10); ctx.lineTo(30, -10); ctx.lineTo(22, -32); ctx.lineTo(6, -32);
+          ctx.closePath();
+          ctx.fill();
+        } else if (st.id === 'vehicle') {
+          // Toy/Town Car & Tree
+          const carX = (ev && ev.type === 'ga') ? Math.sin(timeSec * 12) * 8 : 0;
+          ctx.fillStyle = '#38bdf8';
+          roundRect(ctx, -28 + carX, -10, 56, 22, 8, true, false);
+          ctx.fillStyle = '#bae6fd';
+          roundRect(ctx, -16 + carX, -22, 32, 14, 6, true, false);
+          ctx.fillStyle = '#1c1917';
+          ctx.beginPath();
+          ctx.arc(-15 + carX, 14, 7, 0, Math.PI * 2);
+          ctx.arc(15 + carX, 14, 7, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (st.id === 'kitchen') {
+          // Stove + Kettle + Cup
+          ctx.fillStyle = '#57534e';
+          roundRect(ctx, -34, -2, 68, 26, 6, true, false);
+          const shakeX = ev ? Math.sin(timeSec * 25) * 2 : 0;
+          ctx.fillStyle = '#e11d48';
+          ctx.beginPath();
+          ctx.arc(-10 + shakeX, -10, 14, Math.PI, 0);
+          ctx.lineTo(6 + shakeX, -2); ctx.lineTo(-26 + shakeX, -2);
+          ctx.closePath();
+          ctx.fill();
+          // Cup
+          ctx.fillStyle = '#fef3c7';
+          roundRect(ctx, 12, -14, 14, 14, 3, true, false);
+        } else if (st.id === 'desk') {
+          // Desk + Laptop + Wallet/Papers
+          ctx.fillStyle = '#92400e';
+          roundRect(ctx, -34, -2, 68, 26, 6, true, false);
+          ctx.fillStyle = '#334155';
+          roundRect(ctx, -22, -20, 26, 18, 3, true, false);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(-19, -17, 20, 12);
+          // Papers / Wallet
+          ctx.fillStyle = '#fefce8';
+          roundRect(ctx, 10, -10, 18, 10, 2, true, false);
+        } else if (st.id === 'people') {
+          // Chibi Kid / Family Cushion
+          ctx.fillStyle = '#d97706';
+          ctx.beginPath();
+          ctx.ellipse(0, 14, 30, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f472b6';
+          roundRect(ctx, -12, -4, 24, 18, 7, true, false);
+          ctx.fillStyle = '#fed7aa';
+          ctx.beginPath();
+          ctx.arc(0, -14, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1c1917';
+          ctx.beginPath();
+          ctx.arc(0, -17, 11, Math.PI, 0);
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        // Station label pill
+        ctx.font = '700 10.5px "M PLUS Rounded 1c", sans-serif';
+        const pillW = ctx.measureText(st.label).width + 12;
+        ctx.fillStyle = 'rgba(24, 19, 16, 0.82)';
+        roundRect(ctx, x - pillW / 2, y + 27, pillW, 17, 8, true, false);
+        ctx.fillStyle = '#e7e5e4';
+        ctx.textAlign = 'center';
+        ctx.fillText(st.label, x, y + 39);
+      }
+
+      for (const st of roomStations) {
+        if (st.activeEvent) {
+          drawEventBubble(st);
+        } else {
+          st.bubbleRect = null;
+        }
+      }
+    }
+
+    function drawEventBubble(st) {
+      const ev = st.activeEvent;
+      // Responsive bubble sizing so text never clips on narrow 360px portrait phones
+      const boxW = Math.min(232, Math.max(152, state.isPortrait ? width * 0.45 : width * 0.29));
+      const boxH = state.showFurigana ? 68 : 56;
+      const preferredOffsetY = state.isPortrait ? 58 : 66;
+
+      const bx = Math.max(8, Math.min(width - boxW - 8, st.nx * width - boxW / 2));
+      const by = Math.max(8, Math.min(height - boxH - 8, st.ny * height - preferredOffsetY - boxH / 2));
+
+      // Save hit-box so users can tap directly on the floating task card on touchscreens
+      st.bubbleRect = { x: bx, y: by, w: boxW, h: boxH };
+
+      // Single unified neutral amber color for ALL missions (prevents guessing by color)
+      const isLocked = state.lockedStationId === st.id;
+      const neutralColor = isLocked ? '#fde047' : '#fbbf24';
+
+      ctx.fillStyle = 'rgba(18, 15, 13, 0.96)';
+      roundRect(ctx, bx, by, boxW, boxH, 14, true, false);
+      ctx.strokeStyle = neutralColor;
+      ctx.lineWidth = isLocked ? 3.5 : 2.5;
+      roundRect(ctx, bx, by, boxW, boxH, 14, false, true);
+
+      // Neutral Badge: Pair # + Alert icon
+      const badgeW = boxW < 175 ? 44 : 52;
+      ctx.fillStyle = neutralColor;
+      roundRect(ctx, bx + 7, by + 7, badgeW, 17, 6, true, false);
+      ctx.fillStyle = '#0c0a09';
+      ctx.font = '900 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`! #${ev.pairId}`, bx + 7 + badgeW / 2, by + 19);
+
+      // Mode 1: show [Noun]（？）[Verb] | Mode 2: hide verb -> [Noun]（ ？ ）＿＿＿＿
+      const isMode2 = state.mode === 'advanced';
+      const displayJpPrompt = isMode2 ? ev.promptFullBlank : ev.promptParticleBlank;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(bx + badgeW + 10, by + 4, boxW - badgeW - 16, 22);
+      ctx.clip();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = boxW < 175 ? '800 11.5px "M PLUS Rounded 1c", sans-serif' : '800 13px "M PLUS Rounded 1c", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(displayJpPrompt, bx + badgeW + 12, by + 19);
+      ctx.restore();
+
+      let nextY = by + 37;
+      if (state.showFurigana) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bx + 8, by + 24, boxW - 16, 16);
+        ctx.clip();
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '700 10px "M PLUS Rounded 1c", sans-serif';
+        ctx.textAlign = 'left';
+        const nounKana = ev.kana.replace(/^(.+?)(?:が|を)(.+)$/, '$1');
+        const kanaMasked = isMode2
+          ? `${nounKana}（ ？ ）＿＿＿＿`
+          : ev.kana.replace(/^(.+?)(?:が|を)(.+)$/, '$1（？）$2');
+        ctx.fillText(kanaMasked, bx + 9, nextY);
+        ctx.restore();
+        nextY += 14;
+      }
+
+      // Neutral Vietnamese context meaning
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(bx + 8, nextY - 12, boxW - 16, 16);
+      ctx.clip();
+      ctx.fillStyle = '#e7e5e4';
+      ctx.font = '600 10.5px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Nghĩa: ${ev.vi}`, bx + 9, nextY);
+      ctx.restore();
+
+      // Neutral Timer bar (only turns rose red when critically low < 25%)
+      const ratio = Math.max(0, ev.timeLeft / ev.maxTime);
+      ctx.fillStyle = '#292524';
+      roundRect(ctx, bx + 8, by + boxH - 8, boxW - 16, 4, 2, true, false);
+      ctx.fillStyle = ratio < 0.25 ? '#f43f5e' : neutralColor;
+      roundRect(ctx, bx + 8, by + boxH - 8, (boxW - 16) * ratio, 4, 2, true, false);
+    }
+
+    function drawNinjaPlayer() {
+      const x = player.x * width;
+      const y = player.y * height;
+      const bob = Math.sin(player.bobPhase) * 3;
+
+      for (const tr of player.trail) {
+        ctx.fillStyle = `rgba(251, 191, 36, ${tr.alpha * 0.25})`;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(x, y + bob);
+
+      // Neutral pulsing aura while waiting for player decision
+      if (state.status === 'playing' && roomStations.some(s => s.activeEvent)) {
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 2, 24 + Math.sin(player.bobPhase * 0.5) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath();
+      ctx.ellipse(0, 22 - bob, 18, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.scale(player.facing, 1);
+
+      // Unified neutral amber scarf while waiting; green/red feedback only after action
+      let scarfColor = '#fbbf24';
+      if (player.actionAnimTimer > 0) {
+        scarfColor = player.actionType === 'hurt' ? '#f43f5e' : '#10b981';
+      }
+      ctx.fillStyle = scarfColor;
+      ctx.beginPath();
+      ctx.moveTo(-6, -2);
+      ctx.lineTo(-26, -6 + Math.sin(player.bobPhase) * 4);
+      ctx.lineTo(-22, 5 + Math.cos(player.bobPhase) * 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      roundRect(ctx, -13, -4, 26, 24, 8, true, false);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-4, -4); ctx.lineTo(4, -4); ctx.lineTo(0, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, -16, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fed7aa';
+      roundRect(ctx, -9, -20, 20, 9, 4, true, false);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-2, -16, 2.2, 0, Math.PI * 2);
+      ctx.arc(6, -16, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(-14, -25, 28, 4);
+
+      ctx.restore();
+    }
+
+    function drawBossOverlay() {
+      ctx.fillStyle = 'rgba(12, 10, 9, 0.78)';
+      ctx.fillRect(0, 0, width, height);
+
+      // Unified neutral amber/stone side zones (no green/orange color-coding hints)
+      const leftGrad = ctx.createLinearGradient(0, 0, width * 0.45, 0);
+      leftGrad.addColorStop(0, 'rgba(251, 191, 36, 0.14)');
+      leftGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = leftGrad;
+      ctx.fillRect(0, 0, width * 0.5, height);
+
+      const rightGrad = ctx.createLinearGradient(width, 0, width * 0.55, 0);
+      rightGrad.addColorStop(0, 'rgba(251, 191, 36, 0.14)');
+      rightGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = rightGrad;
+      ctx.fillRect(width * 0.5, 0, width * 0.5, height);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde047';
+      ctx.font = state.isPortrait ? '900 16px "M PLUS Rounded 1c", sans-serif' : '900 19px "M PLUS Rounded 1c", sans-serif';
+      ctx.fillText(`⚔️ BOSS CHÉM KANJI (${Math.ceil(state.bossTimer)}s) ⚔️`, width / 2, 34);
+
+      ctx.fillStyle = '#e7e5e4';
+      ctx.font = state.isPortrait ? '700 11px Inter, sans-serif' : '700 12.5px Inter, sans-serif';
+      ctx.fillText('Vuốt hoặc bấm nút TRÁI [が] / PHẢI [を] để chém!', width / 2, 54);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = state.isPortrait ? '900 12px "M PLUS Rounded 1c", sans-serif' : '900 15px "M PLUS Rounded 1c", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('⬅ 自動詞 [が]', 12, height - 18);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.textAlign = 'right';
+      ctx.fillText('他動詞 [を] ➡', width - 12, height - 18);
+
+      for (const t of state.bossTargets) {
+        ctx.save();
+        ctx.translate(t.x, t.y);
+
+        // Unified neutral amber sphere for all falling Boss words
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+        ctx.beginPath();
+        ctx.arc(0, 0, t.radius + 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1c1917';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, t.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 19px "M PLUS Rounded 1c", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(t.word, 0, -2);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '700 11px Inter, sans-serif';
+        ctx.fillText(state.showFurigana ? `${t.kana} • ${t.meaning}` : t.meaning, 0, 20);
+
+        ctx.restore();
+      }
+
+      if (state.slashTrail.length > 1) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(state.slashTrail[0].x, state.slashTrail[0].y);
+        for (let i = 1; i < state.slashTrail.length; i++) {
+          ctx.lineTo(state.slashTrail[i].x, state.slashTrail[i].y);
+        }
+        ctx.stroke();
+      }
+    }
+
+    function render(timestamp) {
+      const timeSec = timestamp / 1000;
+      ctx.save();
+
+      if (state.shakeTimer > 0) {
+        const dx = (Math.random() - 0.5) * state.shakeIntensity * 2;
+        const dy = (Math.random() - 0.5) * state.shakeIntensity * 2;
+        ctx.translate(dx, dy);
+      }
+
+      drawRoomBackground();
+      drawStations(timeSec);
+      drawNinjaPlayer();
+
+      for (const b of beams) {
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 6 * (b.life / b.maxLife);
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+      }
+
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (!state.roomLit && state.status === 'playing') {
+        ctx.fillStyle = 'rgba(10, 10, 20, 0.36)';
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      if (state.status === 'boss') {
+        drawBossOverlay();
+      }
+
+      for (const ft of floatingTexts) {
+        ctx.globalAlpha = Math.min(1, ft.life / (ft.maxLife * 0.5));
+        ctx.font = '800 13.5px "M PLUS Rounded 1c", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0c0a09';
+        ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+
+      if (state.redFlashAlpha > 0) {
+        ctx.fillStyle = `rgba(225, 29, 72, ${state.redFlashAlpha})`;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    let lastTimestamp = 0;
+    function gameLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      update(dt);
+      render(timestamp);
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ============================================================================
+    // 10. EVENT LISTENERS (KEYBOARD, MOUSE, TOUCH & UI MODALS)
+    // ============================================================================
+    window.addEventListener('keydown', (e) => {
+      // Ignore shortcuts while typing in notebook search input
+      if (document.activeElement === document.getElementById('notebookSearchInput')) return;
+
+      keys[e.code] = true;
+
+      if (state.status === 'playing') {
+        if (e.code === 'KeyJ' || e.code === 'KeyZ' || e.code === 'ArrowLeft' || e.code === 'KeyA') {
+          e.preventDefault();
+          triggerSkill('ga');
+        } else if (e.code === 'KeyK' || e.code === 'KeyX' || e.code === 'ArrowRight' || e.code === 'KeyD') {
+          e.preventDefault();
+          triggerSkill('wo');
+        }
+      } else if (state.status === 'choice_modal') {
+        if (e.code === 'Digit1' || e.code === 'KeyA' || e.code === 'ArrowLeft') {
+          e.preventDefault();
+          selectVerbChoice(0);
+        } else if (e.code === 'Digit2' || e.code === 'KeyD' || e.code === 'ArrowRight') {
+          e.preventDefault();
+          selectVerbChoice(1);
+        }
+      } else if (state.status === 'boss') {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'KeyJ' || e.code === 'KeyZ') {
+          e.preventDefault();
+          handleBossSwipeDirection('ga');
+        } else if (e.code === 'ArrowRight' || e.code === 'KeyD' || e.code === 'KeyK' || e.code === 'KeyX') {
+          e.preventDefault();
+          handleBossSwipeDirection('wo');
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+    });
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      state.isPointerDown = true;
+      state.pointerStart = pos;
+
+      if (state.status === 'boss') {
+        state.slashTrail = [pos];
+      } else if (state.status === 'playing') {
+        // Check if player tapped directly on a station or its floating task card
+        let tappedStation = null;
+        for (const st of roomStations) {
+          if (!st.activeEvent) continue;
+          const sx = st.nx * width;
+          const sy = st.ny * height;
+          const hitStation = Math.hypot(pos.x - sx, pos.y - sy) <= 52;
+          const hitBubble = st.bubbleRect &&
+            pos.x >= st.bubbleRect.x - 6 && pos.x <= st.bubbleRect.x + st.bubbleRect.w + 6 &&
+            pos.y >= st.bubbleRect.y - 6 && pos.y <= st.bubbleRect.y + st.bubbleRect.h + 6;
+          if (hitStation || hitBubble) {
+            tappedStation = st;
+            break;
+          }
+        }
+
+        if (tappedStation) {
+          state.lockedStationId = tappedStation.id;
+          player.targetX = tappedStation.nx;
+          player.targetY = Math.min(0.86, tappedStation.ny + 0.06);
+          sound.playDash();
+          spawnFloatingText(tappedStation.nx * width, tappedStation.ny * height - 24, `Đã chọn #${tappedStation.activeEvent.pairId}`, '#fde047');
+        } else {
+          player.targetX = pos.x / width;
+          player.targetY = pos.y / height;
+          sound.playDash();
+        }
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.isPointerDown || state.status !== 'boss') return;
+      const pos = getPointerPos(e);
+      state.slashTrail.push(pos);
+      if (state.slashTrail.length > 10) state.slashTrail.shift();
+
+      if (state.pointerStart) {
+        const dx = pos.x - state.pointerStart.x;
+        if (Math.abs(dx) > 36) {
+          state.isPointerDown = false;
+          handleBossSwipeDirection(dx < 0 ? 'ga' : 'wo');
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      // Tap-on-left/right half fallback in Boss phase for quick mobile tapping
+      if (state.isPointerDown && state.status === 'boss' && state.pointerStart) {
+        const pos = getPointerPos(e);
+        if (Math.hypot(pos.x - state.pointerStart.x, pos.y - state.pointerStart.y) < 16) {
+          handleBossSwipeDirection(pos.x < width * 0.5 ? 'ga' : 'wo');
+        }
+      }
+      state.isPointerDown = false;
+      state.slashTrail = [];
+    });
+
+    // Bottom Skill Buttons
+    document.getElementById('btnSkillGa').addEventListener('click', () => {
+      if (state.status === 'boss') handleBossSwipeDirection('ga');
+      else triggerSkill('ga');
+    });
+
+    document.getElementById('btnSkillWo').addEventListener('click', () => {
+      if (state.status === 'boss') handleBossSwipeDirection('wo');
+      else triggerSkill('wo');
+    });
+
+    // Verb Choice Modal Buttons
+    document.getElementById('btnChoice0').addEventListener('click', () => selectVerbChoice(0));
+    document.getElementById('btnChoice1').addEventListener('click', () => selectVerbChoice(1));
+
+    // Furigana Toggle
+    document.getElementById('btnToggleFurigana').addEventListener('click', (e) => {
+      state.showFurigana = !state.showFurigana;
+      e.currentTarget.textContent = state.showFurigana ? 'あ Furigana: BẬT' : 'あ Furigana: TẮT';
+    });
+
+    // Notebook Modal Open/Close & Filtering
+    function openNotebook() {
+      renderNotebookList();
+      document.getElementById('notebookOverlay').classList.remove('hidden');
+    }
+
+    document.getElementById('btnOpenNotebookStart').addEventListener('click', openNotebook);
+    document.getElementById('btnOpenNotebookHud').addEventListener('click', openNotebook);
+    document.getElementById('btnOpenNotebookOver').addEventListener('click', openNotebook);
+    document.getElementById('btnCloseNotebook').addEventListener('click', () => {
+      document.getElementById('notebookOverlay').classList.add('hidden');
+    });
+    document.getElementById('notebookSearchInput').addEventListener('input', renderNotebookList);
+    document.getElementById('notebookChapterFilter').addEventListener('change', renderNotebookList);
+
+    // Start / Menu / Game Over Buttons
+    document.getElementById('btnStartQuick').addEventListener('click', () => resetGame('quick'));
+    document.getElementById('btnStartAdvanced').addEventListener('click', () => resetGame('advanced'));
+    document.getElementById('btnPlayAgain').addEventListener('click', () => resetGame(state.mode));
+    document.getElementById('btnBackToTitle').addEventListener('click', () => {
+      state.status = 'start';
+      renderChapterGrid();
+      document.getElementById('gameOverOverlay').classList.add('hidden');
+      document.getElementById('startOverlay').classList.remove('hidden');
+    });
+    document.getElementById('btnPauseMenu').addEventListener('click', () => {
+      state.status = 'start';
+      renderChapterGrid();
+      document.getElementById('verbChoiceOverlay').classList.add('hidden');
+      document.getElementById('startOverlay').classList.remove('hidden');
+    });
+
+    document.getElementById('btnToggleSound').addEventListener('click', (e) => {
+      sound.muted = !sound.muted;
+      e.currentTarget.textContent = sound.muted ? '🔇' : '🔊';
+    });
+
+    window.onload = function () {
+      loadProgress();
+      renderChapterGrid();
+      resizeCanvas();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
