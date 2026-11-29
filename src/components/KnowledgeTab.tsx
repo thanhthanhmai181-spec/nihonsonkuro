@@ -9,6 +9,7 @@ const ParticlesHandbook = lazy(() => import("./ParticlesHandbook"));
 const TranslationPractice = lazy(() => import("./TranslationPractice"));
 const QuestionWordsHandbook = lazy(() => import("./QuestionWordsHandbook"));
 const ListeningShadowing = lazy(() => import("./ListeningShadowing"));
+const AffixesHandbook = lazy(() => import("./AffixesHandbook"));
 
 export default function KnowledgeTab() {
   const [activeHandbook, setActiveHandbook] = useState<string | null>(null);
@@ -23,6 +24,16 @@ export default function KnowledgeTab() {
       desc: "Luyện nghe thụ động (Podcast thụ động) & đọc nhại Shadowing N5-N3 với kịch bản chạy Karaoke, điều chỉnh tốc độ, ghi âm giọng nói và tạo bài nghe AI mới cùng Thầy Sơn.",
       stats: ["🎙️ Shadowing AI", "⏱️ Đa tốc độ", "⭐ N5 · N4 · N3"],
       link: "listening_shadowing"
+    },
+    {
+      title: "TIỀN TỐ & HẬU TỐ (N5 – N1)",
+      tag: "TOÀN DIỆN",
+      tagStyle: "tag-essential font-black",
+      icon: "🧩",
+      sub: "TỪ VỰNG · CẤU TẠO TỪ",
+      desc: "Hệ thống đầy đủ Tiền tố (接頭辞) & Hậu tố (接尾辞) phân chia chuẩn theo từng cấp độ từ N5 đến N1. Kèm công thức ghép từ, bảng phân biệt cặp dễ nhầm và bài tập phản xạ.",
+      stats: ["🧩 Đủ N5 → N1", "⚖️ Bảng so sánh", "⭐ Có phát âm"],
+      link: "affixes"
     },
     {
       title: "SỔ TAY SỐ ĐẾM TOÀN TẬP",
@@ -80,6 +91,8 @@ export default function KnowledgeTab() {
     playSound.click();
     if (hb.title === "GÓC LUYỆN NGHE & SHADOWING") {
       setActiveHandbook("listening_shadowing");
+    } else if (hb.title === "TIỀN TỐ & HẬU TỐ (N5 – N1)") {
+      setActiveHandbook("affixes");
     } else if (hb.title === "SỔ TAY SỐ ĐẾM TOÀN TẬP") {
       setActiveHandbook("counters");
     } else if (hb.title === "SỔ TAY TỰ - THA ĐỘNG TỪ") {
@@ -100,6 +113,16 @@ export default function KnowledgeTab() {
       <div id="knowledge-tab-container" className="space-y-6">
         <Suspense fallback={<TabChunkFallback label="Đang tải Góc Luyện Nghe & Shadowing..." />}>
           <ListeningShadowing onGoBack={() => setActiveHandbook(null)} />
+        </Suspense>
+      </div>
+    );
+  }
+
+  if (activeHandbook === "affixes") {
+    return (
+      <div id="knowledge-tab-container" className="space-y-6">
+        <Suspense fallback={<TabChunkFallback label="Đang tải Sổ Tay Tiền Tố & Hậu Tố (N5 – N1)..." />}>
+          <AffixesHandbook onGoBack={() => setActiveHandbook(null)} />
         </Suspense>
       </div>
     );
