@@ -10,7 +10,7 @@ interface SwordKyoto3DProps {
   updateProgress?: (updated: Partial<UserProgress>) => void;
 }
 
-const SWORD_KYOTO_SRC = "/games/sword-kyoto-3d.html";
+const SWORD_KYOTO_SRC = `${import.meta.env.BASE_URL}games/sword-kyoto-3d.html`;
 
 export default function SwordKyoto3D({ onGoBack }: SwordKyoto3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);

@@ -793,7 +793,7 @@ export const N5_VOCAB_SLIDE_LESSONS: N5VocabSlideLesson[] = LESSON_CONFIGS.map((
       cursor++;
       words.push({
         ...card,
-        img: `/assets/n5-vocab-slides/l${cfg.num}_g${gIdx}_w${wIdx}.jpg`,
+        img: `${import.meta.env.BASE_URL}assets/n5-vocab-slides/l${cfg.num}_g${gIdx}_w${wIdx}.jpg`,
       });
     }
     return {

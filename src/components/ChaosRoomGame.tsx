@@ -10,7 +10,7 @@ interface ChaosRoomGameProps {
   updateProgress?: (updated: Partial<UserProgress>) => void;
 }
 
-const CHAOS_ROOM_SRC = "/assets/aistudio/c_n_ph_ng_h_n_lo_n_full_70_c_p_dcafa996.html";
+const CHAOS_ROOM_SRC = `${import.meta.env.BASE_URL}assets/aistudio/c_n_ph_ng_h_n_lo_n_full_70_c_p_dcafa996.html`;
 
 export default function ChaosRoomGame({ onGoBack }: ChaosRoomGameProps) {
   const containerRef = useRef<HTMLDivElement>(null);

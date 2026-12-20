@@ -10,7 +10,7 @@ interface KotobaSnake3DProps {
   updateProgress?: (updated: Partial<UserProgress>) => void;
 }
 
-const SNAKE_GAME_SRC = "/assets/aistudio/r_n_s_n_m_i_ti_ng_nh_t_3d__1__d5552ddc.html";
+const SNAKE_GAME_SRC = `${import.meta.env.BASE_URL}assets/aistudio/r_n_s_n_m_i_ti_ng_nh_t_3d__1__d5552ddc.html`;
 
 export default function KotobaSnake3D({ onGoBack }: KotobaSnake3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);

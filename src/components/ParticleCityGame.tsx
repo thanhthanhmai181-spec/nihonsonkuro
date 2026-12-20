@@ -10,7 +10,7 @@ interface ParticleCityGameProps {
   updateProgress?: (updated: Partial<UserProgress>) => void;
 }
 
-const PARTICLE_CITY_SRC = "/assets/aistudio/th_nh_ph_tr_t_game_th_gi_i_m_luy_n_tr_t_ti_ng_nh_t_dd758160.html";
+const PARTICLE_CITY_SRC = `${import.meta.env.BASE_URL}assets/aistudio/th_nh_ph_tr_t_game_th_gi_i_m_luy_n_tr_t_ti_ng_nh_t_dd758160.html`;
 
 export default function ParticleCityGame({ onGoBack }: ParticleCityGameProps) {
   const containerRef = useRef<HTMLDivElement>(null);

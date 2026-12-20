@@ -164,7 +164,7 @@ function SlideImage({
 
   return (
     <img
-      src={`/assets/n5-grammar-slides/${imgKey}.jpg`}
+      src={`${import.meta.env.BASE_URL}assets/n5-grammar-slides/${imgKey}.jpg`}
       alt={alt}
       loading="lazy"
       referrerPolicy="no-referrer"
