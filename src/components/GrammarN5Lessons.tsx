@@ -28,8 +28,10 @@ import {
   Star,
   Check,
   Undo2,
-  BookMarked
+  BookMarked,
+  Presentation
 } from "lucide-react";
+import GrammarN5SlideView from "./GrammarN5SlideView";
 
 interface GrammarN5LessonsProps {
   onGoBack: () => void;
@@ -44,7 +46,7 @@ interface ParsedQuestion {
 }
 
 export default function GrammarN5Lessons({ onGoBack }: GrammarN5LessonsProps) {
-  const [activeTab, setActiveTab] = useState<"theory" | "dialogue" | "quiz" | "flashcard" | "dashboard">("theory");
+  const [activeTab, setActiveTab] = useState<"theory" | "slide" | "dialogue" | "quiz" | "flashcard" | "dashboard">("theory");
   const [currentLesson, setCurrentLesson] = useState<number>(1);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [flashcardFilter, setFlashcardFilter] = useState<string>("all");
@@ -152,7 +154,7 @@ export default function GrammarN5Lessons({ onGoBack }: GrammarN5LessonsProps) {
 
   // Set lesson read on view
   useEffect(() => {
-    if (activeTab === "theory" && !viewedLessons[currentLesson]) {
+    if ((activeTab === "theory" || activeTab === "slide") && !viewedLessons[currentLesson]) {
       const updated = { ...viewedLessons, [currentLesson]: true };
       saveProgress({ viewedLessons: updated });
     }
@@ -163,7 +165,7 @@ export default function GrammarN5Lessons({ onGoBack }: GrammarN5LessonsProps) {
   }, [currentLesson, activeTab]);
 
   // Handle Tab Switch Click
-  const handleTabChange = (tab: "theory" | "dialogue" | "quiz" | "flashcard" | "dashboard") => {
+  const handleTabChange = (tab: "theory" | "slide" | "dialogue" | "quiz" | "flashcard" | "dashboard") => {
     playSound.click();
     setActiveTab(tab);
     if (tab === "quiz") {
@@ -401,6 +403,7 @@ export default function GrammarN5Lessons({ onGoBack }: GrammarN5LessonsProps) {
         <div className="flex bg-slate-100 p-1 rounded-2xl border-2 border-[#1A1A1A] max-w-full overflow-x-auto">
           {[
             { id: "theory", label: "Lý thuyết", icon: <BookOpen className="w-4 h-4" /> },
+            { id: "slide", label: "Học slide", icon: <Presentation className="w-4 h-4" /> },
             { id: "dialogue", label: "Hội thoại", icon: <Layers className="w-4 h-4" /> },
             { id: "quiz", label: "Trắc nghiệm", icon: <HelpCircle className="w-4 h-4" /> },
             { id: "flashcard", label: "Flashcards", icon: <Sparkles className="w-4 h-4" /> },
@@ -426,7 +429,7 @@ export default function GrammarN5Lessons({ onGoBack }: GrammarN5LessonsProps) {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
         
         {/* Sidebar for Selectable Lessons 1-25 */}
-        {activeTab !== "flashcard" && activeTab !== "dashboard" && (
+        {activeTab !== "slide" && activeTab !== "flashcard" && activeTab !== "dashboard" && (
           <div className="lg:col-span-1 bg-white p-4 border-2 border-[#1A1A1A] rounded-2xl shadow-[3px_3px_0px_#1A1A1A] sticky top-24">
             
             {activeTab === "theory" && (
@@ -491,8 +494,16 @@ export default function GrammarN5Lessons({ onGoBack }: GrammarN5LessonsProps) {
         )}
 
         {/* Content Stages */}
-        <div className={activeTab === "flashcard" || activeTab === "dashboard" ? "lg:col-span-4 w-full" : "lg:col-span-3 w-full"}>
+        <div className={activeTab === "slide" || activeTab === "flashcard" || activeTab === "dashboard" ? "lg:col-span-4 w-full" : "lg:col-span-3 w-full"}>
           
+          {/* ================= SLIDE TAB (25 LESSONS · 100 PATTERNS · 800 ILLUSTRATIONS) ================= */}
+          {activeTab === "slide" && (
+            <GrammarN5SlideView
+              currentLesson={currentLesson}
+              onLessonChange={(lessonId) => setCurrentLesson(lessonId)}
+            />
+          )}
+
           {/* ================= THEORY TAB ================= */}
           {activeTab === "theory" && (
             <div className="space-y-6">

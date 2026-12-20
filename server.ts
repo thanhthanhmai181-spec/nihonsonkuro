@@ -4,7 +4,6 @@ import fs from "fs";
 import crypto from "crypto";
 import https from "https";
 import zlib from "zlib";
-import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type, Modality } from "@google/genai";
 import dotenv from "dotenv";
 import { createProxyMiddleware } from "http-proxy-middleware";
@@ -815,6 +814,7 @@ app.post("/api/gemini/tts", async (req, res) => {
 async function startServer() {
   // Vite middleware setup
   if (process.env.NODE_ENV !== "production") {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",

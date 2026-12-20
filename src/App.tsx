@@ -317,6 +317,44 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
+  // Helper to sync current user's stats to public leaderboard collection
+  const syncUserLeaderboardDoc = async (targetUser: any, currentProg: UserProgress) => {
+    if (!targetUser) return;
+    try {
+      const detailed = calculateDetailedUserStats(currentProg, PRESET_VOCABULARY);
+      const existingSnap = await getDoc(doc(db, "leaderboard", targetUser.uid));
+      const existing = existingSnap.exists() ? existingSnap.data() : null;
+      const v = Math.max(detailed.vocab, existing?.learnedWordsCount || 0);
+      const g = Math.max(detailed.grammar, existing?.learnedGrammarCount || 0);
+      const k = Math.max(detailed.kanji, existing?.learnedKanjiCount || 0);
+      const tot = Math.max(detailed.total, v + g + k, existing?.totalMasteredCount || 0);
+      const preferredName =
+        (currentProg.userName && currentProg.userName !== "Học trò ngoan" ? currentProg.userName : "") ||
+        targetUser.displayName ||
+        existing?.userName ||
+        currentProg.userName ||
+        "Học trò ngoan";
+
+      const leaderboardData = {
+        uid: targetUser.uid,
+        userName: preferredName.trim(),
+        selectedAvatarId: currentProg.selectedAvatarId || existing?.selectedAvatarId || "hero",
+        customAvatarUrl: currentProg.customAvatarUrl || targetUser.photoURL || existing?.customAvatarUrl || "",
+        xp: Math.max(currentProg.xp || 0, existing?.xp || 0),
+        streak: Math.max(currentProg.streak || 1, existing?.streak || 1),
+        quizHighScore: Math.max(currentProg.quizHighScore || 0, existing?.quizHighScore || 0),
+        learnedWordsCount: v,
+        learnedGrammarCount: g,
+        learnedKanjiCount: k,
+        totalMasteredCount: tot,
+        updatedAt: new Date().toISOString()
+      };
+      await setDoc(doc(db, "leaderboard", targetUser.uid), leaderboardData);
+    } catch (e) {
+      // Ignore transient leaderboard sync error
+    }
+  };
+
   // Persist progress changes (debounced for Firestore & Leaderboard sync to eliminate redundant writes)
   useEffect(() => {
     if (isFirebaseLoading) return;
@@ -331,32 +369,7 @@ export default function App() {
         .catch(err => console.error("Error saving progress to Firestore:", err))
         .finally(() => setIsSyncing(false));
 
-      const detailed = calculateDetailedUserStats(progress, PRESET_VOCABULARY);
-      getDoc(doc(db, "leaderboard", user.uid))
-        .then(existingSnap => {
-          const existing = existingSnap.exists() ? existingSnap.data() : null;
-          const v = Math.max(detailed.vocab, existing?.learnedWordsCount || 0);
-          const g = Math.max(detailed.grammar, existing?.learnedGrammarCount || 0);
-          const k = Math.max(detailed.kanji, existing?.learnedKanjiCount || 0);
-          const tot = Math.max(detailed.total, v + g + k, existing?.totalMasteredCount || 0);
-
-          const leaderboardData = {
-            uid: user.uid,
-            userName: user.displayName || progress.userName || existing?.userName || "Học trò ngoan",
-            selectedAvatarId: progress.selectedAvatarId || existing?.selectedAvatarId || "hero",
-            customAvatarUrl: progress.customAvatarUrl || user.photoURL || existing?.customAvatarUrl || "",
-            xp: Math.max(progress.xp || 0, existing?.xp || 0),
-            streak: Math.max(progress.streak || 1, existing?.streak || 1),
-            quizHighScore: Math.max(progress.quizHighScore || 0, existing?.quizHighScore || 0),
-            learnedWordsCount: v,
-            learnedGrammarCount: g,
-            learnedKanjiCount: k,
-            totalMasteredCount: tot,
-            updatedAt: new Date().toISOString()
-          };
-          setDoc(doc(db, "leaderboard", user.uid), leaderboardData).catch(() => {});
-        })
-        .catch(() => {});
+      syncUserLeaderboardDoc(user, progress);
     }, 800);
 
     return () => clearTimeout(syncTimer);
@@ -406,7 +419,7 @@ export default function App() {
     });
   };
 
-  // Direct sync function to immediately push local storage to Cloud
+  // Direct sync function to immediately push local storage to Cloud & update Leaderboard
   const performCloudSync = async () => {
     if (!user || isFirebaseLoading) return;
     setIsSyncing(true);
@@ -420,6 +433,7 @@ export default function App() {
       });
       const syncRef = doc(db, "users/" + user.uid + "/sync/storage");
       await setDoc(syncRef, { data, updatedAt: new Date().toISOString() });
+      await syncUserLeaderboardDoc(user, progress);
     } catch (err) {
       console.error("Error syncing storage to Firestore:", err);
     } finally {

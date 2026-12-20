@@ -17,8 +17,10 @@ import {
   Play, 
   Bookmark, 
   ChevronRight,
-  GraduationCap
+  GraduationCap,
+  Presentation
 } from "lucide-react";
+import VocabN5SlideView from "./VocabN5SlideView";
 
 interface VocabN5LessonsProps {
   onGoBack: () => void;
@@ -90,7 +92,7 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
     { id: 25, title: "Bài 25: Du học & Tương lai", icon: "🎓" }
   ], []);
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "wordlist" | "flashcard" | "quiz" | "lessons">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "slide" | "wordlist" | "flashcard" | "quiz">("dashboard");
   const [srsState, setSrsState] = useState<Record<number, SRSItem>>({});
   const srsStateRef = useRef<Record<number, SRSItem>>({});
   const lastInternalSaveAtRef = useRef<number>(0);
@@ -622,10 +624,10 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
         <div className="flex bg-slate-100 p-1 rounded-2xl border-2 border-[#1A1A1A] max-w-full overflow-x-auto">
           {[
             { id: "dashboard", label: "Tổng Quan", icon: <Layers className="w-4 h-4" /> },
+            { id: "slide", label: "Học Slide", icon: <Presentation className="w-4 h-4" /> },
             { id: "wordlist", label: "Danh Sách Từ", icon: <List className="w-4 h-4" /> },
             { id: "flashcard", label: "Luyện Thẻ", icon: <Sparkles className="w-4 h-4" /> },
-            { id: "quiz", label: "Đố Vui", icon: <HelpCircle className="w-4 h-4" /> },
-            { id: "lessons", label: "Giáo Trình", icon: <BookOpen className="w-4 h-4" /> }
+            { id: "quiz", label: "Đố Vui", icon: <HelpCircle className="w-4 h-4" /> }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -645,6 +647,16 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
           ))}
         </div>
       </div>
+
+      {/* ================== SLIDE TAB (25 LESSONS · 777 AI ILLUSTRATIONS) ================== */}
+      {activeTab === "slide" && (
+        <div className="animate-in fade-in duration-300">
+          <VocabN5SlideView
+            currentLesson={selectedLesson}
+            onLessonChange={(lessonId) => handleSetDefaultLesson(lessonId)}
+          />
+        </div>
+      )}
 
       {/* Hero card display */}
       {activeTab === "dashboard" && (
@@ -1035,12 +1047,11 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
         </div>
       )}
 
-      {/* ================== FLASHCARDS TAB ================== */}
+      {/* ================== FLASHCARDS + 25 LESSONS CURRICULUM TAB (LUYỆN THẺ) ================== */}
       {activeTab === "flashcard" && (
-        <div className="max-w-xl mx-auto space-y-6 animate-in fade-in duration-300">
-          
+        <div className="space-y-6 animate-in fade-in duration-300">
           {sessionQueue.length > 0 && sessionIndex < sessionQueue.length ? (
-            <>
+            <div className="max-w-xl mx-auto space-y-6">
               {/* Progress bar */}
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center text-xs font-black text-slate-500 uppercase tracking-widest">
@@ -1166,45 +1177,145 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
                   playSound.click();
                   setSessionQueue([]);
                 }}
-                className="w-full py-2 border-2 border-slate-300 text-slate-500 hover:text-[#1A1A1A] hover:bg-slate-50 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer text-center"
+                className="w-full py-2.5 border-2 border-slate-300 text-slate-600 hover:text-[#1A1A1A] hover:bg-slate-50 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer text-center"
               >
-                Dừng phiên tu luyện
+                ← Quay lại chọn bài luyện thẻ (25 bài)
               </button>
-            </>
+            </div>
           ) : (
-            <div className="bg-white p-8 border-4 border-[#1A1A1A] rounded-3xl text-center space-y-6 shadow-[6px_6px_0px_#1A1A1A]">
-              <div className="w-20 h-20 bg-green-50 text-green-600 rounded-full flex items-center justify-center mx-auto text-4xl font-bold">
-                ✓
+            <div className="space-y-6">
+              {/* Completion Banner when a session just finished */}
+              {sessionQueue.length > 0 && sessionIndex >= sessionQueue.length && (
+                <div className="bg-white p-6 border-4 border-[#1A1A1A] rounded-3xl text-center space-y-4 shadow-[6px_6px_0px_#1A1A1A] max-w-2xl mx-auto">
+                  <div className="w-16 h-16 bg-green-50 text-green-600 rounded-full flex items-center justify-center mx-auto text-3xl font-bold">
+                    ✓
+                  </div>
+                  <h3 className="text-xl font-black text-slate-800" style={{ fontFamily: "'Noto Serif JP', serif" }}>
+                    Hoàn Thành Tuyệt Đối!
+                  </h3>
+                  <p className="text-sm text-slate-600 font-medium leading-relaxed max-w-md mx-auto">
+                    Phiên mài dũa từ vựng của bạn đã kết thúc mỹ mãn. Chọn bài tiếp theo bên dưới để tiếp tục luyện thẻ!
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-3">
+                    <button
+                      onClick={() => startLearnNew(selectedLesson, 10)}
+                      className="py-2.5 px-4 bg-white text-[#1A1A1A] border-2 border-[#1A1A1A] font-black rounded-xl uppercase tracking-wider text-xs cursor-pointer hover:bg-slate-50 transition"
+                    >
+                      ✨ Học 10 từ mới Bài {selectedLesson}
+                    </button>
+                    <button
+                      onClick={() => startLearnNew(selectedLesson, "all")}
+                      className="py-2.5 px-4 bg-amber-400 text-[#1A1A1A] border-2 border-[#1A1A1A] font-black rounded-xl uppercase tracking-wider text-xs cursor-pointer hover:bg-amber-300 transition"
+                    >
+                      📚 Học toàn bộ từ mới Bài {selectedLesson}
+                    </button>
+                    <button
+                      onClick={() => setSessionQueue([])}
+                      className="py-2.5 px-4 bg-[#1A1A1A] text-white font-black rounded-xl uppercase tracking-wider text-xs cursor-pointer hover:bg-[#8B0000] transition"
+                    >
+                      Ẩn thông báo
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Quick SRS Practice Strip */}
+              <div className="bg-white p-5 border-2 border-[#1A1A1A] rounded-2xl shadow-[4px_4px_0px_#1A1A1A] flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="text-center sm:text-left">
+                  <h3 className="text-base sm:text-lg font-black text-[#1A1A1A]" style={{ fontFamily: "'Noto Serif JP', serif" }}>
+                    Giáo Trình & Luyện Thẻ SRS (25 Bài N5)
+                  </h3>
+                  <p className="text-xs font-bold text-slate-500 mt-0.5">
+                    Chọn bất kỳ bài học nào bên dưới để luyện thẻ SRS, xem danh sách từ hoặc ôn tập toàn bài.
+                  </p>
+                </div>
+                {stats.due > 0 && (
+                  <button
+                    onClick={startReviewDue}
+                    className="px-4 py-2.5 bg-[#8B0000] text-white font-black rounded-xl shadow-[2px_2px_0px_#1A1A1A] border border-[#1A1A1A] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wider text-xs cursor-pointer transition flex items-center gap-2 whitespace-nowrap shrink-0"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>Ôn từ đến hạn ({stats.due})</span>
+                  </button>
+                )}
               </div>
-              <h3 className="text-xl font-black text-slate-800" style={{ fontFamily: "'Noto Serif JP', serif" }}>
-                Hoàn Thành Tuyệt Đối!
-              </h3>
-              <p className="text-sm text-slate-600 font-medium leading-relaxed max-w-sm mx-auto">
-                Phiên mài dũa từ vựng của bạn đã kết thúc mỹ mãn. Trí lực của bạn đã được nâng cao. Hãy tiếp tục ôn tập hoặc thử sức đố vui!
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-                <button
-                  onClick={() => setActiveTab("dashboard")}
-                  className="flex-1 py-2.5 px-3 bg-[#1A1A1A] text-white font-black rounded-xl uppercase tracking-wider text-xs cursor-pointer hover:bg-[#8B0000] transition"
-                >
-                  Quay lại tổng quan
-                </button>
-                <button
-                  onClick={() => startLearnNew(selectedLesson, 10)}
-                  className="flex-1 py-2.5 px-3 bg-white text-[#1A1A1A] border-2 border-[#1A1A1A] font-black rounded-xl uppercase tracking-wider text-xs cursor-pointer hover:bg-slate-50 transition"
-                >
-                  Học 10 từ mới Bài {selectedLesson}
-                </button>
-                <button
-                  onClick={() => startLearnNew(selectedLesson, "all")}
-                  className="flex-1 py-2.5 px-3 bg-amber-500 text-white font-black rounded-xl uppercase tracking-wider text-xs cursor-pointer hover:bg-amber-600 transition"
-                >
-                  Học toàn bộ từ mới Bài {selectedLesson}
-                </button>
+
+              {/* 25 Lessons Grid (Merged from Giáo Trình) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {lessons.map((l) => {
+                  const lStats = lessonStats[l.id] || { total: 0, learned: 0, due: 0 };
+                  const percent = lStats.total > 0 ? Math.round((lStats.learned / lStats.total) * 100) : 0;
+
+                  return (
+                    <div 
+                      key={l.id} 
+                      className="bg-white p-5 border-2 border-[#1A1A1A] rounded-2xl shadow-[4px_4px_0px_#1A1A1A] flex flex-col justify-between gap-4 group hover:border-[#8B0000] transition"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3">
+                          <span className="text-3xl">{l.icon}</span>
+                          <div>
+                            <h4 className="font-black text-base text-slate-800 leading-tight" style={{ fontFamily: "'Noto Serif JP', serif" }}>
+                              {l.title}
+                            </h4>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                              {lStats.total} từ vựng
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Progress slider */}
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider tabular-nums">
+                            <span>Đã học {lStats.learned}/{lStats.total}</span>
+                            <span>{percent}%</span>
+                          </div>
+                          <div className="w-full h-2 bg-slate-50 border border-slate-200 rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-slate-800 group-hover:bg-[#8B0000] transition-all duration-300"
+                              style={{ width: `${percent}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Actions inside card */}
+                      <div className="space-y-2">
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            onClick={() => startLearnNew(l.id, 10)}
+                            className="py-2 px-2 bg-white text-[#1A1A1A] font-black border-2 border-[#1A1A1A] hover:bg-[#FDFBF7] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center"
+                          >
+                            ✨ Học 10 từ mới
+                          </button>
+                          <button
+                            onClick={() => startLearnNew(l.id, "all")}
+                            className="py-2 px-2 bg-amber-400 hover:bg-amber-300 text-[#1A1A1A] font-black border-2 border-[#1A1A1A] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center transition"
+                          >
+                            📚 Học toàn bộ từ mới
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            onClick={() => openWordListByCategory("all", String(l.id))}
+                            className="py-2 px-2 bg-slate-100 hover:bg-slate-200 text-[#1A1A1A] font-black border border-[#1A1A1A] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center transition"
+                          >
+                            📋 Xem danh sách từ
+                          </button>
+                          <button
+                            onClick={() => startReviewLesson(l.id)}
+                            className="py-2 px-2 bg-[#1A1A1A] text-white font-black hover:bg-[#8B0000] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center transition"
+                          >
+                            🔄 Ôn tập cả bài
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
-
         </div>
       )}
 
@@ -1292,87 +1403,7 @@ export default function VocabN5Lessons({ onGoBack }: VocabN5LessonsProps) {
         </div>
       )}
 
-      {/* ================== LESSONS TAB ================== */}
-      {activeTab === "lessons" && (
-        <div className="space-y-6 animate-in fade-in duration-300">
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {lessons.map((l) => {
-              const lessonWordList = vocabData.filter(v => v.lesson === l.id);
-              const stats = lessonStats[l.id] || { total: 0, learned: 0, due: 0 };
-              const percent = stats.total > 0 ? Math.round((stats.learned / stats.total) * 100) : 0;
 
-              return (
-                <div 
-                  key={l.id} 
-                  className="bg-white p-5 border-2 border-[#1A1A1A] rounded-2xl shadow-[4px_4px_0px_#1A1A1A] flex flex-col justify-between gap-4 group hover:border-[#8B0000] transition"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3">
-                      <span className="text-3xl">{l.icon}</span>
-                      <div>
-                        <h4 className="font-black text-base text-slate-800 leading-tight" style={{ fontFamily: "'Noto Serif JP', serif" }}>
-                          {l.title}
-                        </h4>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                          {stats.total} từ vựng
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Progress slider */}
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                        <span>Đã học {stats.learned}/{stats.total}</span>
-                        <span>{percent}%</span>
-                      </div>
-                      <div className="w-full h-2 bg-slate-50 border border-slate-200 rounded-full overflow-hidden">
-                        <div 
-                          className="h-full bg-slate-800 group-hover:bg-[#8B0000] transition-all duration-300"
-                          style={{ width: `${percent}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Actions inside card */}
-                  <div className="space-y-2">
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        onClick={() => startLearnNew(l.id, 10)}
-                        className="py-2 px-2 bg-white text-[#1A1A1A] font-black border-2 border-[#1A1A1A] hover:bg-[#FDFBF7] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center"
-                      >
-                        ✨ Học 10 từ mới
-                      </button>
-                      <button
-                        onClick={() => startLearnNew(l.id, "all")}
-                        className="py-2 px-2 bg-amber-400 hover:bg-amber-300 text-[#1A1A1A] font-black border-2 border-[#1A1A1A] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center transition"
-                      >
-                        📚 Học toàn bộ từ mới
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        onClick={() => openWordListByCategory("all", String(l.id))}
-                        className="py-2 px-2 bg-slate-100 hover:bg-slate-200 text-[#1A1A1A] font-black border border-[#1A1A1A] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center transition"
-                      >
-                        📋 Xem danh sách từ
-                      </button>
-                      <button
-                        onClick={() => startReviewLesson(l.id)}
-                        className="py-2 px-2 bg-[#1A1A1A] text-white font-black hover:bg-[#8B0000] rounded-xl text-[10px] uppercase tracking-wider cursor-pointer text-center transition"
-                      >
-                        🔄 Ôn tập cả bài
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-        </div>
-      )}
 
       {/* Footer info */}
       <div className="mt-12 text-center text-[#b2917a] text-xs font-bold border-t border-[#e4d3c3] pt-6 flex items-center justify-center gap-1">

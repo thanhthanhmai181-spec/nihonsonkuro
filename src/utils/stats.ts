@@ -111,7 +111,7 @@ export function calculateDetailedUserStats(
     if (saved) {
       const parsed = typeof saved === "object" ? saved : JSON.parse(saved);
       if (parsed && Array.isArray(parsed.learnedIds)) {
-        k5 = parsed.learnedIds.length;
+        k5 = parsed.learnedIds.filter((id: number) => typeof id === "number" && id >= 1 && id <= 85).length;
       }
     }
   } catch (e) {}

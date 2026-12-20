@@ -100,6 +100,20 @@ export default function Auth({ isOpen, onClose, onAuthSuccess, currentLocalProgr
         initialProgress.userName = fullName;
 
         await setDoc(doc(db, "users", user.uid), initialProgress);
+        await setDoc(doc(db, "leaderboard", user.uid), {
+          uid: user.uid,
+          userName: fullName.trim(),
+          selectedAvatarId: initialProgress.selectedAvatarId || "hero",
+          customAvatarUrl: initialProgress.customAvatarUrl || "",
+          xp: initialProgress.xp || 15,
+          streak: initialProgress.streak || 1,
+          quizHighScore: initialProgress.quizHighScore || 0,
+          learnedWordsCount: (initialProgress.learnedWordIds || []).length,
+          learnedGrammarCount: 0,
+          learnedKanjiCount: 0,
+          totalMasteredCount: (initialProgress.learnedWordIds || []).length,
+          updatedAt: new Date().toISOString()
+        }).catch(() => {});
         
         playSound.achievement();
         onAuthSuccess(user);

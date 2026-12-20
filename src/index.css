@@ -966,3 +966,148 @@ rt.kanji-rt {
   content-visibility: auto;
   contain-intrinsic-size: auto 180px;
 }
+
+/* ============================================================================
+   KANJI N5 (85 CHỮ HÁN CƠ BẢN) — WASHI · INDIGO INK · VERMILION · AMBER GOLD
+   ============================================================================ */
+.font-kanji {
+  font-family: "Klee One", "Noto Serif JP", "Noto Sans JP", serif;
+}
+
+.kanji-n5-washi-bg {
+  background: radial-gradient(circle at top left, #fffdf9 0%, #f5efe4 100%);
+  color: #1f2937;
+}
+.dark .kanji-n5-washi-bg {
+  background: radial-gradient(circle at top left, #1c1926 0%, #121018 100%);
+  color: #f5eedb;
+}
+
+/* Genkouyoushi / Tianzige writing grid */
+.kanji-n5-grid {
+  background-color: #fffdf8;
+  background-image:
+    linear-gradient(to right, transparent 49.5%, rgba(200, 75, 49, 0.22) 49.5%, rgba(200, 75, 49, 0.22) 50.5%, transparent 50.5%),
+    linear-gradient(to bottom, transparent 49.5%, rgba(200, 75, 49, 0.22) 49.5%, rgba(200, 75, 49, 0.22) 50.5%, transparent 50.5%),
+    linear-gradient(45deg, transparent 49.6%, rgba(30, 58, 95, 0.08) 49.6%, rgba(30, 58, 95, 0.08) 50.4%, transparent 50.4%),
+    linear-gradient(-45deg, transparent 49.6%, rgba(30, 58, 95, 0.08) 49.6%, rgba(30, 58, 95, 0.08) 50.4%, transparent 50.4%);
+}
+.dark .kanji-n5-grid {
+  background-color: #1f1b2b;
+  background-image:
+    linear-gradient(to right, transparent 49.5%, rgba(248, 113, 113, 0.25) 49.5%, rgba(248, 113, 113, 0.25) 50.5%, transparent 50.5%),
+    linear-gradient(to bottom, transparent 49.5%, rgba(248, 113, 113, 0.25) 49.5%, rgba(248, 113, 113, 0.25) 50.5%, transparent 50.5%),
+    linear-gradient(45deg, transparent 49.6%, rgba(148, 163, 184, 0.1) 49.6%, rgba(148, 163, 184, 0.1) 50.4%, transparent 50.4%),
+    linear-gradient(-45deg, transparent 49.6%, rgba(148, 163, 184, 0.1) 49.6%, rgba(148, 163, 184, 0.1) 50.4%, transparent 50.4%);
+}
+
+/* Vermilion Hanko Seal (N5 Slide Theme) */
+.kanji-n5-hanko {
+  border: 2px solid #c84b31;
+  color: #c84b31;
+  background: rgba(200, 75, 49, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(200, 75, 49, 0.18);
+}
+.dark .kanji-n5-hanko {
+  border-color: #f87171;
+  color: #fca5a5;
+  background: rgba(200, 75, 49, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.25);
+}
+
+/* Smooth slide stage transitions */
+.kanji-slide-stage {
+  perspective: 1400px;
+}
+.kanji-slide-card {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+.kanji-slide-card.anim-slide-out-left {
+  transform: translateX(-48px) scale(0.98);
+  opacity: 0;
+}
+.kanji-slide-card.anim-slide-out-right {
+  transform: translateX(48px) scale(0.98);
+  opacity: 0;
+}
+.kanji-slide-card.anim-slide-in-right {
+  transform: translateX(48px) scale(0.98);
+  opacity: 0;
+}
+.kanji-slide-card.anim-slide-in-left {
+  transform: translateX(-48px) scale(0.98);
+  opacity: 0;
+}
+.kanji-slide-card.anim-fade-out {
+  opacity: 0;
+  transform: scale(0.99);
+}
+.kanji-slide-card.anim-zoom-out {
+  opacity: 0;
+  transform: scale(0.92) rotateY(-8deg);
+}
+.kanji-slide-card.anim-zoom-in {
+  opacity: 0;
+  transform: scale(1.04) rotateY(8deg);
+}
+
+/* KanjiVG SVG stroke styles */
+.kvg-host svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.kvg-bg-stroke {
+  fill: none;
+  stroke: #e5ddd0;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dark .kvg-bg-stroke {
+  stroke: #3c354c;
+}
+.kvg-active-stroke {
+  fill: none;
+  stroke: #1e3a5f;
+  stroke-width: 5.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dark .kvg-active-stroke {
+  stroke: #93c5fd;
+}
+.kvg-current-stroke {
+  stroke: #c84b31 !important;
+}
+.dark .kvg-current-stroke {
+  stroke: #fb923c !important;
+}
+.kvg-num-label {
+  font-size: 6.5px;
+  font-weight: 700;
+  fill: #c84b31;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.dark .kvg-num-label {
+  fill: #fb923c;
+  stroke: #1f1b2b;
+}
+
+.speaking-pulse {
+  box-shadow: 0 0 0 3px rgba(200, 75, 49, 0.35);
+  border-color: #c84b31 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kanji-slide-card {
+    transition: none !important;
+  }
+}
+

@@ -1,30 +1,22 @@
 import React, { useState, useEffect } from "react";
 import { 
   ArrowLeft, 
-  BookOpen, 
   Search, 
-  RotateCcw, 
-  Check, 
-  Trash2, 
   HelpCircle, 
-  Layers, 
-  Flame, 
-  Sparkles, 
-  ChevronRight, 
-  Award,
-  BookMarked
+  Presentation
 } from "lucide-react";
 import { playSound } from "../utils/audio";
 import { KANJI_N4_DATA, KanjiN4Item } from "../data/kanjiN4Data";
 import { appConfirm, appToast } from "./AppFeedback";
+import KanjiN4SlideView from "./KanjiN4SlideView";
 
 interface KanjiN4LessonsProps {
   onGoBack: () => void;
 }
 
 export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
-  // Tabs: overview, search, flashcard, review, example_flash, example_review, dashboard
-  const [activeTab, setActiveTab] = useState<"overview" | "search" | "flashcard" | "review" | "example_flash" | "example_review" | "dashboard">("overview");
+  // Tabs: overview, slide, search, flashcard, example_flash, dashboard
+  const [activeTab, setActiveTab] = useState<"overview" | "slide" | "search" | "flashcard" | "example_flash" | "dashboard">("overview");
 
   // Filter and Lesson State
   const [currentLesson, setCurrentLesson] = useState<number | "all">("all");
@@ -43,20 +35,6 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
   // Flashcards state (Examples)
   const [exFcIndex, setExFcIndex] = useState(0);
   const [exFcFlipped, setExFcFlipped] = useState(false);
-
-  // Quiz State (Kanji MCQ)
-  const [quizPool, setQuizPool] = useState<KanjiN4Item[]>([]);
-  const [quizIndex, setQuizIndex] = useState(0);
-  const [quizOptions, setQuizOptions] = useState<string[]>([]);
-  const [quizAnswered, setQuizAnswered] = useState(false);
-  const [quizSelected, setQuizSelected] = useState<string | null>(null);
-
-  // Quiz State (Example Word MCQ)
-  const [exQuizPool, setExQuizPool] = useState<{ rawWord: string; rawReading: string; meaning: string }[]>([]);
-  const [exQuizIndex, setExQuizIndex] = useState(0);
-  const [exQuizOptions, setExQuizOptions] = useState<string[]>([]);
-  const [exQuizAnswered, setExQuizAnswered] = useState(false);
-  const [exQuizSelected, setExQuizSelected] = useState<string | null>(null);
 
   // --- Load progress on mount & reactive updates ---
   useEffect(() => {
@@ -143,62 +121,18 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
     return KANJI_N4_DATA.filter(k => k.lesson === currentLesson);
   };
 
-  // --- Initialize Kanji MCQ quiz for the selected lesson ---
-  const initKanjiQuiz = (lessonToUse = currentLesson) => {
-    const filtered = KANJI_N4_DATA.filter(k => lessonToUse === "all" || k.lesson === lessonToUse);
-    if (filtered.length === 0) return;
-    
-    // Shuffle
-    const shuffled = [...filtered].sort(() => Math.random() - 0.5);
-    setQuizPool(shuffled);
-    setQuizIndex(0);
-    setQuizAnswered(false);
-    setQuizSelected(null);
-    setupQuizOptions(shuffled[0], KANJI_N4_DATA);
+  // --- Sync known kanji from Slide Học Tập ---
+  const handleMarkKnownFromSlide = (kanji: string, learned: boolean) => {
+    const next = new Set<string>(knownKanji);
+    if (learned) next.add(kanji);
+    else next.delete(kanji);
+    const arr = Array.from(next);
+    setKnownKanji(next);
+    localStorage.setItem("n4_known_kanji", JSON.stringify(arr));
   };
 
-  const setupQuizOptions = (questionItem: KanjiN4Item, allItems: KanjiN4Item[]) => {
-    if (!questionItem) return;
-    const opts = new Set<string>([questionItem.meaning]);
-    while (opts.size < Math.min(4, allItems.length)) {
-      const randItem = allItems[Math.floor(Math.random() * allItems.length)];
-      opts.add(randItem.meaning);
-    }
-    setQuizOptions([...opts].sort());
-  };
-
-  // --- Initialize Example MCQ quiz ---
-  const initExampleQuiz = (lessonToUse = currentLesson) => {
-    const filteredKanji = KANJI_N4_DATA.filter(k => lessonToUse === "all" || k.lesson === lessonToUse);
-    const examplesList = filteredKanji.flatMap(k => 
-      k.examples.map(ex => ({
-        rawWord: ex.rawWord,
-        rawReading: ex.rawReading,
-        meaning: ex.meaning
-      }))
-    );
-
-    if (examplesList.length === 0) return;
-
-    const shuffled = [...examplesList].sort(() => Math.random() - 0.5);
-    setExQuizPool(shuffled);
-    setExQuizIndex(0);
-    setExQuizAnswered(false);
-    setExQuizSelected(null);
-    setupExQuizOptions(shuffled[0], examplesList);
-  };
-
-  const setupExQuizOptions = (
-    questionEx: { rawWord: string; rawReading: string; meaning: string },
-    allExs: { rawWord: string; rawReading: string; meaning: string }[]
-  ) => {
-    if (!questionEx) return;
-    const opts = new Set<string>([questionEx.rawReading]);
-    while (opts.size < Math.min(4, allExs.length)) {
-      const randEx = allExs[Math.floor(Math.random() * allExs.length)];
-      opts.add(randEx.rawReading);
-    }
-    setExQuizOptions([...opts].sort());
+  const handleRecordSlideQuiz = (isCorrect: boolean) => {
+    saveQuizStats(quizCorrect + (isCorrect ? 1 : 0), quizTotal + 1);
   };
 
   // --- Reset All Progress ---
@@ -210,10 +144,15 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
       destructive: true,
     });
     if (confirmed) {
-      const emptySet = new Set<string>();
-      saveKnownKanjiSet(emptySet);
-      saveKnownExamplesSet(emptySet);
-      saveQuizStats(0, 0);
+      setKnownKanji(new Set());
+      setKnownExamples(new Set());
+      setQuizCorrect(0);
+      setQuizTotal(0);
+      localStorage.setItem("n4_known_kanji", JSON.stringify([]));
+      localStorage.setItem("n4_known_examples", JSON.stringify([]));
+      localStorage.setItem("n4_quiz_correct", "0");
+      localStorage.setItem("n4_quiz_total", "0");
+      localStorage.removeItem("n4_kanji_209_state");
       appToast("Đã xóa toàn bộ tiến trình học N4!", "info");
     }
   };
@@ -226,12 +165,6 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
     setExFcFlipped(false);
     setFcIndex(0);
     setExFcIndex(0);
-
-    if (tab === "review") {
-      initKanjiQuiz();
-    } else if (tab === "example_review") {
-      initExampleQuiz();
-    }
   };
 
   // --- Filter and Search Overview ---
@@ -286,6 +219,13 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
             📚 Tổng Quan
           </button>
           <button
+            onClick={() => handleTabChange("slide")}
+            className={`px-4 py-2 text-xs font-bold border-2 border-[#1A1A1A] rounded-xl transition-all whitespace-nowrap inline-flex items-center gap-1.5 ${activeTab === "slide" ? "bg-[#1A1A1A] text-white" : "bg-white text-[#1A1A1A] hover:bg-[#1A1A1A]/5"}`}
+          >
+            <Presentation className="w-3.5 h-3.5 shrink-0" />
+            <span>Slide Học Tập</span>
+          </button>
+          <button
             onClick={() => handleTabChange("search")}
             className={`px-4 py-2 text-xs font-bold border-2 border-[#1A1A1A] rounded-xl transition-all whitespace-nowrap ${activeTab === "search" ? "bg-[#1A1A1A] text-white" : "bg-white text-[#1A1A1A] hover:bg-[#1A1A1A]/5"}`}
           >
@@ -298,22 +238,10 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
             🃏 Flashcard Kanji
           </button>
           <button
-            onClick={() => handleTabChange("review")}
-            className={`px-4 py-2 text-xs font-bold border-2 border-[#1A1A1A] rounded-xl transition-all whitespace-nowrap ${activeTab === "review" ? "bg-[#1A1A1A] text-white" : "bg-white text-[#1A1A1A] hover:bg-[#1A1A1A]/5"}`}
-          >
-            📝 Ôn Tập Kanji
-          </button>
-          <button
             onClick={() => handleTabChange("example_flash")}
             className={`px-4 py-2 text-xs font-bold border-2 border-[#1A1A1A] rounded-xl transition-all whitespace-nowrap ${activeTab === "example_flash" ? "bg-[#1A1A1A] text-white" : "bg-white text-[#1A1A1A] hover:bg-[#1A1A1A]/5"}`}
           >
             🃏 Flashcard Ví dụ
-          </button>
-          <button
-            onClick={() => handleTabChange("example_review")}
-            className={`px-4 py-2 text-xs font-bold border-2 border-[#1A1A1A] rounded-xl transition-all whitespace-nowrap ${activeTab === "example_review" ? "bg-[#1A1A1A] text-white" : "bg-white text-[#1A1A1A] hover:bg-[#1A1A1A]/5"}`}
-          >
-            📖 Ôn Tập Ví dụ
           </button>
           <button
             onClick={() => handleTabChange("dashboard")}
@@ -325,7 +253,7 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
       </div>
 
       {/* Lesson Filter Selector (Displayed on learning tabs) */}
-      {["overview", "flashcard", "review", "example_flash", "example_review"].includes(activeTab) && (
+      {["overview", "flashcard", "example_flash"].includes(activeTab) && (
         <div className="mb-6 bg-[#FFFDF9] p-4 border-2 border-[#1A1A1A] rounded-2xl shadow-[4px_4px_0px_#1A1A1A]">
           <span className="text-xs font-black text-[#8B0000] uppercase tracking-widest block mb-2">Chọn Bài Học N4:</span>
           <div className="flex gap-2 flex-wrap max-h-24 overflow-y-auto pr-2 scrollbar-thin">
@@ -335,8 +263,6 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
                 setCurrentLesson("all");
                 setFcIndex(0);
                 setExFcIndex(0);
-                if (activeTab === "review") initKanjiQuiz("all");
-                if (activeTab === "example_review") initExampleQuiz("all");
               }}
               className={`px-3 py-1.5 text-xs font-bold border-2 border-[#1A1A1A] rounded-xl transition-all ${currentLesson === "all" ? "bg-[#8B0000] text-white border-[#8B0000]" : "bg-white text-[#1A1A1A] hover:bg-gray-100"}`}
             >
@@ -350,8 +276,6 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
                   setCurrentLesson(num);
                   setFcIndex(0);
                   setExFcIndex(0);
-                  if (activeTab === "review") initKanjiQuiz(num);
-                  if (activeTab === "example_review") initExampleQuiz(num);
                 }}
                 className={`px-3 py-1.5 text-xs font-bold border-2 border-[#1A1A1A] rounded-xl transition-all ${currentLesson === num ? "bg-[#8B0000] text-white border-[#8B0000]" : "bg-white text-[#1A1A1A] hover:bg-gray-100"}`}
               >
@@ -359,6 +283,17 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
               </button>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* --- TAB: SLIDE HỌC TẬP --- */}
+      {activeTab === "slide" && (
+        <div className="animate-fadeIn">
+          <KanjiN4SlideView
+            initialLesson={typeof currentLesson === "number" ? currentLesson : undefined}
+            onMarkKnownKanji={handleMarkKnownFromSlide}
+            onRecordQuizResult={handleRecordSlideQuiz}
+          />
         </div>
       )}
 
@@ -608,90 +543,6 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
         </div>
       )}
 
-      {/* --- TAB: REVIEW KANJI MCQ --- */}
-      {activeTab === "review" && (
-        <div className="max-w-md mx-auto space-y-6 animate-fadeIn">
-          {quizPool.length > 0 && quizIndex < quizPool.length ? (
-            <div className="bg-white border-4 border-[#1A1A1A] rounded-3xl p-6 shadow-[6px_6px_0px_#1A1A1A] space-y-6 text-center">
-              <div className="flex justify-between items-center text-xs font-bold text-gray-500">
-                <span>ÔN TẬP PHẢN XẠ KANJI</span>
-                <span className="text-[#8B0000]">Đã làm: {quizIndex + 1}/{quizPool.length}</span>
-              </div>
-
-              <div className="py-4">
-                <span className="text-8xl font-black font-serif text-[#1A1A1A] inline-block mb-3">{quizPool[quizIndex].kanji}</span>
-                <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">Chọn ý nghĩa hoặc âm Hán Việt chính xác:</p>
-              </div>
-
-              {/* Options list */}
-              <div className="space-y-3">
-                {quizOptions.map((opt, idx) => {
-                  const isCorrect = opt === quizPool[quizIndex].meaning;
-                  let btnStyle = "bg-white hover:bg-gray-50 text-[#1A1A1A] border-[#1A1A1A]";
-                  
-                  if (quizAnswered) {
-                    if (isCorrect) {
-                      btnStyle = "bg-green-100 text-green-800 border-green-600 scale-[1.01] shadow-[2px_2px_0px_#155724]";
-                    } else if (quizSelected === opt) {
-                      btnStyle = "bg-red-100 text-red-800 border-red-600 opacity-85";
-                    } else {
-                      btnStyle = "bg-white text-gray-300 border-gray-200 opacity-60";
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={idx}
-                      disabled={quizAnswered}
-                      onClick={() => {
-                        setQuizSelected(opt);
-                        setQuizAnswered(true);
-                        const isAnsCorrect = opt === quizPool[quizIndex].meaning;
-                        if (isAnsCorrect) {
-                          playSound.correct();
-                          saveQuizStats(quizCorrect + 1, quizTotal + 1);
-                        } else {
-                          playSound.wrong();
-                          saveQuizStats(quizCorrect, quizTotal + 1);
-                        }
-
-                        // Next question delay
-                        setTimeout(() => {
-                          if (quizIndex < quizPool.length - 1) {
-                            const nextIdx = quizIndex + 1;
-                            setQuizIndex(nextIdx);
-                            setQuizAnswered(false);
-                            setQuizSelected(null);
-                            setupQuizOptions(quizPool[nextIdx], KANJI_N4_DATA);
-                          } else {
-                            setQuizIndex(quizPool.length); // complete
-                          }
-                        }, 1800);
-                      }}
-                      className={`w-full py-3 px-4 border-2 rounded-xl text-left font-black transition-all text-sm sm:text-base flex justify-between items-center ${btnStyle}`}
-                    >
-                      <span>{opt}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
-            <div className="bg-white border-4 border-[#1A1A1A] rounded-3xl p-8 text-center shadow-[6px_6px_0px_#1A1A1A] space-y-4">
-              <Award className="w-16 h-16 text-[#8B0000] mx-auto animate-bounce" />
-              <h4 className="text-xl font-black">🏆 Hoàn thành bài trắc nghiệm Hán tự!</h4>
-              <p className="text-sm text-gray-600">Bạn đã ôn tập xong toàn bộ chữ Hán trong học phần này.</p>
-              <button
-                onClick={() => initKanjiQuiz()}
-                className="px-6 py-2 bg-[#1A1A1A] hover:bg-[#8B0000] text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-all"
-              >
-                Làm Lại Bài Này
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
       {/* --- TAB: FLASHCARD EXAMPLES --- */}
       {activeTab === "example_flash" && (
         <div className="max-w-md mx-auto space-y-6 animate-fadeIn">
@@ -817,91 +668,6 @@ export default function KanjiN4Lessons({ onGoBack }: KanjiN4LessonsProps) {
           ) : (
             <div className="text-center py-12 bg-white border-2 border-dashed border-gray-300 rounded-3xl">
               <p className="font-bold text-gray-500">Không có dữ liệu ví dụ cho bài này!</p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* --- TAB: EXAMPLE REVIEW MCQ --- */}
-      {activeTab === "example_review" && (
-        <div className="max-w-md mx-auto space-y-6 animate-fadeIn">
-          {exQuizPool.length > 0 && exQuizIndex < exQuizPool.length ? (
-            <div className="bg-white border-4 border-[#1A1A1A] rounded-3xl p-6 shadow-[6px_6px_0px_#1A1A1A] space-y-6 text-center">
-              <div className="flex justify-between items-center text-xs font-bold text-gray-500">
-                <span>ÔN TẬP ĐỌC CỤM TỪ</span>
-                <span className="text-[#8B0000]">Đã làm: {exQuizIndex + 1}/{exQuizPool.length}</span>
-              </div>
-
-              <div className="py-4">
-                <span className="text-4xl font-black text-[#1A1A1A] font-sans inline-block mb-1">{exQuizPool[exQuizIndex].rawWord}</span>
-                <p className="text-sm text-gray-500 font-bold">Nghĩa: {exQuizPool[exQuizIndex].meaning}</p>
-                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mt-3">Chọn cách đọc Hiragana chính xác:</p>
-              </div>
-
-              {/* Options list */}
-              <div className="space-y-3">
-                {exQuizOptions.map((opt, idx) => {
-                  const isCorrect = opt === exQuizPool[exQuizIndex].rawReading;
-                  let btnStyle = "bg-white hover:bg-gray-50 text-[#1A1A1A] border-[#1A1A1A]";
-                  
-                  if (exQuizAnswered) {
-                    if (isCorrect) {
-                      btnStyle = "bg-green-100 text-green-800 border-green-600 scale-[1.01] shadow-[2px_2px_0px_#155724]";
-                    } else if (exQuizSelected === opt) {
-                      btnStyle = "bg-red-100 text-red-800 border-red-600 opacity-85";
-                    } else {
-                      btnStyle = "bg-white text-gray-300 border-gray-200 opacity-60";
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={idx}
-                      disabled={exQuizAnswered}
-                      onClick={() => {
-                        setExQuizSelected(opt);
-                        setExQuizAnswered(true);
-                        const isAnsCorrect = opt === exQuizPool[exQuizIndex].rawReading;
-                        if (isAnsCorrect) {
-                          playSound.correct();
-                          saveQuizStats(quizCorrect + 1, quizTotal + 1);
-                        } else {
-                          playSound.wrong();
-                          saveQuizStats(quizCorrect, quizTotal + 1);
-                        }
-
-                        // Next question delay
-                        setTimeout(() => {
-                          if (exQuizIndex < exQuizPool.length - 1) {
-                            const nextIdx = exQuizIndex + 1;
-                            setExQuizIndex(nextIdx);
-                            setExQuizAnswered(false);
-                            setExQuizSelected(null);
-                            setupExQuizOptions(exQuizPool[nextIdx], exQuizPool);
-                          } else {
-                            setExQuizIndex(exQuizPool.length); // complete
-                          }
-                        }, 1800);
-                      }}
-                      className={`w-full py-3 px-4 border-2 rounded-xl text-left font-sans font-black transition-all text-sm sm:text-base flex justify-between items-center ${btnStyle}`}
-                    >
-                      <span>{opt}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
-            <div className="bg-white border-4 border-[#1A1A1A] rounded-3xl p-8 text-center shadow-[6px_6px_0px_#1A1A1A] space-y-4">
-              <Award className="w-16 h-16 text-[#8B0000] mx-auto animate-bounce" />
-              <h4 className="text-xl font-black">🏆 Hoàn thành trắc nghiệm ví dụ!</h4>
-              <p className="text-sm text-gray-600">Bạn đã hoàn thành xong các câu hỏi cách đọc cụm từ.</p>
-              <button
-                onClick={() => initExampleQuiz()}
-                className="px-6 py-2 bg-[#1A1A1A] hover:bg-[#8B0000] text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-all"
-              >
-                Làm Lại Bài Này
-              </button>
             </div>
           )}
         </div>

@@ -53,7 +53,7 @@ export default function Dashboard({ progress, vocabList, updateProgress, onNavig
     kanjiN4Learned: 0,
     kanjiN3Learned: 0,
     kanjiN2Learned: 0,
-    kanjiN5Total: 103,
+    kanjiN5Total: 85,
     kanjiN4Total: 203,
     kanjiN3Total: 334,
     kanjiN2Total: 656,
