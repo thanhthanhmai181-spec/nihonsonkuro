@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, Suspense, lazy } from "react";
 import { playSound } from "../utils/audio";
 import { appConfirm, appToast } from "./AppFeedback";
 import { 
@@ -25,15 +25,19 @@ import {
   Info,
   Brain,
   X,
-  Plus
+  Plus,
+  Presentation
 } from "lucide-react";
+
+const GrammarN4SlideView = lazy(() => import("./GrammarN4SlideView"));
 
 interface GrammarN4LessonsProps {
   onGoBack: () => void;
 }
 
 export default function GrammarN4Lessons({ onGoBack }: GrammarN4LessonsProps) {
-  const [activeTab, setActiveTab] = useState<"dashboard" | "library" | "flashcard" | "practice">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "slides" | "library" | "flashcard" | "practice">("dashboard");
+  const [slideLesson, setSlideLesson] = useState<number>(26);
   const [selectedGrammarId, setSelectedGrammarId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -201,6 +205,16 @@ export default function GrammarN4Lessons({ onGoBack }: GrammarN4LessonsProps) {
             <button
               onClick={() => {
                 playSound.click();
+                setActiveTab("slides");
+              }}
+              className={`flex-1 py-3 px-4 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 whitespace-nowrap ${activeTab === "slides" ? "bg-[#8B0000] text-white shadow-md" : "text-[#1A1A1A] hover:bg-white/50"}`}
+            >
+              <Presentation className="w-4 h-4" />
+              <span>Học slide</span>
+            </button>
+            <button
+              onClick={() => {
+                playSound.click();
                 setActiveTab("library");
               }}
               className={`flex-1 py-3 px-4 rounded-xl font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 ${activeTab === "library" ? "bg-[#8B0000] text-white shadow-md" : "text-[#1A1A1A] hover:bg-white/50"}`}
@@ -268,7 +282,23 @@ export default function GrammarN4Lessons({ onGoBack }: GrammarN4LessonsProps) {
               </div>
 
               {/* Action grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div 
+                  onClick={() => {
+                    playSound.click();
+                    setActiveTab("slides");
+                  }}
+                  className="bg-white p-6 rounded-2xl border-2 border-[#1A1A1A] shadow-[4px_4px_0px_#1A1A1A] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer space-y-3"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center border border-rose-200">
+                    <Presentation className="w-5 h-5 text-rose-600" />
+                  </div>
+                  <h4 className="font-black text-lg">Học slide (Bài 26–50)</h4>
+                  <p className="text-xs text-gray-500 font-serif leading-relaxed">
+                    Trọn bộ 25 bài slide trực quan với 100 mẫu ngữ pháp, 800 ảnh minh họa AI, phát âm & bài tập tương tác.
+                  </p>
+                </div>
+
                 <div 
                   onClick={() => {
                     playSound.click();
@@ -318,6 +348,24 @@ export default function GrammarN4Lessons({ onGoBack }: GrammarN4LessonsProps) {
                 </div>
               </div>
             </div>
+          )}
+
+          {activeTab === "slides" && (
+            <Suspense
+              fallback={
+                <div className="w-full min-h-[380px] rounded-3xl border-2 border-[#1A1A1A] bg-white p-8 flex flex-col items-center justify-center gap-3 text-center">
+                  <div className="w-10 h-10 rounded-full border-4 border-[#8B0000]/20 border-t-[#8B0000] animate-spin" />
+                  <p className="text-sm font-bold text-[#1A1A1A]">
+                    Đang tải bộ 25 bài Slide Ngữ pháp N4...
+                  </p>
+                </div>
+              }
+            >
+              <GrammarN4SlideView
+                currentLesson={slideLesson}
+                onLessonChange={setSlideLesson}
+              />
+            </Suspense>
           )}
 
           {activeTab === "library" && (

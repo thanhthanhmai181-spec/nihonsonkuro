@@ -9,37 +9,64 @@ import { DuySonLogo } from "./components/DuySonLogo";
 import { AppFeedbackHost, ChunkErrorBoundary, TabChunkFallback, appConfirm } from "./components/AppFeedback";
 import { auth, db } from "./lib/firebase";
 
-const FlashcardSet = lazy(() => import("./components/FlashcardSet"));
-const SwordKyoto3D = lazy(() => import("./components/SwordKyoto3D"));
-const KotobaSnake3D = lazy(() => import("./components/KotobaSnake3D"));
-const ParticleCityGame = lazy(() => import("./components/ParticleCityGame"));
-const ChaosRoomGame = lazy(() => import("./components/ChaosRoomGame"));
-const ThaySonChat = lazy(() => import("./components/ThaySonChat"));
-const JapaneseAiChat = lazy(() => import("./components/JapaneseAiChat"));
-const PersonalVocab = lazy(() => import("./components/PersonalVocab"));
-const CoursesTab = lazy(() => import("./components/CoursesTab"));
-const KnowledgeTab = lazy(() => import("./components/KnowledgeTab"));
-const ListeningShadowing = lazy(() => import("./components/ListeningShadowing"));
-const GamesTab = lazy(() => import("./components/GamesTab"));
-const N5Lessons = lazy(() => import("./components/N5Lessons"));
-const AlphabetLessons = lazy(() => import("./components/AlphabetLessons"));
-const MoraLessons = lazy(() => import("./components/MoraLessons"));
-const VocabN5Lessons = lazy(() => import("./components/VocabN5Lessons"));
-const VocabN4Lessons = lazy(() => import("./components/VocabN4Lessons"));
-const GrammarN5Lessons = lazy(() => import("./components/GrammarN5Lessons"));
-const GrammarN4Lessons = lazy(() => import("./components/GrammarN4Lessons"));
-const KanjiN5Lessons = lazy(() => import("./components/KanjiN5Lessons"));
-const KanjiN4Lessons = lazy(() => import("./components/KanjiN4Lessons"));
-const N4Lessons = lazy(() => import("./components/N4Lessons"));
-const N3Lessons = lazy(() => import("./components/N3Lessons"));
-const N2Lessons = lazy(() => import("./components/N2Lessons"));
-const VocabN2Lessons = lazy(() => import("./components/VocabN2Lessons"));
-const VerbConjugationLessons = lazy(() => import("./components/VerbConjugationLessons"));
-const VerbConjugationN4Lessons = lazy(() => import("./components/VerbConjugationN4Lessons"));
-const JLPTN4Exams = lazy(() => import("./components/JLPTN4Exams"));
-const JLPTN3Exams = lazy(() => import("./components/JLPTN3Exams"));
-const Leaderboard = lazy(() => import("./components/Leaderboard"));
-const Auth = lazy(() => import("./components/Auth"));
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>,
+  retries = 2
+): React.FC<React.ComponentProps<T>> {
+  let LazyComp = lazy(() => loadWithRetry(0));
+
+  function loadWithRetry(attempt: number): Promise<{ default: T }> {
+    return factory().catch((err) => {
+      if (attempt < retries) {
+        return new Promise<{ default: T }>((resolve, reject) => {
+          setTimeout(() => {
+            loadWithRetry(attempt + 1).then(resolve, reject);
+          }, 350 * (attempt + 1));
+        });
+      }
+      // Replace cached rejected lazy wrapper so clicking "Thử tải lại" triggers a fresh fetch
+      LazyComp = lazy(() => loadWithRetry(0));
+      throw err;
+    });
+  }
+
+  return function RetryableLazyComponent(props: React.ComponentProps<T>) {
+    const Comp = LazyComp;
+    return <Comp {...props} />;
+  };
+}
+
+const FlashcardSet = lazyWithRetry(() => import("./components/FlashcardSet"));
+const SwordKyoto3D = lazyWithRetry(() => import("./components/SwordKyoto3D"));
+const KotobaSnake3D = lazyWithRetry(() => import("./components/KotobaSnake3D"));
+const ParticleCityGame = lazyWithRetry(() => import("./components/ParticleCityGame"));
+const ChaosRoomGame = lazyWithRetry(() => import("./components/ChaosRoomGame"));
+const ThaySonChat = lazyWithRetry(() => import("./components/ThaySonChat"));
+const JapaneseAiChat = lazyWithRetry(() => import("./components/JapaneseAiChat"));
+const PersonalVocab = lazyWithRetry(() => import("./components/PersonalVocab"));
+const CoursesTab = lazyWithRetry(() => import("./components/CoursesTab"));
+const KnowledgeTab = lazyWithRetry(() => import("./components/KnowledgeTab"));
+const ListeningShadowing = lazyWithRetry(() => import("./components/ListeningShadowing"));
+const GamesTab = lazyWithRetry(() => import("./components/GamesTab"));
+const N5Lessons = lazyWithRetry(() => import("./components/N5Lessons"));
+const AlphabetLessons = lazyWithRetry(() => import("./components/AlphabetLessons"));
+const MoraLessons = lazyWithRetry(() => import("./components/MoraLessons"));
+const VocabN5Lessons = lazyWithRetry(() => import("./components/VocabN5Lessons"));
+const VocabN4Lessons = lazyWithRetry(() => import("./components/VocabN4Lessons"));
+const GrammarN5Lessons = lazyWithRetry(() => import("./components/GrammarN5Lessons"));
+const GrammarN4Lessons = lazyWithRetry(() => import("./components/GrammarN4Lessons"));
+const KanjiN5Lessons = lazyWithRetry(() => import("./components/KanjiN5Lessons"));
+const KanjiN4Lessons = lazyWithRetry(() => import("./components/KanjiN4Lessons"));
+const N4Lessons = lazyWithRetry(() => import("./components/N4Lessons"));
+const N3Lessons = lazyWithRetry(() => import("./components/N3Lessons"));
+const N2Lessons = lazyWithRetry(() => import("./components/N2Lessons"));
+const VocabN2Lessons = lazyWithRetry(() => import("./components/VocabN2Lessons"));
+const VerbConjugationLessons = lazyWithRetry(() => import("./components/VerbConjugationLessons"));
+const VerbConjugationN4Lessons = lazyWithRetry(() => import("./components/VerbConjugationN4Lessons"));
+const JLPTN4Exams = lazyWithRetry(() => import("./components/JLPTN4Exams"));
+const JLPTN3Exams = lazyWithRetry(() => import("./components/JLPTN3Exams"));
+const Leaderboard = lazyWithRetry(() => import("./components/Leaderboard"));
+const Auth = lazyWithRetry(() => import("./components/Auth"));
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { doc, getDoc, setDoc, collection, getDocs, deleteDoc } from "firebase/firestore";
 import { mergeStorageSerialized } from "./utils/syncHelper";

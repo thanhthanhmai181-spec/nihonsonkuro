@@ -31,6 +31,10 @@ import {
 interface GrammarN5SlideViewProps {
   currentLesson: number;
   onLessonChange?: (lessonId: number) => void;
+  lessons?: N5SlideLesson[];
+  levelBadge?: string;
+  imageFolder?: string;
+  imageExt?: string;
 }
 
 const SLIDE_TABS = [
@@ -137,17 +141,21 @@ function getDeterministicShuffle(key: string, length: number): number[] {
 function SlideImage({
   imgKey,
   alt,
+  imageFolder,
+  imageExt,
   className = "",
 }: {
   imgKey: string;
   alt: string;
+  imageFolder: string;
+  imageExt: string;
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     setFailed(false);
-  }, [imgKey]);
+  }, [imgKey, imageFolder, imageExt]);
 
   if (failed) {
     return (
@@ -162,9 +170,38 @@ function SlideImage({
     );
   }
 
+  const spriteMatch = imgKey.match(/^l(\d+)_(\d+)_(\d+)$/);
+  if (spriteMatch) {
+    const lessonNum = Number(spriteMatch[1]);
+    const row = Math.max(0, Number(spriteMatch[2]) - 1);
+    const col = Math.max(0, Number(spriteMatch[3]) - 1);
+    const cols = 8;
+    const rows = 4;
+
+    return (
+      <div className={`relative overflow-hidden ${className}`}>
+        <img
+          src={`${import.meta.env.BASE_URL}assets/${imageFolder}/lesson_${lessonNum}.webp`}
+          alt={alt}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          style={{
+            width: `${cols * 100}%`,
+            height: `${rows * 100}%`,
+            maxWidth: "none",
+            maxHeight: "none",
+            transform: `translate3d(-${(col / cols) * 100}%, -${(row / rows) * 100}%, 0)`,
+          }}
+          className="block object-fill select-none pointer-events-none"
+        />
+      </div>
+    );
+  }
+
   return (
     <img
-      src={`${import.meta.env.BASE_URL}assets/n5-grammar-slides/${imgKey}.jpg`}
+      src={`${import.meta.env.BASE_URL}assets/${imageFolder}/${imgKey}.${imageExt}`}
       alt={alt}
       loading="lazy"
       referrerPolicy="no-referrer"
@@ -177,10 +214,14 @@ function SlideImage({
 export default function GrammarN5SlideView({
   currentLesson,
   onLessonChange,
+  lessons = N5_SLIDE_LESSONS,
+  levelBadge = "N5",
+  imageFolder = "n5-grammar-slides",
+  imageExt = "jpg",
 }: GrammarN5SlideViewProps) {
   const initialLessonIdx = Math.max(
     0,
-    N5_SLIDE_LESSONS.findIndex((l) => l.id === currentLesson)
+    lessons.findIndex((l) => l.id === currentLesson)
   );
 
   const [lessonIdx, setLessonIdx] = useState<number>(initialLessonIdx);
@@ -223,16 +264,16 @@ export default function GrammarN5SlideView({
 
   // Keep synced when parent lesson prop changes externally
   useEffect(() => {
-    const idx = N5_SLIDE_LESSONS.findIndex((l) => l.id === currentLesson);
+    const idx = lessons.findIndex((l) => l.id === currentLesson);
     if (idx !== -1 && idx !== lessonIdx) {
       setLessonIdx(idx);
       setPatternIdx(0);
       setSlideIdx(0);
       setSpotlightIdx(0);
     }
-  }, [currentLesson]);
+  }, [currentLesson, lessons]);
 
-  const currentSlideLesson: N5SlideLesson = N5_SLIDE_LESSONS[lessonIdx] || N5_SLIDE_LESSONS[0];
+  const currentSlideLesson: N5SlideLesson = lessons[lessonIdx] || lessons[0];
   const currentPattern: N5SlidePattern =
     currentSlideLesson.patterns[patternIdx] || currentSlideLesson.patterns[0];
 
@@ -355,13 +396,13 @@ export default function GrammarN5SlideView({
       setPatternIdx(0);
       setSlideIdx(0);
       setSpotlightIdx(0);
-      onLessonChange?.(N5_SLIDE_LESSONS[idx].id);
+      onLessonChange?.(lessons[idx].id);
       if (typeof window !== "undefined" && window.innerWidth < 1024) {
         setSidebarOpen(false);
       }
       scrollViewportTop();
     },
-    [onLessonChange, scrollViewportTop, stopSpeech]
+    [lessons, onLessonChange, scrollViewportTop, stopSpeech]
   );
 
   const selectPattern = useCallback(
@@ -392,16 +433,16 @@ export default function GrammarN5SlideView({
       setPatternIdx((p) => p + 1);
       setSlideIdx(0);
       setSpotlightIdx(0);
-    } else if (lessonIdx < N5_SLIDE_LESSONS.length - 1) {
+    } else if (lessonIdx < lessons.length - 1) {
       const nextIdx = lessonIdx + 1;
       setLessonIdx(nextIdx);
       setPatternIdx(0);
       setSlideIdx(0);
       setSpotlightIdx(0);
-      onLessonChange?.(N5_SLIDE_LESSONS[nextIdx].id);
+      onLessonChange?.(lessons[nextIdx].id);
     }
     scrollViewportTop();
-  }, [currentSlideLesson.patterns.length, lessonIdx, onLessonChange, patternIdx, scrollViewportTop, slideIdx, stopSpeech]);
+  }, [currentSlideLesson.patterns.length, lessonIdx, lessons, onLessonChange, patternIdx, scrollViewportTop, slideIdx, stopSpeech]);
 
   const goPrevSlide = useCallback(() => {
     stopSpeech();
@@ -414,13 +455,13 @@ export default function GrammarN5SlideView({
     } else if (lessonIdx > 0) {
       const prevIdx = lessonIdx - 1;
       setLessonIdx(prevIdx);
-      setPatternIdx(N5_SLIDE_LESSONS[prevIdx].patterns.length - 1);
+      setPatternIdx(lessons[prevIdx].patterns.length - 1);
       setSlideIdx(4);
       setSpotlightIdx(0);
-      onLessonChange?.(N5_SLIDE_LESSONS[prevIdx].id);
+      onLessonChange?.(lessons[prevIdx].id);
     }
     scrollViewportTop();
-  }, [lessonIdx, onLessonChange, patternIdx, scrollViewportTop, slideIdx, stopSpeech]);
+  }, [lessonIdx, lessons, onLessonChange, patternIdx, scrollViewportTop, slideIdx, stopSpeech]);
 
   // Keyboard navigation (ArrowLeft / ArrowRight / Escape for presentation mode)
   useEffect(() => {
@@ -444,7 +485,7 @@ export default function GrammarN5SlideView({
   // Filtered lessons for sidebar
   const filteredLessons = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return N5_SLIDE_LESSONS.map((les, idx) => ({ les, idx })).filter(({ les }) => {
+    return lessons.map((les, idx) => ({ les, idx })).filter(({ les }) => {
       if (!q) return true;
       return (
         `bài ${les.id}`.includes(q) ||
@@ -457,7 +498,7 @@ export default function GrammarN5SlideView({
         )
       );
     });
-  }, [searchQuery]);
+  }, [lessons, searchQuery]);
 
   // MCQ score for current pattern
   const mcqStats = useMemo(() => {
@@ -475,7 +516,7 @@ export default function GrammarN5SlideView({
 
   const isFirst = lessonIdx === 0 && patternIdx === 0 && slideIdx === 0;
   const isLast =
-    lessonIdx === N5_SLIDE_LESSONS.length - 1 &&
+    lessonIdx === lessons.length - 1 &&
     patternIdx === currentSlideLesson.patterns.length - 1 &&
     slideIdx === 4;
 
@@ -513,7 +554,7 @@ export default function GrammarN5SlideView({
 
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#1b254b] text-white font-bold text-sm shrink-0">
-              N5
+              {levelBadge}
             </span>
             <div className="min-w-0">
               <h2 className="font-bold text-[#1b254b] dark:text-[#F5EEDB] text-sm sm:text-base truncate leading-tight">
@@ -560,7 +601,7 @@ export default function GrammarN5SlideView({
                 showToast(
                   next === 1.0
                     ? "Tốc độ đọc: Bình thường (1.0x)"
-                    : "Tốc độ đọc: Chậm cho N5 (0.75x)"
+                    : `Tốc độ đọc: Chậm cho ${levelBadge} (0.75x)`
                 );
                 return next;
               });
@@ -943,10 +984,12 @@ export default function GrammarN5SlideView({
                           }`}
                         >
                           <div className="grid grid-cols-1 md:grid-cols-2">
-                            <div className="relative bg-slate-100 dark:bg-slate-900 aspect-[4/3] md:aspect-auto md:min-h-[340px]">
+                            <div className="relative bg-slate-100 dark:bg-slate-900 aspect-[4/3] overflow-hidden self-center w-full">
                               <SlideImage
                                 imgKey={ex[2]}
                                 alt={ex[3]}
+                                imageFolder={imageFolder}
+                                imageExt={imageExt}
                                 className="w-full h-full object-cover"
                               />
                               <span className="absolute top-3 left-3 px-3 py-1 rounded-lg bg-white/95 dark:bg-slate-900/90 backdrop-blur text-xs font-bold text-[#1b254b] dark:text-slate-100 shadow tabular-nums">
@@ -1031,6 +1074,8 @@ export default function GrammarN5SlideView({
                               <SlideImage
                                 imgKey={ex[2]}
                                 alt={ex[3]}
+                                imageFolder={imageFolder}
+                                imageExt={imageExt}
                                 className="w-full h-full object-cover"
                               />
                               <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-white/92 dark:bg-slate-900/90 text-[11px] font-bold text-[#1b254b] dark:text-slate-100 shadow-sm max-w-[calc(100%-1rem)] truncate">

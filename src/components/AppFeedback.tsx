@@ -247,16 +247,25 @@ export class ChunkErrorBoundary extends React.Component<
               Kết nối mạng vừa bị gián đoạn hoặc phiên bản mới vừa được cập nhật. Em bấm tải lại để tiếp tục nhé!
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              this.setState({ hasError: false });
-              this.props.onReset?.();
-            }}
-            className="px-5 py-2.5 rounded-xl bg-[#8B261D] dark:bg-amber-500 text-white dark:text-slate-950 text-xs font-black cursor-pointer"
-          >
-            Thử tải lại
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                this.setState({ hasError: false });
+                this.props.onReset?.();
+              }}
+              className="px-5 py-2.5 rounded-xl bg-[#8B261D] dark:bg-amber-500 text-white dark:text-slate-950 text-xs font-black cursor-pointer"
+            >
+              Thử tải lại
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#241E2D] text-natural-deep text-xs font-bold cursor-pointer"
+            >
+              Làm mới trang
+            </button>
+          </div>
         </div>
       );
     }

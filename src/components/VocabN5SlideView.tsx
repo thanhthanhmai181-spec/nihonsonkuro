@@ -29,6 +29,8 @@ import {
 interface VocabN5SlideViewProps {
   currentLesson: number;
   onLessonChange?: (lessonId: number) => void;
+  lessons?: N5VocabSlideLesson[];
+  levelLabel?: string;
 }
 
 type SlideDescriptor =
@@ -75,6 +77,62 @@ const POS_META: Record<
     badgeText: "text-violet-600 dark:text-violet-300",
     legendBg: "bg-violet-50 dark:bg-violet-950/60",
     legendText: "text-violet-600 dark:text-violet-300",
+  },
+  "adj-i": {
+    label: "Tính từ -i",
+    border: "border-orange-200 dark:border-orange-900/70",
+    badgeText: "text-orange-600 dark:text-orange-300",
+    legendBg: "bg-orange-50 dark:bg-orange-950/60",
+    legendText: "text-orange-600 dark:text-orange-300",
+  },
+  i: {
+    label: "Tính từ -i",
+    border: "border-orange-200 dark:border-orange-900/70",
+    badgeText: "text-orange-600 dark:text-orange-300",
+    legendBg: "bg-orange-50 dark:bg-orange-950/60",
+    legendText: "text-orange-600 dark:text-orange-300",
+  },
+  "adj-na": {
+    label: "Tính từ -na",
+    border: "border-amber-200 dark:border-amber-900/70",
+    badgeText: "text-amber-700 dark:text-amber-300",
+    legendBg: "bg-amber-50 dark:bg-amber-950/60",
+    legendText: "text-amber-700 dark:text-amber-300",
+  },
+  na: {
+    label: "Tính từ -na",
+    border: "border-amber-200 dark:border-amber-900/70",
+    badgeText: "text-amber-700 dark:text-amber-300",
+    legendBg: "bg-amber-50 dark:bg-amber-950/60",
+    legendText: "text-amber-700 dark:text-amber-300",
+  },
+  expr: {
+    label: "Cụm từ",
+    border: "border-pink-200 dark:border-pink-900/70",
+    badgeText: "text-pink-600 dark:text-pink-300",
+    legendBg: "bg-pink-50 dark:bg-pink-950/60",
+    legendText: "text-pink-600 dark:text-pink-300",
+  },
+  suf: {
+    label: "Hậu tố / Đếm",
+    border: "border-teal-200 dark:border-teal-900/70",
+    badgeText: "text-teal-700 dark:text-teal-300",
+    legendBg: "bg-teal-50 dark:bg-teal-950/60",
+    legendText: "text-teal-700 dark:text-teal-300",
+  },
+  conj: {
+    label: "Liên từ",
+    border: "border-indigo-200 dark:border-indigo-900/70",
+    badgeText: "text-indigo-600 dark:text-indigo-300",
+    legendBg: "bg-indigo-50 dark:bg-indigo-950/60",
+    legendText: "text-indigo-600 dark:text-indigo-300",
+  },
+  time: {
+    label: "Thời gian",
+    border: "border-sky-200 dark:border-sky-900/70",
+    badgeText: "text-sky-700 dark:text-sky-300",
+    legendBg: "bg-sky-50 dark:bg-sky-950/60",
+    legendText: "text-sky-700 dark:text-sky-300",
   },
 };
 
@@ -178,6 +236,39 @@ function SlideImage({
     );
   }
 
+  const spriteMatch = src.match(/^(.*?)#sprite=(\d+),(\d+),(\d+)$/);
+  if (spriteMatch) {
+    const spriteUrl = spriteMatch[1];
+    const cols = Number(spriteMatch[2]);
+    const rows = Number(spriteMatch[3]);
+    const idx = Number(spriteMatch[4]);
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
+
+    return (
+      <div
+        onClick={onClick}
+        className={`relative overflow-hidden ${className}`}
+      >
+        <img
+          src={spriteUrl}
+          alt={alt}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          style={{
+            width: `${cols * 100}%`,
+            height: `${rows * 100}%`,
+            maxWidth: "none",
+            maxHeight: "none",
+            transform: `translate3d(-${(col / cols) * 100}%, -${(row / rows) * 100}%, 0)`,
+          }}
+          className="block object-fill select-none pointer-events-none"
+        />
+      </div>
+    );
+  }
+
   return (
     <img
       src={src}
@@ -213,10 +304,12 @@ function buildSlides(lesson: N5VocabSlideLesson): SlideDescriptor[] {
 export default function VocabN5SlideView({
   currentLesson,
   onLessonChange,
+  lessons = N5_VOCAB_SLIDE_LESSONS,
+  levelLabel = "N5",
 }: VocabN5SlideViewProps) {
   const initialLessonIdx = Math.max(
     0,
-    N5_VOCAB_SLIDE_LESSONS.findIndex((l) => l.num === currentLesson)
+    lessons.findIndex((l) => l.num === currentLesson)
   );
 
   const [lessonIdx, setLessonIdx] = useState<number>(initialLessonIdx);
@@ -252,7 +345,7 @@ export default function VocabN5SlideView({
 
   // Sync external lesson selection
   useEffect(() => {
-    const idx = N5_VOCAB_SLIDE_LESSONS.findIndex((l) => l.num === currentLesson);
+    const idx = lessons.findIndex((l) => l.num === currentLesson);
     if (idx !== -1 && idx !== lessonIdx) {
       setLessonIdx(idx);
       setSlideIdx(0);
@@ -264,7 +357,7 @@ export default function VocabN5SlideView({
       setQuizDone(false);
       setLightboxWord(null);
     }
-  }, [currentLesson]);
+  }, [currentLesson, lessons]);
 
   // Load best Japanese voice
   useEffect(() => {
@@ -317,11 +410,19 @@ export default function VocabN5SlideView({
     [showToast]
   );
 
-  const lesson: N5VocabSlideLesson =
-    N5_VOCAB_SLIDE_LESSONS[lessonIdx] || N5_VOCAB_SLIDE_LESSONS[0];
+  const lesson: N5VocabSlideLesson = lessons[lessonIdx] || lessons[0];
   const slides = useMemo(() => buildSlides(lesson), [lesson]);
   const safeSlideIdx = Math.max(0, Math.min(slideIdx, slides.length - 1));
   const activeSlide = slides[safeSlideIdx];
+
+  const totalAllWords = useMemo(
+    () =>
+      lessons.reduce(
+        (total, les) => total + les.groups.reduce((s, g) => s + g.words.length, 0),
+        0
+      ),
+    [lessons]
+  );
 
   const totalWordsInLesson = useMemo(
     () => lesson.groups.reduce((sum, g) => sum + g.words.length, 0),
@@ -366,13 +467,13 @@ export default function VocabN5SlideView({
       setRevealedCards({});
       resetQuiz();
       setLightboxWord(null);
-      onLessonChange?.(N5_VOCAB_SLIDE_LESSONS[idx].num);
+      onLessonChange?.(lessons[idx].num);
       if (typeof window !== "undefined" && window.innerWidth < 1024) {
         setSidebarOpen(false);
       }
       scrollTop();
     },
-    [onLessonChange, resetQuiz, scrollTop]
+    [lessons, onLessonChange, resetQuiz, scrollTop]
   );
 
   const jumpToSlide = useCallback(
@@ -387,16 +488,16 @@ export default function VocabN5SlideView({
   const goNextSlide = useCallback(() => {
     if (safeSlideIdx < slides.length - 1) {
       jumpToSlide(safeSlideIdx + 1);
-    } else if (lessonIdx < N5_VOCAB_SLIDE_LESSONS.length - 1) {
+    } else if (lessonIdx < lessons.length - 1) {
       selectLesson(lessonIdx + 1);
     }
-  }, [jumpToSlide, lessonIdx, safeSlideIdx, selectLesson, slides.length]);
+  }, [jumpToSlide, lessonIdx, lessons.length, safeSlideIdx, selectLesson, slides.length]);
 
   const goPrevSlide = useCallback(() => {
     if (safeSlideIdx > 0) {
       jumpToSlide(safeSlideIdx - 1);
     } else if (lessonIdx > 0) {
-      const prevLesson = N5_VOCAB_SLIDE_LESSONS[lessonIdx - 1];
+      const prevLesson = lessons[lessonIdx - 1];
       const prevSlides = buildSlides(prevLesson);
       setLessonIdx(lessonIdx - 1);
       setSlideIdx(prevSlides.length - 1);
@@ -406,7 +507,7 @@ export default function VocabN5SlideView({
       onLessonChange?.(prevLesson.num);
       scrollTop();
     }
-  }, [jumpToSlide, lessonIdx, onLessonChange, resetQuiz, safeSlideIdx, scrollTop]);
+  }, [jumpToSlide, lessonIdx, lessons, onLessonChange, resetQuiz, safeSlideIdx, scrollTop]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -446,7 +547,7 @@ export default function VocabN5SlideView({
   // Sidebar search filter across lessons & words
   const filteredLessons = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return N5_VOCAB_SLIDE_LESSONS.map((les, idx) => {
+    return lessons.map((les, idx) => {
       const wordCount = les.groups.reduce((s, g) => s + g.words.length, 0);
       return { les, idx, wordCount };
     }).filter(({ les }) => {
@@ -468,12 +569,12 @@ export default function VocabN5SlideView({
         )
       );
     });
-  }, [searchQuery]);
+  }, [lessons, searchQuery]);
 
   const showSide = sidebarOpen && !presentMode;
   const isFirstOverall = lessonIdx === 0 && safeSlideIdx === 0;
   const isLastOverall =
-    lessonIdx === N5_VOCAB_SLIDE_LESSONS.length - 1 && safeSlideIdx === slides.length - 1;
+    lessonIdx === lessons.length - 1 && safeSlideIdx === slides.length - 1;
 
   const { accent, accent2, bg, soft } = lesson.theme;
   const gradientBg = `linear-gradient(135deg, ${accent} 0%, ${accent2} 100%)`;
@@ -510,7 +611,7 @@ export default function VocabN5SlideView({
             className="text-white font-extrabold text-xs sm:text-[13px] px-3 py-1.5 rounded-full shadow-sm whitespace-nowrap shrink-0"
             style={{ background: gradientBg }}
           >
-            Minna N5 • Bài {lesson.num} (Ảnh AI)
+            Minna {levelLabel} • Bài {lesson.num} (Ảnh AI)
           </div>
 
           <nav className="flex items-center gap-1 overflow-x-auto max-w-full">
@@ -634,11 +735,11 @@ export default function VocabN5SlideView({
               </div>
               <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1 tabular-nums">
                 <span>
-                  Trọn bộ <strong className="text-slate-700 dark:text-slate-200">25 bài</strong> ·{" "}
-                  <strong className="text-slate-700 dark:text-slate-200">777 thẻ AI</strong>
+                  Trọn bộ <strong className="text-slate-700 dark:text-slate-200">{lessons.length} bài</strong> ·{" "}
+                  <strong className="text-slate-700 dark:text-slate-200">{totalAllWords} thẻ AI</strong>
                 </span>
                 <span className="font-bold" style={{ color: accent }}>
-                  Bài {lesson.num}/25
+                  Bài {lesson.num} ({lessonIdx + 1}/{lessons.length})
                 </span>
               </div>
             </div>
@@ -715,7 +816,7 @@ export default function VocabN5SlideView({
                   />
 
                   <div className="flex items-center justify-between flex-wrap gap-2 relative z-10 text-xs sm:text-sm font-bold text-white/95">
-                    <span>Minna no Nihongo N5 • Bài {lesson.num}</span>
+                    <span>Minna no Nihongo {levelLabel} • Bài {lesson.num}</span>
                     <span>{totalWordsInLesson} thẻ riêng biệt • Ảnh AI sát nghĩa</span>
                   </div>
 

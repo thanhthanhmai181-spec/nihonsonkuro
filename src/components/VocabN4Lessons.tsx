@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, Suspense, lazy } from "react";
 import { playSound } from "../utils/audio";
 import { RAW_N4_VOCAB, VocabN4Item } from "../data/vocabN4";
 import { appToast } from "./AppFeedback";
@@ -14,8 +14,11 @@ import {
   HelpCircle, 
   GraduationCap,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Presentation
 } from "lucide-react";
+
+const VocabN4SlideView = lazy(() => import("./VocabN4SlideView"));
 
 interface VocabN4LessonsProps {
   onGoBack: () => void;
@@ -57,8 +60,9 @@ const getKanaFontSizeClass = (text: string) => {
 
 export default function VocabN4Lessons({ onGoBack }: VocabN4LessonsProps) {
   // Navigation & Screen states
-  const [activeTab, setActiveTab] = useState<"dashboard" | "library" | "flashcard" | "quiz">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "slides" | "library" | "flashcard" | "quiz">("dashboard");
   const [selectedLesson, setSelectedLesson] = useState<string>("all");
+  const [slideLesson, setSlideLesson] = useState<number>(26);
   
   // Progress states mapped by word ID
   const [wordStates, setWordStates] = useState<Record<number, "new" | "learning" | "mastered">>({});
@@ -460,18 +464,27 @@ export default function VocabN4Lessons({ onGoBack }: VocabN4LessonsProps) {
 
       {/* Navigation Tabs (Only visible when not actively in a session) */}
       {activeTab !== "flashcard" && !quizActive && (
-        <div className="flex border-b-2 border-[#1A1A1A] mb-8 bg-white p-1 rounded-xl shadow-[3px_3px_0px_#1A1A1A] max-w-md">
+        <div className="flex flex-wrap sm:flex-nowrap gap-1 border-b-2 border-[#1A1A1A] mb-8 bg-white p-1 rounded-xl shadow-[3px_3px_0px_#1A1A1A] max-w-xl">
           <button
             onClick={() => { playSound.click(); setActiveTab("dashboard"); }}
-            className={`flex-1 py-2 text-center rounded-lg font-bold text-sm sm:text-base transition-all ${
+            className={`flex-1 py-2 px-3 text-center rounded-lg font-bold text-sm sm:text-base whitespace-nowrap transition-all ${
               activeTab === "dashboard" ? "bg-[#1A1A1A] text-white" : "text-[#1A1A1A] hover:bg-gray-100"
             }`}
           >
             Học Từ
           </button>
           <button
+            onClick={() => { playSound.click(); setActiveTab("slides"); }}
+            className={`flex-1 py-2 px-3 text-center rounded-lg font-bold text-sm sm:text-base whitespace-nowrap transition-all flex items-center justify-center gap-1.5 ${
+              activeTab === "slides" ? "bg-[#8B0000] text-white" : "text-[#1A1A1A] hover:bg-gray-100"
+            }`}
+          >
+            <Presentation className="w-4 h-4 shrink-0" />
+            Học slide
+          </button>
+          <button
             onClick={() => { playSound.click(); setActiveTab("library"); }}
-            className={`flex-1 py-2 text-center rounded-lg font-bold text-sm sm:text-base transition-all ${
+            className={`flex-1 py-2 px-3 text-center rounded-lg font-bold text-sm sm:text-base whitespace-nowrap transition-all ${
               activeTab === "library" ? "bg-[#1A1A1A] text-white" : "text-[#1A1A1A] hover:bg-gray-100"
             }`}
           >
@@ -479,11 +492,28 @@ export default function VocabN4Lessons({ onGoBack }: VocabN4LessonsProps) {
           </button>
           <button
             onClick={() => { playSound.click(); handleStartQuiz(); }}
-            className="flex-1 py-2 text-center rounded-lg font-bold text-sm sm:text-base transition-all text-[#1A1A1A] hover:bg-gray-100"
+            className="flex-1 py-2 px-3 text-center rounded-lg font-bold text-sm sm:text-base whitespace-nowrap transition-all text-[#1A1A1A] hover:bg-gray-100"
           >
             Luyện Test
           </button>
         </div>
+      )}
+
+      {/* 0. SLIDE VIEW */}
+      {activeTab === "slides" && !quizActive && (
+        <Suspense
+          fallback={
+            <div className="bg-white rounded-3xl border-4 border-[#1A1A1A] p-12 text-center shadow-[8px_8px_0px_#1A1A1A]">
+              <div className="w-10 h-10 border-4 border-[#8B0000] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="font-bold text-[#1A1A1A]">Đang tải bài giảng slide từ vựng N4...</p>
+            </div>
+          }
+        >
+          <VocabN4SlideView
+            currentLesson={slideLesson}
+            onLessonChange={setSlideLesson}
+          />
+        </Suspense>
       )}
 
       {/* 1. DASHBOARD VIEW */}

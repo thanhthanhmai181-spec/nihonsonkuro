@@ -4,7 +4,7 @@ import { N5_VOCAB_PHRASES } from "./vocabN5Phrases";
 export interface N5VocabSlideWord {
   jp: string;
   kanji: string;
-  pos: "v" | "n" | "adj" | "adv";
+  pos: string;
   vi: string;
   icon: string;
   img: string;
@@ -785,15 +785,18 @@ export const N5_VOCAB_SLIDE_LESSONS: N5VocabSlideLesson[] = LESSON_CONFIGS.map((
     }
   }
 
+  const spriteCols = 8;
+  const spriteRows = Math.max(1, Math.ceil(totalNeeded / spriteCols));
   let cursor = 0;
-  const groups: N5VocabSlideGroup[] = cfg.groups.map((gSpec, gIdx) => {
+  const groups: N5VocabSlideGroup[] = cfg.groups.map((gSpec) => {
     const words: N5VocabSlideWord[] = [];
     for (let wIdx = 0; wIdx < gSpec.count; wIdx++) {
       const card = cardPool[cursor] || cardPool[cardPool.length - 1];
+      const spriteIdx = cursor;
       cursor++;
       words.push({
         ...card,
-        img: `${import.meta.env.BASE_URL}assets/n5-vocab-slides/l${cfg.num}_g${gIdx}_w${wIdx}.jpg`,
+        img: `${import.meta.env.BASE_URL}assets/n5-vocab-slides/lesson_${cfg.num}.webp#sprite=${spriteCols},${spriteRows},${spriteIdx}`,
       });
     }
     return {
